@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Halaman utama orangdesa142.github.io — rumah bagi game visual novel Sakura Days. Unduh APK-nya atau main langsung di browser." />
+    <link rel="icon" href="data:," />
+    <title>Halaman Utama — Sakura Days</title>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2732064454612389"
+     crossorigin="anonymous"></script>
+    <style>
+      :root {
+        --bg: #fff5f8;
+        --bg-soft: #ffeef4;
+        --surface: #ffffff;
+        --ink: #3d2430;
+        --ink-soft: #7a5566;
+        --accent: #e7548a;
+        --accent-strong: #c93a72;
+        --accent-ink: #ffffff;
+        --line: #f3c9d8;
+        --petal: #f9b8cf;
+        --shadow: 0 18px 40px rgba(201, 58, 114, 0.14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #221419;
+          --bg-soft: #2c1a21;
+          --surface: #33202a;
+          --ink: #f7e3ea;
+          --ink-soft: #cfa5b4;
+          --accent: #f06a9c;
+          --accent-strong: #f78fb4;
+          --accent-ink: #2b121d;
+          --line: #553544;
+          --petal: #8a415c;
+          --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+        background: linear-gradient(180deg, var(--bg-soft) 0%, var(--bg) 55%);
+        color: var(--ink);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        overflow-x: hidden;
+      }
+
+      /* Kelopak sakura jatuh */
+      .petals {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 0;
+      }
+      .petal {
+        position: absolute;
+        top: -4vh;
+        width: 14px;
+        height: 11px;
+        background: var(--petal);
+        border-radius: 80% 0 80% 0;
+        opacity: 0.75;
+        animation: fall linear infinite;
+      }
+      .petal:nth-child(1) { left: 8%;  animation-duration: 13s; animation-delay: 0s; }
+      .petal:nth-child(2) { left: 22%; animation-duration: 17s; animation-delay: 3s; width: 10px; height: 8px; }
+      .petal:nth-child(3) { left: 41%; animation-duration: 15s; animation-delay: 6s; }
+      .petal:nth-child(4) { left: 58%; animation-duration: 19s; animation-delay: 1.5s; width: 12px; height: 9px; }
+      .petal:nth-child(5) { left: 74%; animation-duration: 14s; animation-delay: 4.5s; }
+      .petal:nth-child(6) { left: 89%; animation-duration: 16s; animation-delay: 8s; width: 10px; height: 8px; }
+      @keyframes fall {
+        0%   { transform: translate3d(0, -4vh, 0) rotate(0deg); }
+        50%  { transform: translate3d(3vw, 52vh, 0) rotate(190deg); }
+        100% { transform: translate3d(-2vw, 108vh, 0) rotate(380deg); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .petal { animation: none; display: none; }
+      }
+
+      main {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 640px;
+        padding: 48px 20px 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        flex: 1;
+      }
+      .badge {
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent-strong);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 14px;
+        margin-bottom: 20px;
+      }
+      h1 {
+        font-size: clamp(2rem, 8vw, 3rem);
+        line-height: 1.15;
+        margin: 0 0 14px;
+        font-weight: 800;
+      }
+      h1 .accent { color: var(--accent-strong); }
+      .lead {
+        font-size: 1.05rem;
+        line-height: 1.65;
+        color: var(--ink-soft);
+        margin: 0 0 30px;
+        max-width: 46ch;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        padding: 28px 24px;
+        width: 100%;
+        margin-bottom: 28px;
+      }
+      .card h2 {
+        margin: 0 0 10px;
+        font-size: 1.3rem;
+        font-weight: 700;
+      }
+      .card p {
+        margin: 0 0 22px;
+        color: var(--ink-soft);
+        line-height: 1.6;
+        font-size: 0.98rem;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 52px;
+        padding: 14px 30px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-size: 1.05rem;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: 0 10px 22px rgba(201, 58, 114, 0.3);
+        transition: background 0.15s ease, transform 0.15s ease;
+      }
+      .btn:hover, .btn:focus-visible { background: var(--accent-strong); }
+      .btn:active { transform: scale(0.98); }
+      .btn:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 3px; }
+      .btn svg { flex: none; }
+      .facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .facts li {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 8px 16px;
+        font-size: 0.9rem;
+        color: var(--ink-soft);
+      }
+      .facts li strong { color: var(--ink); }
+      footer {
+        position: relative;
+        z-index: 1;
+        padding: 0 20px 28px;
+        font-size: 0.85rem;
+        color: var(--ink-soft);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="petals" aria-hidden="true">
+      <span class="petal"></span><span class="petal"></span><span class="petal"></span>
+      <span class="petal"></span><span class="petal"></span><span class="petal"></span>
+    </div>
+
+    <main>
+      <span class="badge">Selamat Datang</span>
+      <h1>Halo, ini rumahnya<br /><span class="accent">Sakura Days</span></h1>
+      <p class="lead">
+        Game anime visual novel dating simulator berlatar Kota Hanasaki.
+        Kenalan dengan Sakura, Yuki, dan Aoi, jalani cerita selama 5 hari,
+        dan temukan akhir ceritamu sendiri.
+      </p>
+
+      <section class="card">
+        <h2>Unduh &amp; Mainkan Sakura Days</h2>
+        <p>
+          Di halaman download kamu bisa mengunduh APK Sakura Days untuk HP Android,
+          atau memainkan gamenya langsung di browser tanpa perlu instal.
+        </p>
+        <a class="btn" href="https://orangdesa142.github.io/sakura-days-download/">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+          Ke Halaman Download
+        </a>
+      </section>
+
+      <ul class="facts">
+        <li><strong>3</strong> karakter: Sakura, Yuki &amp; Aoi</li>
+        <li>Cerita <strong>5 hari</strong></li>
+        <li><strong>4</strong> ending berbeda</li>
+        <li>Peta Kota Hanasaki interaktif</li>
+      </ul>
+    </main>
+
+    <footer>orangdesa142.github.io</footer>
+  </body>
+</html>
