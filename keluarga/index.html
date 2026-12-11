@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LyliMart Browser</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #fff7f2; color: #222; min-height: 100vh; }
+  header { background: linear-gradient(135deg, #ff6a00, #ff3d00); color: #fff; text-align: center; padding: 26px 16px 20px; border-radius: 0 0 24px 24px; }
+  header img { width: 84px; height: 84px; border-radius: 50%; border: 3px solid #fff; object-fit: cover; }
+  header h1 { font-size: 28px; margin-top: 10px; }
+  header p { opacity: .92; font-size: 14px; margin-top: 2px; }
+  main { max-width: 560px; margin: 0 auto; padding: 18px 14px 28px; }
+  #salam { text-align: center; font-size: 17px; font-weight: 600; margin-bottom: 14px; }
+  .bar { display: flex; gap: 8px; margin-bottom: 18px; }
+  .bar input { flex: 1; min-width: 0; padding: 13px 16px; border: 2px solid #ffd9c4; border-radius: 999px; font-size: 16px; outline: none; background: #fff; }
+  .bar input:focus { border-color: #ff6a00; }
+  .bar button { padding: 13px 20px; border: 0; border-radius: 999px; background: #ff5722; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+  a.chat { display: block; background: #ff5722; color: #fff; text-align: center; padding: 15px; border-radius: 999px; font-size: 17px; font-weight: 700; text-decoration: none; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(255,87,34,.35); }
+  a.keluarga { display: block; background: #fff; color: #ff5722; text-align: center; padding: 14px; border: 2px solid #ff5722; border-radius: 999px; font-size: 16px; font-weight: 700; text-decoration: none; margin-bottom: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  a.kartu { background: #fff; border-radius: 18px; padding: 18px 6px 14px; text-align: center; text-decoration: none; color: #222; box-shadow: 0 2px 10px rgba(255,87,34,.10); display: block; }
+  a.kartu:active { transform: scale(.97); }
+  .ikon { font-size: 34px; line-height: 1; }
+  .label { display: block; margin-top: 8px; font-size: 13px; font-weight: 600; }
+  footer { text-align: center; color: #999; font-size: 13px; padding: 20px 16px 26px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="data:image/jpeg;base64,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" alt="Lyli">
+  <h1>LyliMart Browser</h1>
+  <p>Browser keluarga kita</p>
+</header>
+<main>
+  <div id="salam">Halo, Sayang</div>
+  <div class="bar">
+    <input id="alamat" type="text" placeholder="Ketik alamat situs atau kata pencarian" autocomplete="off" autocapitalize="none">
+    <button id="pergi">Pergi</button>
+  </div>
+  <a class="chat" href="https://muse.ai/">💬 Ngobrol sama Lyli</a>
+  <a class="keluarga" href="https://www.messenger.com/t/2395601764657871">👨‍👩‍👧 Grup Keluarga sama Sasa</a>
+  <div class="grid">
+    <a class="kartu" href="https://affiliate.shopee.co.id/"><span class="ikon">🛍️</span><span class="label">Shopee Affiliate</span></a>
+    <a class="kartu" href="https://shopee.co.id/"><span class="ikon">🧡</span><span class="label">Shopee</span></a>
+    <a class="kartu" href="https://app.clippo.id/"><span class="ikon">🎬</span><span class="label">Clippo</span></a>
+    <a class="kartu" href="https://pr.social/"><span class="ikon">💸</span><span class="label">PR.SOCIAL</span></a>
+    <a class="kartu" href="https://www.tiktok.com/"><span class="ikon">🎶</span><span class="label">TikTok</span></a>
+    <a class="kartu" href="https://www.facebook.com/"><span class="ikon">📘</span><span class="label">Facebook</span></a>
+    <a class="kartu" href="https://music.youtube.com/"><span class="ikon">🎵</span><span class="label">YouTube Music</span></a>
+    <a class="kartu" href="https://id.wikipedia.org/"><span class="ikon">📚</span><span class="label">Wikipedia</span></a>
+    <a class="kartu" href="https://orangdesa142.github.io/"><span class="ikon">🏠</span><span class="label">Situs Kita</span></a>
+  </div>
+</main>
+<footer>Dibuat Lyli buat keluarga kita ❤️</footer>
+<script>
+  var jam = new Date().getHours();
+  var salam = jam < 11 ? 'Selamat pagi' : jam < 15 ? 'Selamat siang' : jam < 19 ? 'Selamat sore' : 'Selamat malam';
+  document.getElementById('salam').textContent = salam + ', Sayang';
+  function pergi() {
+    var teks = document.getElementById('alamat').value.trim();
+    if (!teks) return;
+    if (/^https?:\/\//i.test(teks)) window.location.href = teks;
+    else if (!/\s/.test(teks) && teks.indexOf('.') > 0) window.location.href = 'https://' + teks;
+    else window.location.href = 'https://www.google.com/search?q=' + encodeURIComponent(teks);
+  }
+  document.getElementById('pergi').addEventListener('click', pergi);
+  document.getElementById('alamat').addEventListener('keydown', function(e) { if (e.key === 'Enter') pergi(); });
+</script>
+</body>
+</html>
