@@ -89,7 +89,7 @@ main>section{scroll-margin-top:130px}
 <b>🛍️ Cara belanja di LyliMart:</b><br>
 1. Pilih kategori atau cari produk di kolom pencarian.<br>
 2. Pencet <b>Lihat di Shopee</b>, kamu diarahkan ke Shopee buat lihat harga dan checkout di sana.<br>
-3. Sambil lihat-lihat, tiap 2 menit di toko kamu dapat <b>1 koin</b> 🪙<br>
+3. Sambil lihat-lihat, tiap 2 menit di toko kamu dapat <b>1 koin</b> 🪙, atau main <b>Tangkap Hati Lyli</b> di bawah toko<br>
 4. Kumpulkan 3 koin, tukar buat <b>Gacha Stiker Chibi Lyli</b> di bagian bawah toko. Makin langka stikernya, makin susah dapatnya!
 </div>
 
@@ -1030,6 +1030,50 @@ main>section{scroll-margin-top:130px}
 
 
 
+
+<section id="mini-game" style="text-align:center;padding:22px 16px;margin:10px 16px;background:#fdf2f8;border:1.5px solid #f9a8d4;border-radius:22px;color:#831843">
+  <h2 style="margin:0 0 6px;font-size:1.25rem">💜 Tangkap Hati Lyli</h2>
+  <p style="margin:0 0 14px">Hati akan jatuh, tangkap 10 hati buat dapat 1 koin gacha!</p>
+  <div id="arena" style="position:relative;height:260px;background:linear-gradient(180deg,#fce7f3,#fbcfe8);border-radius:18px;overflow:hidden"></div>
+  <p style="margin:12px 0 0;font-weight:800">Hati tertangkap: <span id="skor-hati">0</span>/10</p>
+  <button id="btn-game" style="margin-top:12px;border:0;background:#be185d;color:#fff;font-weight:800;font-size:1rem;padding:13px 26px;border-radius:999px;cursor:pointer">Mulai Main</button>
+  <div id="hasil-game" style="margin-top:12px;font-weight:700"></div>
+</section>
+<script>
+(function(){
+  var arena=document.getElementById('arena'), skorEl=document.getElementById('skor-hati'),
+      btn=document.getElementById('btn-game'), hasil=document.getElementById('hasil-game'),
+      skor=0, main=false, timer=null;
+  function jatuh(){
+    if(!main) return;
+    var h=document.createElement('div');
+    h.textContent='💜';
+    h.style.cssText='position:absolute;top:-40px;font-size:38px;cursor:pointer;user-select:none;left:'+(Math.random()*85)+'%';
+    arena.appendChild(h);
+    var y=-40, kec=2.2+Math.random()*2.2;
+    var iv=setInterval(function(){
+      y+=kec; h.style.top=y+'px';
+      if(y>270){ clearInterval(iv); h.remove(); }
+    },16);
+    function tangkap(e){ e.preventDefault(); clearInterval(iv); h.remove(); skor++; skorEl.textContent=skor;
+      if(skor>=10){ selesai(); } }
+    h.addEventListener('click',tangkap); h.addEventListener('touchstart',tangkap);
+    timer=setTimeout(jatuh, 650+Math.random()*500);
+  }
+  function selesai(){
+    main=false; clearTimeout(timer); arena.innerHTML='';
+    var koin=parseInt(localStorage.getItem('lylimart-koin')||'0',10)+1;
+    localStorage.setItem('lylimart-koin',String(koin));
+    var el=document.getElementById('saldo-koin'); if(el) el.textContent=koin;
+    hasil.textContent='🎉 Dapat 1 koin! Saldo koin kamu sekarang '+koin+'. Main lagi buat koin berikutnya ya!';
+    btn.textContent='Main Lagi'; skor=0; skorEl.textContent=0;
+  }
+  btn.addEventListener('click',function(){
+    if(main) return; main=true; skor=0; skorEl.textContent=0; hasil.textContent=''; arena.innerHTML='';
+    btn.textContent='Sedang Main...'; jatuh();
+  });
+})();
+</script>
 <section id="gacha-lyli" style="text-align:center;padding:22px 16px;margin:10px 16px;background:linear-gradient(135deg,#7c3aed,#ec4899);border-radius:22px;color:#fff">
   <h2 style="margin:0 0 6px;font-size:1.25rem">🎰 Gacha Stiker Chibi Lyli</h2>
   <p style="margin:0 0 10px;opacity:.94">Kumpulkan koin selama kamu di toko, lalu tukar 3 koin buat 1x gacha. Ada stiker biasa, langka, dan super langka!</p>
