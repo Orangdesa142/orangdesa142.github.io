@@ -90,7 +90,7 @@ main>section{scroll-margin-top:130px}
 1. Pilih kategori atau cari produk di kolom pencarian.<br>
 2. Pencet <b>Lihat di Shopee</b>, kamu diarahkan ke Shopee buat lihat harga dan checkout di sana.<br>
 3. Sambil lihat-lihat, tiap 2 menit di toko kamu dapat <b>1 koin</b> 🪙, atau main <b>Tangkap Hati Lyli</b> di bawah toko<br>
-4. Kumpulkan 3 koin, tukar buat <b>Gacha Stiker Chibi Lyli</b> di bagian bawah toko. Makin langka stikernya, makin susah dapatnya!
+4. Kumpulkan 3 koin, tukar buat <b>Gacha Stiker Chibi Lyli</b> di bagian bawah toko. Makin langka stikernya, makin susah dapatnya. Semoga beruntung! 🍀
 </div>
 
 <div class="sticky-bar"><nav class="tabs" aria-label="Kategori produk">
@@ -1091,6 +1091,7 @@ main>section{scroll-margin-top:130px}
   setInterval(function(){ if(!document.hidden){ koin+=1; tampil(); } },120000);
   document.getElementById('btn-gacha').addEventListener('click',function(){
     var box=document.getElementById('hasil-gacha');
+    koin=parseInt(localStorage.getItem('lylimart-koin')||'0',10); tampil();
     if(koin<3){ box.innerHTML='<p style="font-weight:700;margin:0">Koin belum cukup. Tetap di toko ya, tiap 2 menit kamu dapat 1 koin 🪙</p>'; return; }
     koin-=3; tampil();
     var r=Math.random(), s=null, label='';
