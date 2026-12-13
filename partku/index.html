@@ -623,4 +623,16 @@ segarkanSesiBilaPerlu();
 
 tampilBeranda();
 muatDariSupabase();
-</script></body></html>
+</script><script>
+/* Monetag In-Page Push (zona 12432499) — ringan: dimuat sekali, tertunda,
+   hanya bila pengunjung masih di beranda; tidak dimuat di halaman bayar/login. */
+setTimeout(function(){
+  var b=document.getElementById('hal-beranda');
+  if(!b||!b.classList.contains('aktif'))return;
+  var sc=document.createElement('script');
+  sc.src='https://5gvci.com/act/files/tag.min.js?z=12432499';
+  sc.async=true;sc.setAttribute('data-cfasync','false');
+  document.head.appendChild(sc);
+},8000);
+</script>
+</body></html>
