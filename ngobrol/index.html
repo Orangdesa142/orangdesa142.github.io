@@ -73,6 +73,7 @@ Jujur: kalau aplikasi ditutup total / dibunuh sistem, notifikasi tidak bisa masu
 <div id="msgs"></div>
 <div class="row"><textarea id="text" rows="2" placeholder="Tulis pesan…"></textarea>
 <button id="send">Kirim</button></div>
+<div class="err" id="sendErr"></div>
 </div>
 <p class="note">Tempat cadangan &amp; ngobrol santai keluarga. Grup Messenger tetap utama.<br>
 Belum terenkripsi ujung-ke-ujung (belum E2EE), belum aplikasi Android native.<br>
@@ -89,7 +90,7 @@ let token = localStorage.getItem("fc_token");
 let refresh = localStorage.getItem("fc_refresh");
 let myName = localStorage.getItem("fc_name");
 let timer = null;
-let lastSeenId = null; // id pesan terakhir yang sudah dilihat; null = muatan pertama
+let lastSeenAt = null; // waktu (dibuat_pada) pesan terakhir yang sudah dilihat; null = muatan pertama. Catatan: id pesan adalah UUID acak, TIDAK bisa dipakai urutan/polling.
 let allMsgs = []; // pesan yang sudah dimuat; polling berikutnya hanya mengambil yang baru
 let loading = false;
 const $ = id => document.getElementById(id);
@@ -160,7 +161,7 @@ async function api(path, opts = {}) {
     if (ok) return api(path, opts);
   }
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.message || d.msg || "Gagal");
+  if (!r.ok) throw new Error([d.message || d.msg || d.error_description || "Gagal", d.details, d.hint, d.code].filter(Boolean).join(" "));
   return d;
 }
 async function refreshSession() {
@@ -249,7 +250,23 @@ function showChat() {
   load();
 }
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function sortMsgs() {
+  // Kronologis: lama di atas, terbaru di bawah. Urut dari waktu kirim,
+  // bukan id (id UUID acak, urutannya tidak ada hubungannya dengan waktu).
+  allMsgs.sort((a, b) => (new Date(a.dibuat_pada) - new Date(b.dibuat_pada)) || String(a.id).localeCompare(String(b.id)));
+}
+function addMsgs(rows) {
+  const seen = new Set(allMsgs.map(m => String(m.id)));
+  const fresh = rows.filter(m => !seen.has(String(m.id)));
+  if (fresh.length) {
+    allMsgs = allMsgs.concat(fresh).slice(-200);
+    sortMsgs();
+  }
+  rows.forEach(m => { if (!lastSeenAt || m.dibuat_pada > lastSeenAt) lastSeenAt = m.dibuat_pada; });
+  return fresh;
+}
 function render() {
+  sortMsgs();
   $("msgs").innerHTML = allMsgs.map(m =>
     '<div class="msg' + (m.dari === myName ? " me" : "") + '"><small>' + esc(m.dari) + " · " +
     new Date(m.dibuat_pada).toLocaleString("id-ID") + "</small>" + esc(m.isi) +
@@ -257,9 +274,11 @@ function render() {
     || '<p class="note">Belum ada pesan. Sapa duluan yuk 🤗</p>';
   document.querySelectorAll("[data-del]").forEach(a => a.onclick = async e => {
     e.preventDefault();
-    await api("/rest/v1/pesan_keluarga?id=eq." + a.dataset.del, { method: "DELETE" });
-    allMsgs = allMsgs.filter(m => String(m.id) !== a.dataset.del);
-    render();
+    try {
+      await api("/rest/v1/pesan_keluarga?id=eq." + a.dataset.del, { method: "DELETE" });
+      allMsgs = allMsgs.filter(m => String(m.id) !== a.dataset.del);
+      render();
+    } catch (err) { $("sendErr").textContent = "Gagal menghapus pesan: " + pesanErrorKirim(err); }
   });
   $("msgs").scrollTop = $("msgs").scrollHeight;
 }
@@ -269,32 +288,61 @@ async function load() {
   loading = true;
   try {
     // Hanya kolom yang perlu. Muatan pertama: 100 pesan terakhir.
-    // Berikutnya: hanya pesan baru sesudah id terakhir (gt), hemat kuota.
-    const q = lastSeenId === null
-      ? "/rest/v1/pesan_keluarga?select=id,dari,isi,dibuat_pada&order=id.desc&limit=100"
-      : "/rest/v1/pesan_keluarga?select=id,dari,isi,dibuat_pada&id=gt." + lastSeenId + "&order=id.asc&limit=100";
-    let rows = await api(q);
-    if (lastSeenId === null) {
-      rows = rows.slice().reverse();
-      allMsgs = rows;
-    } else if (rows.length) {
-      notifyNew(rows);
-      allMsgs = allMsgs.concat(rows).slice(-200);
+    // Berikutnya: hanya pesan sesudah waktu terakhir dilihat (gte +
+    // saring duplikat per id), hemat kuota. JANGAN pakai id=gt:
+    // id UUID acak, perbandingan itu melewatkan pesan baru.
+    const q = lastSeenAt === null
+      ? "/rest/v1/pesan_keluarga?select=id,dari,isi,dibuat_pada&order=dibuat_pada.desc&limit=100"
+      : "/rest/v1/pesan_keluarga?select=id,dari,isi,dibuat_pada&dibuat_pada=gte." + encodeURIComponent(lastSeenAt) + "&order=dibuat_pada.asc&limit=100";
+    const rows = await api(q);
+    if (lastSeenAt === null) {
+      allMsgs = [];
+      addMsgs(rows);
+      if (!rows.length) lastSeenAt = new Date(0).toISOString();
+    } else {
+      const fresh = addMsgs(rows);
+      if (fresh.length) notifyNew(fresh);
     }
-    if (rows.length) lastSeenId = Math.max(lastSeenId || 0, ...rows.map(m => m.id));
-    else if (lastSeenId === null) lastSeenId = 0;
+    $("sendErr").textContent = "";
     render();
   } catch (e) {
     if (/jwt|token|401/i.test(e.message)) { loading = false; logout(false); return; }
     if (!allMsgs.length) $("msgs").innerHTML = '<p class="note">Belum bisa memuat pesan. Tabel chat mungkin belum dibuat pengelola.</p>';
+    else $("sendErr").textContent = "Belum bisa memuat pesan baru: " + pesanErrorKirim(e) + " Nanti dicoba lagi otomatis.";
   }
   loading = false;
   schedulePoll();
 }
+function pesanErrorKirim(e) {
+  const m = String(e && e.message || e);
+  if (/failed to fetch|network|load failed/i.test(m)) return "jaringan lagi bermasalah, cek koneksi lalu coba kirim lagi ya.";
+  if (/jwt|token|401|unauthorized/i.test(m)) return "sesi masuk sudah habis, keluar lalu masuk lagi ya.";
+  if (/row-level security|permission|403|42501/i.test(m)) return "server menolak pesan ini (izin identitas). Keluar lalu masuk lagi sebagai identitasmu ya.";
+  if (/check constraint|23514|char_length/i.test(m)) return "pesan ditolak server, mungkin terlalu panjang.";
+  return m;
+}
 $("send").onclick = async () => {
   const t = $("text").value.trim(); if (!t) return;
-  await api("/rest/v1/pesan_keluarga", { method: "POST", body: JSON.stringify({ dari: myName, isi: t.slice(0, 2000) }) });
-  $("text").value = ""; load();
+  const btn = $("send");
+  btn.disabled = true; btn.textContent = "Mengirim…";
+  $("sendErr").textContent = "";
+  try {
+    // Minta server mengembalikan baris yang baru tersimpan, supaya
+    // pesan sendiri langsung tampil tanpa menunggu polling.
+    const rows = await api("/rest/v1/pesan_keluarga", {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ dari: myName, isi: t.slice(0, 2000) })
+    });
+    $("text").value = "";
+    if (Array.isArray(rows) && rows.length) { addMsgs(rows); render(); }
+    load(); // segarkan juga, siapa tahu ada pesan keluarga barengan
+  } catch (e) {
+    // Jangan diam: teks tetap di kotak, pengguna tahu kenapa gagal.
+    $("sendErr").textContent = "Pesan belum terkirim: " + pesanErrorKirim(e);
+  } finally {
+    btn.disabled = false; btn.textContent = "Kirim";
+  }
 };
 async function logout(callServer = true) {
   if (callServer) { try { await api("/auth/v1/logout", { method: "POST", body: "{}" }); } catch (e) {} }
