@@ -1,0 +1,308 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PartKu — Iklan Gadget Second & Part</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:sans-serif;background:#0f172a;color:#e2e8f0;padding-bottom:76px}
+header{background:linear-gradient(90deg,#7c3aed,#ec4899);padding:18px 16px;text-align:center}
+header h1{margin:0;font-size:1.7rem}header p{margin:6px auto 0;opacity:.95;max-width:640px;font-size:.92rem}
+.cari{max-width:900px;margin:14px auto 0;padding:0 14px;display:flex;gap:8px}
+.cari input{flex:1;padding:12px 14px;border-radius:12px;border:2px solid #334155;background:#1e293b;color:#fff;font-size:1rem}
+.cari button{border:0;background:#ec4899;color:#fff;font-weight:800;padding:0 20px;border-radius:12px;cursor:pointer}
+.bar{position:sticky;top:0;background:#0f172a;padding:12px 10px;display:flex;gap:8px;overflow-x:auto;z-index:5}
+.bar button{border:0;background:#334155;color:#fff;padding:9px 16px;border-radius:999px;font-weight:700;white-space:nowrap;cursor:pointer}
+.bar button.aktif{background:#ec4899}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:4px 14px 14px;max-width:900px;margin:auto}
+.kartu{background:#1e293b;border-radius:16px;padding:12px;cursor:pointer;border:2px solid transparent}
+.kartu:hover{border-color:#ec4899}
+.foto{font-size:3rem;text-align:center;padding:22px 0;border-radius:12px;margin-bottom:10px}
+.kartu h3{margin:6px 0;font-size:.98rem;min-height:2.3em}
+.harga{color:#fbbf24;font-weight:800;font-size:1.05rem}
+.meta{font-size:.8rem;opacity:.8;margin-top:3px}
+.badge{display:inline-block;background:#7c3aed;border-radius:999px;padding:2px 9px;font-size:.72rem;font-weight:700;margin:0 4px 4px 0}
+.badge.promosi{background:#f59e0b;color:#111}
+.badge.kondisi{background:#0ea5e9}
+.kosong{text-align:center;opacity:.75;padding:40px 16px;grid-column:1/-1}
+.info{max-width:900px;margin:8px auto 24px;padding:0 14px}
+.info .kotak{background:#1e293b;border-radius:16px;padding:18px}
+.info h2{margin-top:0}
+.paket{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.paket .p{background:#0f172a;border-radius:12px;padding:14px;text-align:center}
+.paket .p b{color:#fbbf24;font-size:1.1rem}
+nav.bawah{position:fixed;bottom:0;left:0;right:0;background:#1e293b;display:flex;z-index:10;border-top:2px solid #334155}
+nav.bawah button{flex:1;border:0;background:none;color:#e2e8f0;padding:10px 2px;font-size:.78rem;font-weight:700;cursor:pointer}
+nav.bawah button span{display:block;font-size:1.3rem}
+nav.bawah button.aktif{color:#ec4899}
+.halaman{display:none}.halaman.aktif{display:block}
+.wrap{max-width:700px;margin:auto;padding:16px 14px 30px}
+.kembali{border:0;background:#334155;color:#fff;font-weight:700;padding:9px 16px;border-radius:999px;cursor:pointer;margin-bottom:14px}
+.detail-foto{font-size:6rem;text-align:center;padding:44px 0;border-radius:18px}
+.detail h2{margin:14px 0 6px}
+.detail .harga{font-size:1.5rem}
+.penjual{background:#1e293b;border-radius:14px;padding:14px;margin:16px 0}
+.tombol-besar{width:100%;border:0;background:#22c55e;color:#fff;font-weight:800;padding:15px;border-radius:14px;font-size:1.05rem;cursor:pointer;margin-top:10px}
+.tombol-lapor{width:100%;border:2px solid #ef4444;background:none;color:#fca5a5;font-weight:700;padding:12px;border-radius:14px;cursor:pointer;margin-top:10px}
+form label{display:block;font-weight:700;margin:16px 0 6px}
+form input,form select,form textarea{width:100%;padding:12px;border-radius:12px;border:2px solid #334155;background:#1e293b;color:#fff;font-size:1rem;font-family:sans-serif}
+.pilihan{display:grid;gap:10px;margin-top:6px}
+.pilihan label{display:flex;gap:10px;align-items:center;background:#1e293b;border:2px solid #334155;border-radius:12px;padding:13px;margin:0;cursor:pointer;font-weight:600}
+.pilihan input{width:auto}
+.pilihan label.terpilih{border-color:#ec4899}
+.total{background:#1e293b;border-radius:14px;padding:16px;margin-top:18px;font-size:1.1rem}
+.total b{color:#fbbf24;float:right}
+.status{display:inline-block;border-radius:999px;padding:3px 11px;font-size:.75rem;font-weight:800}
+.status.menunggu{background:#f59e0b;color:#111}
+.status.tampil{background:#22c55e;color:#06280f}
+.status.ditolak{background:#ef4444;color:#fff}
+.baris-iklan{background:#1e293b;border-radius:14px;padding:14px;margin-bottom:12px}
+.baris-iklan h3{margin:0 0 4px}
+.aksi{display:flex;gap:10px;margin-top:12px}
+.aksi button{flex:1;border:0;font-weight:800;padding:12px;border-radius:12px;cursor:pointer;color:#fff}
+.setuju{background:#22c55e}.tolak{background:#ef4444}
+.catatan{font-size:.88rem;opacity:.85;line-height:1.55}
+footer{text-align:center;opacity:.7;padding:6px 16px 20px;font-size:.85rem}
+@media (max-height:500px){header{padding:10px}header h1{font-size:1.3rem}.foto{padding:12px 0;font-size:2.2rem}}
+</style></head><body>
+<header><h1>🔧 PartKu</h1><p>Iklan gadget second &amp; part bekas. Platform cuma memperlihatkan barangnya — pembayaran dan pengiriman diatur sendiri antara penjual dan pembeli.</p></header>
+
+<section class="halaman aktif" id="hal-beranda">
+ <div class="cari"><input id="input-cari" type="search" placeholder="Cari HP, laptop, LCD, baterai..."><button id="btn-cari">Cari</button></div>
+ <div class="bar" id="bar"></div>
+ <div class="grid" id="grid"></div>
+ <div class="info"><div class="kotak">
+  <h2>Cara kerja PartKu</h2>
+  <p class="catatan">1. Penjual pasang iklan dan sewa tempat tampil. 2. Iklan dicek pengelola dulu sebelum tampil, biar tidak ada barang curian atau penipuan. 3. Pembeli hubungi penjual langsung — bayar dan kirim diatur sendiri berdua. Ketemu langsung dan cek barang dulu itu paling aman.</p>
+  <div class="paket">
+   <div class="p">Tampil 7 hari<br><b>Rp5.000</b></div>
+   <div class="p">Tampil 30 hari<br><b>Rp15.000</b></div>
+   <div class="p">Promosi naik ke atas<br><b>+Rp10.000</b></div>
+  </div>
+  <p class="catatan">Sewanya murah saja, yang penting barang nganggur bisa jadi uang. Akun pengelola bisa pasang iklan gratis.</p>
+ </div></div>
+ <footer>PartKu — prototipe. Transaksi di luar tanggung jawab platform.</footer>
+</section>
+
+<section class="halaman" id="hal-detail"><div class="wrap detail">
+ <button class="kembali" data-ke="beranda">← Kembali</button>
+ <div id="detail-isi"></div>
+</div></section>
+
+<section class="halaman" id="hal-pasang"><div class="wrap">
+ <h2>➕ Pasang Iklan</h2>
+ <p class="catatan">Isi keterangan barangmu. Iklan dicek pengelola dulu sebelum tampil di beranda.</p>
+ <form id="form-iklan">
+  <label for="f-judul">Judul iklan</label>
+  <input id="f-judul" required maxlength="70" placeholder="Contoh: LCD Infinix Hot 11 original copotan">
+  <label for="f-kategori">Kategori</label>
+  <select id="f-kategori"><option>HP Second</option><option>Laptop Second</option><option>Part HP</option><option>Part Laptop</option></select>
+  <label for="f-harga">Harga (Rp)</label>
+  <input id="f-harga" type="number" min="0" step="1000" required placeholder="Contoh: 180000">
+  <label for="f-kondisi">Kondisi</label>
+  <select id="f-kondisi"><option>Normal, siap pakai</option><option>Minus ringan</option><option>Rusak, buat part</option><option>Mati total</option></select>
+  <label for="f-kota">Kota / daerah</label>
+  <input id="f-kota" required maxlength="40" placeholder="Contoh: Mamasa">
+  <label for="f-deskripsi">Deskripsi</label>
+  <textarea id="f-deskripsi" rows="4" required placeholder="Ceritakan kondisi barang sejujurnya: minusnya apa, kelengkapan apa saja..."></textarea>
+  <label>Paket sewa tempat</label>
+  <div class="pilihan" id="pilihan-paket">
+   <label><input type="radio" name="paket" value="7" checked> Tampil 7 hari — Rp5.000</label>
+   <label><input type="radio" name="paket" value="30"> Tampil 30 hari — Rp15.000</label>
+   <label><input type="checkbox" id="f-promosi"> Tambah promosi naik ke atas — +Rp10.000</label>
+   <label><input type="checkbox" id="f-pengelola"> 👑 Saya pengelola — gratis</label>
+  </div>
+  <div class="total">Total bayar sewa <b id="total-sewa">Rp5.000</b></div>
+  <button class="tombol-besar" type="submit">Kirim Iklan</button>
+ </form>
+</div></section>
+
+<section class="halaman" id="hal-iklanku"><div class="wrap">
+ <h2>📋 Iklan Saya</h2>
+ <div id="daftar-iklanku"></div>
+</div></section>
+
+<section class="halaman" id="hal-pengelola"><div class="wrap">
+ <h2>👑 Mode Pengelola</h2>
+ <p class="catatan">Iklan yang masuk dicek dulu di sini. Setujui kalau barang dan keterangannya wajar, tolak kalau mencurigakan. Akun pengelola pasang iklan gratis.</p>
+ <h3>Menunggu dicek</h3>
+ <div id="daftar-menunggu"></div>
+</div></section>
+
+<nav class="bawah" id="nav">
+ <button data-ke="beranda" class="aktif"><span>🏠</span>Beranda</button>
+ <button data-ke="pasang"><span>➕</span>Pasang Iklan</button>
+ <button data-ke="iklanku"><span>📋</span>Iklan Saya</button>
+ <button data-ke="pengelola"><span>👑</span>Pengelola</button>
+</nav>
+
+<script>
+var IKON={'HP Second':'📱','Laptop Second':'💻','Part HP':'🔋','Part Laptop':'💾'};
+var GRADASI=['linear-gradient(135deg,#7c3aed,#ec4899)','linear-gradient(135deg,#0ea5e9,#22c55e)','linear-gradient(135deg,#f59e0b,#ef4444)','linear-gradient(135deg,#334155,#7c3aed)','linear-gradient(135deg,#ec4899,#f59e0b)','linear-gradient(135deg,#0891b2,#7c3aed)'];
+var contoh=[
+ {id:'c1',judul:'LCD Infinix Hot 11 original copotan',kat:'Part HP',harga:180000,kota:'Mamasa',kondisi:'Normal, siap pakai',promosi:true,penjual:'Rudi Part',deskripsi:'LCD copotan HP sendiri, layar jernih tidak ada tompel, sentuh normal semua. Dijual karena HP-nya sudah mati mesinnya.'},
+ {id:'c2',judul:'Samsung Galaxy A12 minus layar retak',kat:'HP Second',harga:450000,kota:'Mamuju',kondisi:'Minus ringan',promosi:true,penjual:'Toko Berkah Cell',deskripsi:'RAM 4/128, baterai awet, kamera jernih. Layar retak rambut di pojok tapi sentuh normal. Kelengkapan HP + cas.'},
+ {id:'c3',judul:'Laptop Acer Aspire 3 rusak hardisk',kat:'Laptop Second',harga:900000,kota:'Mamasa',kondisi:'Rusak, buat part',promosi:true,penjual:'Dedi Komputer',deskripsi:'Ryzen 3, RAM 8GB, layar mulus, keyboard normal. Hardisk rusak, tinggal ganti SSD langsung jalan lagi. Cocok buat yang mau laptop murah.'},
+ {id:'c4',judul:'Baterai Xiaomi Redmi 9 original',kat:'Part HP',harga:60000,kota:'Polewali',kondisi:'Normal, siap pakai',penjual:'Rudi Part',deskripsi:'Baterai copotan, kesehatan masih bagus, tidak kembung. Garansi tes 3 hari.'},
+ {id:'c5',judul:'Kamera belakang Oppo A15',kat:'Part HP',harga:75000,kota:'Majene',kondisi:'Normal, siap pakai',penjual:'Sari Sparepart',deskripsi:'Kamera belakang ori copotan, hasil foto jernih, fleksibel aman.'},
+ {id:'c6',judul:'SSD 256GB bekas laptop',kat:'Part Laptop',harga:220000,kota:'Mamuju',kondisi:'Normal, siap pakai',penjual:'Dedi Komputer',deskripsi:'SSD SATA 256GB, kesehatan 92 persen, sudah dites dan diformat. Bikin laptop lama jadi ngebut.'},
+ {id:'c7',judul:'RAM DDR4 8GB laptop',kat:'Part Laptop',harga:180000,kota:'Mamasa',kondisi:'Normal, siap pakai',penjual:'Pengelola PartKu',deskripsi:'RAM DDR4 8GB 2666MHz copotan laptop upgrade. Sudah dites memtest, normal.'},
+ {id:'c8',judul:'Vivo Y20 mati total buat kanibalan',kat:'HP Second',harga:200000,kota:'Polewali',kondisi:'Mati total',penjual:'Bengkel HP Jaya',deskripsi:'Mati total kena air. LCD, baterai, kamera, casing masih bisa diambil buat part. Jual apa adanya.'},
+ {id:'c9',judul:'Infinix Smart 8 mulus fullset',kat:'HP Second',harga:850000,kota:'Mamasa',kondisi:'Normal, siap pakai',penjual:'Toko Berkah Cell',deskripsi:'RAM 4/128, pemakaian 6 bulan, mulus tanpa lecet. Fullset dus + cas ori. Dijual karena upgrade HP.'},
+ {id:'c10',judul:'Keyboard laptop Lenovo Ideapad',kat:'Part Laptop',harga:95000,kota:'Majene',kondisi:'Normal, siap pakai',penjual:'Sari Sparepart',deskripsi:'Keyboard copotan Ideapad 320, semua tombol berfungsi, sudah dites satu-satu.'},
+ {id:'c11',judul:'Lenovo ThinkPad X270 i5 siap kerja',kat:'Laptop Second',harga:2100000,kota:'Mamuju',kondisi:'Normal, siap pakai',promosi:true,penjual:'Dedi Komputer',deskripsi:'Core i5 gen 7, RAM 8GB, SSD 256GB, baterai 3 jam. Cocok buat belajar dan kerja ringan. Garansi toko 1 bulan.'},
+ {id:'c12',judul:'Mesin HP Redmi Note 10 hidup',kat:'Part HP',harga:350000,kota:'Mamasa',kondisi:'Normal, siap pakai',penjual:'Bengkel HP Jaya',deskripsi:'Mesin hidup normal, sinyal aman, akun kosong. Buat yang LCD-nya masih bagus tapi mesinnya mati.'}
+];
+var contohMenunggu=[
+ {id:'m1',judul:'HP Oppo A54 minus tombol power',kat:'HP Second',harga:700000,kota:'Mamasa',kondisi:'Minus ringan',penjual:'Penjual baru',deskripsi:'RAM 4/64, minus tombol power keras, sidik jari masih bisa. Selebihnya normal.',status:'menunggu',paket:'30 hari',total:15000},
+ {id:'m2',judul:'Charger laptop Asus 65W original',kat:'Part Laptop',harga:110000,kota:'Polewali',kondisi:'Normal, siap pakai',penjual:'Penjual baru',deskripsi:'Charger ori copotan, kabel tidak putus, sudah dites ngecas normal.',status:'menunggu',paket:'7 hari + promosi',total:15000,promosi:true}
+];
+function ambil(key,awal){try{var v=localStorage.getItem(key);return v?JSON.parse(v):awal;}catch(e){return awal;}}
+function simpan(key,v){try{localStorage.setItem(key,JSON.stringify(v));}catch(e){}}
+var iklanSaya=ambil('partku-iklanku',[]);
+var antrean=ambil('partku-antrean',null);
+if(antrean===null){antrean=contohMenunggu;simpan('partku-antrean',antrean);}
+var kategoriAktif='Semua',kataCari='';
+function rupiah(n){return 'Rp'+Number(n).toLocaleString('id-ID');}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function semuaIklanTampil(){
+ var disetujui=antrean.filter(function(a){return a.status==='tampil';});
+ return contoh.concat(disetujui).sort(function(a,b){return (b.promosi?1:0)-(a.promosi?1:0);});
+}
+function gradasi(id){var h=0;for(var i=0;i<id.length;i++)h+=id.charCodeAt(i);return GRADASI[h%GRADASI.length];}
+var bar=document.getElementById('bar'),grid=document.getElementById('grid');
+['Semua','HP Second','Laptop Second','Part HP','Part Laptop'].forEach(function(k,i){
+ var b=document.createElement('button');b.textContent=k;if(i===0)b.className='aktif';b.dataset.kat=k;
+ b.onclick=function(){bar.querySelectorAll('button').forEach(function(x){x.classList.remove('aktif');});b.classList.add('aktif');kategoriAktif=k;tampilBeranda();};
+ bar.appendChild(b);
+});
+function tampilBeranda(){
+ var daftar=semuaIklanTampil().filter(function(b){
+  if(kategoriAktif!=='Semua'&&b.kat!==kategoriAktif)return false;
+  if(kataCari&&b.judul.toLowerCase().indexOf(kataCari)===-1)return false;
+  return true;
+ });
+ grid.innerHTML='';
+ if(!daftar.length){grid.innerHTML='<div class="kosong">Tidak ada iklan yang cocok. Coba kata atau kategori lain.</div>';return;}
+ daftar.forEach(function(b){
+  var d=document.createElement('div');d.className='kartu';d.dataset.id=b.id;
+  d.innerHTML='<div class="foto" style="background:'+gradasi(b.id)+'">'+(IKON[b.kat]||'📦')+'</div>'
+   +(b.promosi?'<span class="badge promosi">⭐ Promosi</span>':'')
+   +'<span class="badge">'+esc(b.kat)+'</span><h3>'+esc(b.judul)+'</h3>'
+   +'<div class="harga">'+rupiah(b.harga)+'</div>'
+   +'<div class="meta">📍 '+esc(b.kota)+' · '+esc(b.kondisi)+'</div>';
+  d.onclick=function(){bukaDetail(b.id);};
+  grid.appendChild(d);
+ });
+}
+document.getElementById('btn-cari').onclick=function(){kataCari=document.getElementById('input-cari').value.trim().toLowerCase();tampilBeranda();};
+document.getElementById('input-cari').addEventListener('input',function(){kataCari=this.value.trim().toLowerCase();tampilBeranda();});
+function bukaDetail(id){
+ var b=semuaIklanTampil().filter(function(x){return x.id===id;})[0];
+ if(!b)return;
+ document.getElementById('detail-isi').innerHTML=
+  '<div class="detail-foto" style="background:'+gradasi(b.id)+'">'+(IKON[b.kat]||'📦')+'</div>'
+  +'<h2>'+esc(b.judul)+'</h2>'
+  +(b.promosi?'<span class="badge promosi">⭐ Promosi</span>':'')
+  +'<span class="badge">'+esc(b.kat)+'</span><span class="badge kondisi">'+esc(b.kondisi)+'</span>'
+  +'<div class="harga">'+rupiah(b.harga)+'</div>'
+  +'<div class="meta">📍 '+esc(b.kota)+'</div>'
+  +'<p class="catatan">'+esc(b.deskripsi)+'</p>'
+  +'<div class="penjual">👤 <b>'+esc(b.penjual||'Penjual')+'</b><div class="meta">Pembayaran dan pengiriman diatur sendiri dengan penjual. Cek barang dulu sebelum bayar.</div></div>'
+  +'<button class="tombol-besar" id="btn-hubungi">💬 Hubungi Penjual</button>'
+  +'<button class="tombol-lapor" id="btn-lapor">🚩 Laporkan iklan ini</button>';
+ document.getElementById('btn-hubungi').onclick=function(){alert('Ini prototipe. Nanti tombol ini membuka WhatsApp penjual: '+b.penjual);};
+ document.getElementById('btn-lapor').onclick=function(){alert('Terima kasih. Laporanmu diteruskan ke pengelola untuk dicek.');};
+ pindah('detail');
+}
+function pindah(nama){
+ document.querySelectorAll('.halaman').forEach(function(h){h.classList.remove('aktif');});
+ document.getElementById('hal-'+nama).classList.add('aktif');
+ document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('aktif',b.dataset.ke===nama);});
+ window.scrollTo(0,0);
+ if(nama==='beranda')tampilBeranda();
+ if(nama==='iklanku')tampilIklanku();
+ if(nama==='pengelola')tampilPengelola();
+}
+document.querySelectorAll('[data-ke]').forEach(function(b){b.onclick=function(){pindah(b.dataset.ke);};});
+function hitungTotal(){
+ if(document.getElementById('f-pengelola').checked)return 0;
+ var paket=document.querySelector('input[name=paket]:checked').value;
+ var total=paket==='30'?15000:5000;
+ if(document.getElementById('f-promosi').checked)total+=10000;
+ return total;
+}
+function segarkanTotal(){
+ document.getElementById('total-sewa').textContent=rupiah(hitungTotal());
+ document.querySelectorAll('#pilihan-paket label').forEach(function(l){
+  var inp=l.querySelector('input');l.classList.toggle('terpilih',inp.checked);
+ });
+}
+document.querySelectorAll('#pilihan-paket input').forEach(function(i){i.addEventListener('change',segarkanTotal);});
+segarkanTotal();
+document.getElementById('form-iklan').addEventListener('submit',function(e){
+ e.preventDefault();
+ var paket=document.querySelector('input[name=paket]:checked').value;
+ var promosi=document.getElementById('f-promosi').checked;
+ var pengelola=document.getElementById('f-pengelola').checked;
+ var iklan={
+  id:'u'+Date.now(),
+  judul:document.getElementById('f-judul').value.trim(),
+  kat:document.getElementById('f-kategori').value,
+  harga:Number(document.getElementById('f-harga').value),
+  kondisi:document.getElementById('f-kondisi').value,
+  kota:document.getElementById('f-kota').value.trim(),
+  deskripsi:document.getElementById('f-deskripsi').value.trim(),
+  penjual:pengelola?'Pengelola PartKu':'Saya',
+  promosi:promosi,
+  paket:(pengelola?'Pengelola — gratis':paket+' hari'+(promosi?' + promosi':'')),
+  total:hitungTotal(),
+  status:'menunggu'
+ };
+ iklanSaya.unshift(iklan);simpan('partku-iklanku',iklanSaya);
+ antrean.unshift(iklan);simpan('partku-antrean',antrean);
+ this.reset();document.querySelector('input[name=paket][value="7"]').checked=true;segarkanTotal();
+ alert('Iklan terkirim! Statusnya: Menunggu dicek pengelola. Setelah disetujui, iklanmu tampil di beranda.');
+ pindah('iklanku');
+});
+function labelStatus(s){
+ if(s==='menunggu')return '<span class="status menunggu">⏳ Menunggu dicek pengelola</span>';
+ if(s==='tampil')return '<span class="status tampil">✅ Tampil di beranda</span>';
+ return '<span class="status ditolak">❌ Ditolak pengelola</span>';
+}
+function statusTerbaru(id){
+ var a=antrean.filter(function(x){return x.id===id;})[0];
+ return a?a.status:'menunggu';
+}
+function tampilIklanku(){
+ var wadah=document.getElementById('daftar-iklanku');
+ if(!iklanSaya.length){wadah.innerHTML='<p class="catatan">Belum ada iklan. Pencet menu Pasang Iklan buat jual gadget atau part nganggurmu.</p>';return;}
+ wadah.innerHTML=iklanSaya.map(function(b){
+  return '<div class="baris-iklan"><h3>'+(IKON[b.kat]||'📦')+' '+esc(b.judul)+'</h3>'
+   +'<div class="harga">'+rupiah(b.harga)+'</div>'
+   +'<div class="meta">📍 '+esc(b.kota)+' · '+esc(b.kat)+' · Paket: '+esc(b.paket)+' · Sewa: '+rupiah(b.total)+'</div>'
+   +'<div style="margin-top:8px">'+labelStatus(statusTerbaru(b.id))+'</div></div>';
+ }).join('');
+}
+function tampilPengelola(){
+ var wadah=document.getElementById('daftar-menunggu');
+ var menunggu=antrean.filter(function(a){return a.status==='menunggu';});
+ if(!menunggu.length){wadah.innerHTML='<p class="catatan">Tidak ada iklan menunggu cek. Semua sudah beres. 🎉</p>';return;}
+ wadah.innerHTML='';
+ menunggu.forEach(function(b){
+  var d=document.createElement('div');d.className='baris-iklan';d.dataset.id=b.id;
+  d.innerHTML='<h3>'+(IKON[b.kat]||'📦')+' '+esc(b.judul)+'</h3>'
+   +'<div class="harga">'+rupiah(b.harga)+'</div>'
+   +'<div class="meta">📍 '+esc(b.kota)+' · '+esc(b.kat)+' · '+esc(b.kondisi)+' · Paket: '+esc(b.paket||'-')+' · Sewa: '+rupiah(b.total||0)+'</div>'
+   +'<p class="catatan">'+esc(b.deskripsi)+'</p>'
+   +'<div class="aksi"><button class="setuju">✅ Setujui</button><button class="tolak">❌ Tolak</button></div>';
+  d.querySelector('.setuju').onclick=function(){putuskan(b.id,'tampil');};
+  d.querySelector('.tolak').onclick=function(){putuskan(b.id,'ditolak');};
+  wadah.appendChild(d);
+ });
+}
+function putuskan(id,status){
+ antrean.forEach(function(a){if(a.id===id)a.status=status;});
+ simpan('partku-antrean',antrean);
+ tampilPengelola();
+ alert(status==='tampil'?'Iklan disetujui dan sekarang tampil di beranda.':'Iklan ditolak dan tidak akan tampil.');
+}
+tampilBeranda();
+</script></body></html>
