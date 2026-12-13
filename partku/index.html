@@ -216,7 +216,7 @@ function bukaDetail(id){
   +(b.laku?'<button class="tombol-besar" disabled>🚫 Sudah Laku</button>':'<button class="tombol-besar" id="btn-hubungi">💬 Hubungi Penjual</button>')
   +'<button class="tombol-lapor" id="btn-lapor">🚩 Laporkan iklan ini</button>';
  var btnHubungi=document.getElementById('btn-hubungi');if(btnHubungi)btnHubungi.onclick=function(){alert('Ini prototipe. Nanti tombol ini membuka WhatsApp penjual: '+b.penjual);};
- document.getElementById('btn-lapor').onclick=function(){alert('Terima kasih. Laporanmu diteruskan ke pengelola untuk dicek.');};
+ document.getElementById('btn-lapor').onclick=function(){kirimLaporanSupabase(b.id);alert('Terima kasih. Laporanmu diteruskan ke pengelola untuk dicek.');};
  pindah('detail');
 }
 function pindah(nama){
@@ -264,7 +264,7 @@ document.getElementById('form-iklan').addEventListener('submit',function(e){
   status:'menunggu'
  };
  iklanSaya.unshift(iklan);simpan('partku-iklanku',iklanSaya);
- antrean.unshift(iklan);simpan('partku-antrean',antrean);
+ antrean.unshift(iklan);simpan('partku-antrean',antrean);kirimKeSupabase(iklan);
  this.reset();document.querySelector('input[name=paket][value="7"]').checked=true;segarkanTotal();
  alert('Iklan terkirim! Statusnya: Menunggu dicek pengelola. Setelah disetujui, iklanmu tampil di beranda.');
  pindah('iklanku');
@@ -297,7 +297,7 @@ function tampilIklanku(){
 function tandaiLaku(id,laku){
  iklanSaya.forEach(function(a){if(a.id===id)a.laku=laku;});
  antrean.forEach(function(a){if(a.id===id)a.laku=laku;});
- simpan('partku-iklanku',iklanSaya);simpan('partku-antrean',antrean);
+ simpan('partku-iklanku',iklanSaya);simpan('partku-antrean',antrean);ubahStatusSupabase(id,laku?'habis':'tampil');
  tampilIklanku();tampilBeranda();
  alert(laku?'Iklan ditandai sudah laku. Di beranda tampil label HABIS.':'Iklan ditandai tersedia lagi.');
 }
@@ -319,7 +319,7 @@ function tampilPengelola(){
  });
 }
 function putuskan(id,status){
- antrean.forEach(function(a){if(a.id===id)a.status=status;});
+ antrean.forEach(function(a){if(a.id===id)a.status=status;});ubahStatusSupabase(id,status);
  simpan('partku-antrean',antrean);
  tampilPengelola();
  alert(status==='tampil'?'Iklan disetujui dan sekarang tampil di beranda.':'Iklan ditolak dan tidak akan tampil.');
@@ -339,5 +339,44 @@ document.getElementById('logo').addEventListener('click',function(){
 });
 document.getElementById('btn-pasang-gratis').onclick=function(){pindah('pasang');};
 document.getElementById('btn-keluar-pengelola').onclick=function(){modePengelola=false;pindah('beranda');};
+// ---- Sambungan Supabase PartKu (kunci publishable, aman untuk web) ----
+var SUPABASE_URL='https://iqevebipaxchwxelqegs.supabase.co';
+var SUPABASE_KEY='sb_publishable_lc-BV67ZC9IU2m_A7yl-Iw_9358TfIR';
+function supaFetch(jalur,opsi){
+ opsi=opsi||{};opsi.headers=Object.assign({'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},opsi.headers||{});
+ return fetch(SUPABASE_URL+'/rest/v1/'+jalur,opsi);
+}
+function petakanIklan(r){
+ return {id:r.id,judul:r.judul,kat:r.kategori,harga:r.harga,kota:r.kota,kondisi:r.kondisi,
+  promosi:!!r.promosi,penjual:r.penjual,deskripsi:r.deskripsi,laku:r.status==='habis',dariServer:true};
+}
+function muatDariSupabase(){
+ supaFetch('iklan?select=*&status=in.(tampil,habis)&order=promosi.desc,dibuat_pada.desc')
+  .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+  .then(function(rows){
+   if(rows&&rows.length){contoh=rows.map(petakanIklan);tampilBeranda();}
+   // server kosong: tetap pakai data contoh lokal
+  })
+  .catch(function(){/* server gagal/tabel belum ada: tetap data contoh lokal */});
+}
+function kirimKeSupabase(iklan){
+ supaFetch('iklan',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({
+  judul:iklan.judul,kategori:iklan.kat,harga:iklan.harga,kondisi:iklan.kondisi,kota:iklan.kota,
+  deskripsi:iklan.deskripsi,penjual:iklan.penjual,
+  paket_sewa:iklan.paket.indexOf('30')===0?30:7,promosi:!!iklan.promosi,status:'menunggu'})})
+  .catch(function(){});
+}
+function ubahStatusSupabase(id,status){
+ if(!/^[0-9a-f-]{36}$/.test(id))return;
+ supaFetch('iklan?id=eq.'+id,{method:'PATCH',headers:{'Prefer':'return=minimal'},
+  body:JSON.stringify({status:status})}).catch(function(){});
+}
+function kirimLaporanSupabase(id){
+ if(!/^[0-9a-f-]{36}$/.test(id))return;
+ supaFetch('laporan',{method:'POST',headers:{'Prefer':'return=minimal'},
+  body:JSON.stringify({iklan_id:id,alasan:'Dilaporkan pengunjung dari prototipe PartKu'})}).catch(function(){});
+}
+
 tampilBeranda();
+muatDariSupabase();
 </script></body></html>
