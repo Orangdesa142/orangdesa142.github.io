@@ -134,25 +134,77 @@ body.mode-menu header,body.mode-menu nav,body.mode-lobby header,body.mode-lobby 
  .judul-game{font-size:clamp(2.6rem,13vw,4.4rem)}
  .subjudul{max-width:230px}
 }
+
+/* ===== Mockup disetujui: menu utama + lobby ===== */
+.menu-utama{background:radial-gradient(circle at 82% 8%,rgba(56,89,199,.35),transparent 40%),radial-gradient(circle at 8% 96%,rgba(30,64,175,.35),transparent 45%),linear-gradient(155deg,#060b24 0%,#0a1233 55%,#101d4d 100%)}
+.menu-utama::before,.menu-utama::after{display:none}
+.garis-api{position:absolute;left:63%;top:-14%;width:44px;height:135%;transform:rotate(27deg);transform-origin:top center;z-index:1;border-radius:999px;background:linear-gradient(90deg,transparent,#dc2626 22%,#f97316 50%,#ef4444 78%,transparent);filter:blur(1px);box-shadow:0 0 34px rgba(239,68,68,.85),0 0 80px rgba(249,115,22,.55);pointer-events:none}
+.menu-judul{position:absolute;left:4%;top:5%;z-index:3;margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:900;font-size:clamp(2.6rem,14vh,5.4rem);line-height:.98;letter-spacing:.01em;text-transform:uppercase;background:linear-gradient(180deg,#fff7cc,#fbbf24 55%,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 2px rgba(0,0,0,.75)) drop-shadow(0 0 18px rgba(251,191,36,.35))}
+.menu-judul span{display:block}
+.menu-tombol{position:absolute;left:4%;bottom:5%;z-index:4;display:flex;flex-direction:column;gap:10px}
+.menu-tombol button{min-width:172px;padding:12px 20px;border-radius:12px;font-size:1.15rem;text-align:left;border:1px solid rgba(255,255,255,.35);box-shadow:0 10px 26px rgba(0,0,0,.5)}
+.menu-tombol .login{background:linear-gradient(180deg,#334155,#1e293b);color:#fff}
+.menu-tombol .out{background:linear-gradient(180deg,#991b1b,#7f1d1d);color:#fff}
+.menu-naga{position:absolute;right:-3%;left:auto;bottom:-4%;z-index:2;width:min(58vw,560px);pointer-events:none}
+.menu-naga img{width:100%;height:64vh;height:64dvh;object-fit:cover;object-position:center 20%;border:none;border-radius:0;box-shadow:none;-webkit-mask-image:radial-gradient(ellipse 88% 92% at 55% 58%,#000 55%,transparent 80%);mask-image:radial-gradient(ellipse 88% 92% at 55% 58%,#000 55%,transparent 80%)}
+.menu-naga figcaption{display:none}
+@media (orientation:portrait){
+ .menu-judul{font-size:clamp(2.4rem,13vw,4rem);top:4%}
+ .garis-api{left:72%;width:34px;transform:rotate(24deg)}
+ .menu-naga{right:-16%;width:96vw}
+ .menu-naga img{height:52vh;height:52dvh}
+ .menu-tombol button{min-width:150px}
+}
+
+.lobby{height:100vh;height:100dvh;min-height:100dvh;padding:0;overflow:hidden;background:radial-gradient(circle at 50% 40%,rgba(37,99,235,.28),transparent 46%),linear-gradient(180deg,#060b24 0%,#0a1233 62%,#123a7a 100%)}
+.lobby::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16%;background:linear-gradient(180deg,transparent,rgba(14,116,233,.4));pointer-events:none}
+.profil{position:absolute;left:14px;top:12px;z-index:4;display:flex;align-items:center;gap:10px;background:rgba(8,15,45,.78);border:1px solid rgba(251,191,36,.65);border-radius:12px;padding:6px 16px 6px 6px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.profil .avatar{width:46px;height:46px;border-radius:50%;border:2px solid #fbbf24;background:radial-gradient(circle at 35% 30%,#fde68a,#b45309);display:flex;align-items:center;justify-content:center;font-size:1.5rem}
+.profil b{display:block;color:#fde68a;font-family:Georgia,serif;font-size:1.05rem;line-height:1.1}
+.profil small{color:#93c5fd;font-weight:700}
+.lobby-kanan-atas{position:absolute;right:14px;top:12px;z-index:4;display:flex;flex-direction:column;gap:8px}
+.tombol-emas{background:linear-gradient(180deg,#fde68a,#f59e0b 55%,#b45309);color:#451a03;border:1px solid #fef3c7;border-radius:10px;font-family:Georgia,serif;font-weight:900;box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.7);cursor:pointer}
+.lobby-kanan-atas button{padding:7px 14px;font-size:.92rem;min-width:138px;text-align:left}
+.lobby-kiri-bawah{position:absolute;left:14px;bottom:14px;z-index:4;display:flex;flex-direction:column;gap:9px}
+.lobby-kiri-bawah button{min-width:196px;padding:12px 18px;font-size:1.25rem}
+.lobby-summon{position:absolute;right:14px;bottom:14px;z-index:4;min-width:210px;padding:14px 20px;font-size:1.4rem}
+.lobby-tengah{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;pointer-events:none}
+.bingkai{position:relative;width:min(58vh,58dvh,72vw);aspect-ratio:1;border-radius:50%;border:6px solid #d97706;outline:2px solid #fde68a;outline-offset:5px;box-shadow:0 0 0 10px rgba(30,58,138,.55),0 0 44px rgba(56,189,248,.5),0 24px 54px rgba(0,0,0,.6);overflow:visible;background:#0a1233}
+.bingkai img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.bingkai .permata{position:absolute;left:50%;top:-17px;transform:translateX(-50%) rotate(45deg);width:22px;height:22px;background:linear-gradient(135deg,#bae6fd,#2563eb);border:2px solid #fde68a;box-shadow:0 0 16px rgba(56,189,248,.9)}
+.bingkai .permata.bawah{top:auto;bottom:-17px}
+.lobby-info{margin:16px auto 0;max-width:88vw;background:rgba(8,15,45,.82);border:1px solid rgba(251,191,36,.55);border-radius:999px;padding:7px 18px;text-align:center;font-size:.92rem}
+.lobby-info b{color:#fde68a}
+.lobby-stat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.lobby-stat span{background:rgba(255,255,255,.1);border-radius:999px;padding:4px 11px;font-size:.78rem}
+@media (orientation:portrait){
+ .bingkai{width:min(64vw,52vh)}
+ .lobby-kiri-bawah button{min-width:150px;font-size:1.05rem;padding:10px 14px}
+ .lobby-summon{min-width:150px;font-size:1.15rem;padding:12px 14px}
+ .lobby-kanan-atas button{min-width:118px;font-size:.82rem}
+ .profil{padding-right:10px}.profil .avatar{width:38px;height:38px}
+}
+@media (orientation:landscape) and (max-height:520px){
+ .bingkai{width:min(56vh,56dvh)}
+ .lobby-info{margin-top:12px;padding:5px 14px;font-size:.8rem;max-width:42vw}
+ .lobby-kiri-bawah button{min-width:168px;padding:9px 14px;font-size:1.1rem}
+ .lobby-summon{min-width:184px;padding:11px 16px;font-size:1.25rem}
+}
 </style></head><body class="mode-menu">
 <header><h1>🐉 Beast Kultivasi</h1><div class="koin">🪙 <span id="koin">30</span></div></header>
 
 
 <section class="layar aktif menu-utama" id="layar-menu">
-  <div class="menu-atas">
-    <div class="menu-kiri">
-      <button class="tombol-menu login" onclick="login()">Login</button>
-      <button class="tombol-menu" onclick="keluar()">Out<br><small>Keluar</small></button>
-    </div>
-    <div>
-      <h1 class="judul-game">Beast<span>Battle</span></h1>
-      <p class="subjudul">Beast roh kultivasi · Gacha · Rawat · Arena</p>
-    </div>
-  </div>
+  <div class="garis-api"></div>
+  <h1 class="menu-judul">Beast<span>Battle</span></h1>
   <figure class="menu-naga">
-    <img id="menu-yanto" alt="YANTO, naga air tier Ilahi">
-    <figcaption>👑 YANTO — Naga Air Tier Ilahi · Rate 0,01%</figcaption>
+    <img id="menu-yanto" alt="YANTO, naga emas tier Ilahi">
+    <figcaption>YANTO</figcaption>
   </figure>
+  <div class="menu-tombol">
+    <button class="login" onclick="login()">👤&nbsp; Login</button>
+    <button class="out" onclick="keluar()">⏏&nbsp; Out</button>
+  </div>
   <div class="pesan-keluar" id="pesan-keluar">
     <b>Sampai jumpa, sayang.</b><br>Kamu sudah keluar dari Beast Battle.
     <button onclick="login()">Login Lagi</button>
@@ -160,31 +212,27 @@ body.mode-menu header,body.mode-menu nav,body.mode-lobby header,body.mode-lobby 
 </section>
 
 <section class="layar lobby" id="layar-lobby">
-  <div class="lobby-atas">
-    <div class="lobby-menu">
-      <button class="tombol-lobby" onclick="pindah('arena')">⚔️ Battle<small>Arena</small></button>
-      <button class="tombol-lobby" onclick="pindah('rawat')">🌱 Upgrade<small>Rawat beast</small></button>
-    </div>
-    <div class="lobby-menu kanan">
-      <button class="tombol-lobby summon" onclick="pindah('gacha')">🎰 Summon<small>Gacha beast</small></button>
-      <button class="tombol-lobby" onclick="pindah('koleksi')">🃏 Koleksi<small>Kartu beast</small></button>
-    </div>
+  <div class="profil">
+    <div class="avatar">🐉</div>
+    <div><b>Pemain</b><small>Lv.<span id="lobby-level">1</span> · 🪙 <span id="lobby-koin">30</span></small></div>
+  </div>
+  <div class="lobby-kanan-atas">
+    <button class="tombol-emas" onclick="pindah('koleksi')">📦 Inventory</button>
+    <button class="tombol-emas" onclick="shop()">🏪 Shop</button>
   </div>
   <div class="lobby-tengah">
-    <h2 class="lobby-judul">Lobby Beast Battle</h2>
-    <div class="lobby-beast" id="lobby-beast"></div>
+    <div class="bingkai" id="lobby-bingkai"><span class="permata"></span><span class="permata bawah"></span><img id="lobby-beast-img" alt="Beast terkuatmu"></div>
     <div class="lobby-info" id="lobby-info"></div>
     <div class="lobby-stat">
-      <span>🪙 Koin <b id="lobby-koin">30</b></span>
       <span>Total Gacha <b id="lobby-gacha">0</b></span>
       <span>Beast Dimiliki <b id="lobby-jml">0</b></span>
     </div>
   </div>
-  <div class="lobby-bawah">
-    <button class="gacha-besar" onclick="pindah('gacha')">🎰 Gacha / Summon</button>
-    <button class="koleksi-bawah" onclick="pindah('koleksi')">🃏 Koleksi</button>
-    <button class="koleksi-bawah" onclick="keluar()">Out</button>
+  <div class="lobby-kiri-bawah">
+    <button class="tombol-emas" onclick="pindah('rawat')">Upgrade</button>
+    <button class="tombol-emas" onclick="pindah('arena')">Battle</button>
   </div>
+  <button class="tombol-emas lobby-summon" onclick="pindah('gacha')">Summon</button>
 </section>
 
 <section class="layar" id="layar-gacha">
@@ -292,22 +340,22 @@ function keluar(){
  pindah('menu');
  $('pesan-keluar').classList.add('tampil');
 }
+function shop(){alert('Shop segera hadir, sayang.');}
 function gambarLobby(){
- var wadah=$('lobby-beast'),info=$('lobby-info');
- if(!wadah||!info)return;
+ var img=$('lobby-beast-img'),info=$('lobby-info');
+ if(!img||!info)return;
  var t=terkuat();
  if(t){
-  wadah.className='lobby-beast '+t.tier;
-  wadah.innerHTML=(ART[t.nama]?'<img src="'+ART[t.nama]+'" alt="'+t.nama+'">':'<div class="ikon-besar">'+t.ikon+'</div>');
-  info.innerHTML='<b>'+t.nama+'</b><br>'+t.tier+' · Elemen '+t.elemen+' · Power '+(t.power+(level[t.nama]||1)*5)+' · Level '+(level[t.nama]||1)+'<br><small>Beast terkuatmu tampil di lobby.</small>';
+  img.src=ART[t.nama]||ART.YANTO;img.alt=t.nama;
+  info.innerHTML='<b>'+t.nama+'</b> · '+t.tier+' · Elemen '+t.elemen+' · Power '+(t.power+(level[t.nama]||1)*5)+' · Level '+(level[t.nama]||1);
  }else{
-  wadah.className='lobby-beast belum Ilahi';
-  wadah.innerHTML='<img src="'+ART.YANTO+'" alt="YANTO">';
-  info.innerHTML='<b>Belum ada beast</b><br>Ini YANTO, beast Ilahi paling langka.<br><small>Pencet Summon / Gacha di bawah untuk dapat beast pertamamu.</small>';
+  img.src=ART.YANTO;img.alt='YANTO';
+  info.innerHTML='<b>Belum ada beast</b> · YANTO contoh · Pencet Summon';
  }
  $('lobby-koin').textContent=koin;
  $('lobby-gacha').textContent=totalGacha;
  $('lobby-jml').textContent=koleksi.length;
+ $('lobby-level').textContent=1+Math.floor(totalGacha/10);
 }
 function pilih(){
  var r=Math.random()*100,tier;
