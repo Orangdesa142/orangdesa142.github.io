@@ -376,43 +376,61 @@ document.getElementById('form-iklan').addEventListener('submit',function(e){
  var form=this;
  var tombolKirim=form.querySelector('button[type=submit]');
  tombolKirim.disabled=true;tombolKirim.textContent='Mengirim...';
- var janjiFoto=fotoBlob?unggahFoto(fotoBlob).then(function(url){return {url:url};}).catch(function(err){return {gagal:err.message};}):Promise.resolve({url:null});
- janjiFoto.then(function(hasilFoto){
- var paket=document.querySelector('input[name=paket]:checked').value;
- var promosi=document.getElementById('f-promosi').checked;
- var pengelola=adalahPengelola();
- var iklan={
-  id:'u'+Date.now(),
-  judul:document.getElementById('f-judul').value.trim(),
-  kat:document.getElementById('f-kategori').value,
-  harga:Number(document.getElementById('f-harga').value),
-  kondisi:document.getElementById('f-kondisi').value,
-  kota:document.getElementById('f-kota').value.trim(),
-  deskripsi:document.getElementById('f-deskripsi').value.trim(),
-  penjual:pengelola?'Pengelola PartKu':'Saya',
-  foto:hasilFoto.url||null,
-  promosi:promosi,
-  paket:(pengelola?'Pengelola — gratis':paket+' hari'+(promosi?' + promosi':'')),
-  total:hitungTotal(),
-  status:'menunggu',
-  pemilik_id:sesi.user.id
- };
- iklanSaya.unshift(iklan);simpan('partku-iklanku',iklanSaya);
- antrean.unshift(iklan);simpan('partku-antrean',antrean);kirimKeSupabase(iklan);
- form.reset();fotoBlob=null;document.getElementById('pratinjau-foto').style.display='none';
- document.querySelector('input[name=paket][value="7"]').checked=true;segarkanTotal();
- tombolKirim.disabled=false;tombolKirim.textContent='Kirim Iklan';
- if(pengelola){
-  alert('Iklan pengelola terkirim gratis! Statusnya: Menunggu dicek pengelola.');
-  pindah('iklanku');
- }else{
-  document.getElementById('bayar-isi').innerHTML=
-   '<p class="catatan">✅ Iklan <b>&quot;'+esc(iklan.judul)+'&quot;</b> terkirim! Statusnya: <b>Menunggu dicek pengelola</b>.</p>'
-   +(hasilFoto.gagal?'<p class="catatan">⚠️ Iklan terkirim TANPA foto: unggahan foto gagal ('+esc(hasilFoto.gagal)+').</p>':'')
-   +petunjukBayar(iklan);
-  pindah('bayar');
+ function gagalKirim(pesan){
+  tombolKirim.disabled=false;tombolKirim.textContent='Kirim Iklan';
+  alert('Iklan BELUM terkirim ke server. '+pesan+' Isianmu tidak hilang, coba pencet Kirim Iklan lagi.');
  }
- });
+ segarkanSesiBilaPerlu(false).then(function(sesiOk){
+  if(!sesiOk||!sudahLogin()){gagalKirim('Sesi loginmu sudah habis. Keluar lalu Masuk lagi di menu Akun.');pindah('akun');return;}
+  var janjiFoto=fotoBlob?unggahFoto(fotoBlob).then(function(url){return {url:url};}).catch(function(err){return {gagal:err.message};}):Promise.resolve({url:null});
+  return janjiFoto.then(function(hasilFoto){
+   var paket=document.querySelector('input[name=paket]:checked').value;
+   var promosi=document.getElementById('f-promosi').checked;
+   var pengelola=adalahPengelola();
+   var iklan={
+    id:'u'+Date.now(),
+    judul:document.getElementById('f-judul').value.trim(),
+    kat:document.getElementById('f-kategori').value,
+    harga:Number(document.getElementById('f-harga').value),
+    kondisi:document.getElementById('f-kondisi').value,
+    kota:document.getElementById('f-kota').value.trim(),
+    deskripsi:document.getElementById('f-deskripsi').value.trim(),
+    penjual:pengelola?'Pengelola PartKu':'Saya',
+    foto:hasilFoto.url||null,
+    promosi:promosi,
+    paketSehari:Number(paket),
+    paket:(pengelola?'Pengelola — gratis':paket+' hari'+(promosi?' + promosi':'')),
+    total:pengelola?0:hitungTotal(),
+    status:'menunggu',
+    pemilik_id:sesi.user.id
+   };
+   return kirimKeSupabase(iklan).then(function(){
+    iklanSaya.unshift(iklan);simpan('partku-iklanku',iklanSaya);
+    antrean.unshift(iklan);simpan('partku-antrean',antrean);
+    form.reset();fotoBlob=null;document.getElementById('pratinjau-foto').style.display='none';
+    document.querySelector('input[name=paket][value="7"]').checked=true;segarkanTotal();
+    tombolKirim.disabled=false;tombolKirim.textContent='Kirim Iklan';
+    if(pengelola){
+     alert('Iklan pengelola terkirim gratis ke server! Statusnya: Menunggu dicek pengelola. Setujui di menu Pengelola biar tampil di beranda.'+(hasilFoto.gagal?' Catatan: foto gagal diunggah ('+hasilFoto.gagal+'), iklan terkirim tanpa foto.':''));
+     pindah('iklanku');
+    }else{
+     document.getElementById('bayar-isi').innerHTML=
+      '<p class="catatan">✅ Iklan <b>&quot;'+esc(iklan.judul)+'&quot;</b> terkirim ke server! Statusnya: <b>Menunggu dicek pengelola</b>.</p>'
+      +(hasilFoto.gagal?'<p class="catatan">⚠️ Iklan terkirim TANPA foto: unggahan foto gagal ('+esc(hasilFoto.gagal)+').</p>':'')
+      +petunjukBayar(iklan);
+     pindah('bayar');
+    }
+   }).catch(function(err){
+    if(err.status===401||err.status===403){
+     return segarkanSesiBilaPerlu(true).then(function(ok){
+      gagalKirim(ok?'Server menolak iklan ini ('+err.message+').':'Sesi loginmu sudah habis. Keluar lalu Masuk lagi di menu Akun, sesudah itu kirim lagi.');
+      if(!ok)pindah('akun');
+     });
+    }
+    gagalKirim('Server bilang: '+err.message+'. Cek jaringanmu juga ya.');
+   });
+  });
+ }).catch(function(err){gagalKirim('Jaringan bermasalah ('+err.message+').');});
 });
 function labelLaku(b){return b.laku?' <span class="status laku">🚫 Sudah laku / habis</span>':'';}
 function labelStatus(s){
@@ -439,7 +457,7 @@ function gambarIklanku(){
    +'<div class="harga">'+rupiah(b.harga)+'</div>'
    +'<div class="meta">📍 '+esc(b.kota)+' · '+esc(b.kat)+' · Paket: '+esc(b.paket)+' · Sewa: '+rupiah(b.total)+'</div>'
    +'<div style="margin-top:8px">'+labelStatus(b.status||statusTerbaru(b.id))+labelLaku(b)+'</div>'
-   +((b.status||statusTerbaru(b.id))==='menunggu'?petunjukBayar(b):'')
+   +(((b.status||statusTerbaru(b.id))==='menunggu'&&Number(b.total)>0)?petunjukBayar(b):'')
    +'<div class="aksi"><button class="'+(b.laku?'tandai-tersedia':'tandai-laku')+'">'+(b.laku?'✅ Tandai Tersedia Lagi':'🚫 Tandai Sudah Laku')+'</button>'
    +'<button class="hapus-iklan">🗑️ Hapus Iklan</button></div>';
   d.querySelector('.tandai-laku,.tandai-tersedia').onclick=function(){tandaiLaku(b.id,!b.laku);};
@@ -537,19 +555,21 @@ function kirimKeSupabase(iklan){
  var data={
   judul:iklan.judul,kategori:iklan.kat,harga:iklan.harga,kondisi:iklan.kondisi,kota:iklan.kota,
   deskripsi:iklan.deskripsi,penjual:iklan.penjual,foto_url:iklan.foto||null,
-  paket_sewa:iklan.paket.indexOf('30')===0?30:7,promosi:!!iklan.promosi,status:'menunggu',
+  paket_sewa:iklan.paketSehari||7,promosi:!!iklan.promosi,status:'menunggu',
   pemilik_id:iklan.pemilik_id||null};
- function kirim(d){
-  return supaFetch('iklan',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(d)})
-   .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
- }
- kirim(data).then(function(rows){
-  if(rows&&rows[0]&&rows[0].id){iklan.id=rows[0].id;simpan('partku-iklanku',iklanSaya);simpan('partku-antrean',antrean);}
- }).catch(function(){
-  // Cadangan masa peralihan: kolom pemilik_id belum dibuat di server.
-  var tanpaPemilik=Object.assign({},data);delete tanpaPemilik.pemilik_id;
-  kirim(tanpaPemilik).catch(function(){});
- });
+ return supaFetch('iklan',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(data)})
+  .then(function(r){
+   return r.json().catch(function(){return null;}).then(function(rows){
+    if(!r.ok){
+     var pesan=(rows&&(rows.message||rows.msg||rows.hint))||('HTTP '+r.status);
+     var err=new Error(pesan);err.status=r.status;throw err;
+    }
+    if(!rows||!rows[0]||!rows[0].id)throw new Error('server tidak mengembalikan iklan yang tersimpan');
+    iklan.id=rows[0].id;
+    simpan('partku-iklanku',iklanSaya);simpan('partku-antrean',antrean);
+    return rows[0];
+   });
+  });
 }
 function muatIklankuDariServer(){
  if(!sudahLogin())return;
@@ -705,12 +725,12 @@ document.getElementById('btn-keluar').onclick=function(){
  pesanAkun('Sudah keluar. Sampai jumpa lagi.',true);
  pindah('beranda');
 };
-function segarkanSesiBilaPerlu(){
- if(!sesi||!sesi.refresh_token)return;
- if(sesi.expires_at&&sesi.expires_at>Math.floor(Date.now()/1000)+60)return;
- authFetch('token?grant_type=refresh_token',{refresh_token:sesi.refresh_token})
-  .then(simpanSesi)
-  .catch(function(){sesi=null;try{localStorage.removeItem('partku-sesi');}catch(e){}segarkanAkun();});
+function segarkanSesiBilaPerlu(paksa){
+ if(!sesi||!sesi.refresh_token)return Promise.resolve(sudahLogin());
+ if(!paksa&&sesi.expires_at&&sesi.expires_at>Math.floor(Date.now()/1000)+60)return Promise.resolve(true);
+ return authFetch('token?grant_type=refresh_token',{refresh_token:sesi.refresh_token})
+  .then(function(data){simpanSesi(data);return sudahLogin();})
+  .catch(function(){return false;});
 }
 segarkanAkun();
 segarkanSesiBilaPerlu();
