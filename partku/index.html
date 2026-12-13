@@ -102,6 +102,25 @@ form input,form select,form textarea{width:100%;padding:12px;border-radius:12px;
 .pesan-akun.sukses{display:block;background:#14532d;color:#bbf7d0}
 .pesan-akun.gagal{display:block;background:#7f1d1d;color:#fecaca}
 .dua-tombol{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input.salah,textarea.salah,select.salah{border-color:#ef4444!important}
+.pesan-salah{display:none;color:#fca5a5;font-size:.88rem;margin-top:6px;line-height:1.5}
+.pesan-salah.tampil{display:block}
+.pesan-salah.info{color:#86efac}
+.ringkasan-salah{display:none;background:#7f1d1d;color:#fecaca;border-radius:12px;padding:12px 14px;margin-top:16px;line-height:1.6}
+.ringkasan-salah.tampil{display:block}
+.ringkasan-salah ul{margin:6px 0 0;padding-left:20px}
+.tab-pengelola{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
+.tab-pengelola button{flex:1;min-width:140px;border:2px solid #334155;background:#1e293b;color:#e2e8f0;font-weight:800;padding:12px 8px;border-radius:12px;cursor:pointer;font-size:.92rem}
+.tab-pengelola button.aktif{background:#ec4899;border-color:#ec4899;color:#fff}
+.tab-pengelola .jumlah{background:#0f172a;color:#fbbf24;border-radius:999px;padding:1px 9px;margin-left:4px}
+.bagian-pengelola{display:none}.bagian-pengelola.aktif{display:block}
+#btn-bug{position:fixed;right:12px;bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:9;background:#334155;color:#fff;border:2px solid #64748b;border-radius:999px;padding:9px 15px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45);font-size:.88rem}
+.modal-bug{position:fixed;inset:0;background:rgba(2,6,23,.78);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.modal-bug.terbuka{display:flex}
+.kotak-bug{background:#1e293b;width:min(560px,100%);max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.kotak-bug h2{margin-top:0}
+.kotak-bug label{display:block;font-weight:700;margin:14px 0 6px}
+.kotak-bug select,.kotak-bug textarea{width:100%;padding:12px;border-radius:12px;border:2px solid #334155;background:#0f172a;color:#fff;font-size:1rem;font-family:sans-serif}
 footer{text-align:center;opacity:.7;padding:6px 16px 20px;font-size:.85rem}
 @media (max-height:500px){header{padding:10px}header h1{font-size:1.3rem}.foto{padding:12px 0;font-size:2.2rem}}
 </style></head><body>
@@ -132,23 +151,33 @@ footer{text-align:center;opacity:.7;padding:6px 16px 20px;font-size:.85rem}
 <section class="halaman" id="hal-pasang"><div class="wrap">
  <h2>➕ Pasang Iklan</h2>
  <p class="catatan">Isi keterangan barangmu. Iklan dicek pengelola dulu sebelum tampil di beranda.</p>
- <form id="form-iklan">
+ <form id="form-iklan" novalidate>
   <label for="f-judul">Judul iklan</label>
   <input id="f-judul" required maxlength="70" placeholder="Contoh: LCD Infinix Hot 11 original copotan">
+  <div class="pesan-salah" id="salah-judul"></div>
   <label for="f-kategori">Kategori</label>
   <select id="f-kategori"><option>HP Second</option><option>Laptop Second</option><option>Part HP</option><option>Part Laptop</option></select>
   <label for="f-harga">Harga (Rp)</label>
-  <input id="f-harga" type="number" min="0" step="1000" required placeholder="Contoh: 180000">
+  <input id="f-harga" type="text" inputmode="numeric" required placeholder="Contoh: 20000">
+  <p class="catatan" style="margin:6px 0 0">Tulis angka saja tanpa titik, contoh: <b>20000</b> untuk dua puluh ribu. Kalau terlanjur pakai titik (20.000), otomatis kami bersihkan.</p>
+  <div class="pesan-salah" id="salah-harga"></div>
   <label for="f-kondisi">Kondisi</label>
   <select id="f-kondisi"><option>Normal, siap pakai</option><option>Minus ringan</option><option>Rusak, buat part</option><option>Mati total</option></select>
   <label for="f-kota">Kota / daerah</label>
   <input id="f-kota" required maxlength="40" placeholder="Contoh: Mamasa">
+  <div class="pesan-salah" id="salah-kota"></div>
   <label for="f-deskripsi">Deskripsi</label>
   <textarea id="f-deskripsi" rows="4" required placeholder="Ceritakan kondisi barang sejujurnya: minusnya apa, kelengkapan apa saja..."></textarea>
+  <div class="pesan-salah" id="salah-deskripsi"></div>
+  <label for="f-kontak">Nomor WhatsApp / kontak penjual</label>
+  <input id="f-kontak" type="tel" inputmode="tel" required maxlength="20" placeholder="Contoh: 081234567890">
+  <p class="catatan" style="margin:6px 0 0">Nomor ini yang dihubungi pembeli. Pastikan nomornya aktif ya.</p>
+  <div class="pesan-salah" id="salah-kontak"></div>
   <label for="f-foto">Foto asli barang (dari galeri)</label>
   <input id="f-foto" type="file" accept="image/*">
   <div class="pratinjau-foto" id="pratinjau-foto"><img id="pratinjau-img" alt="Pratinjau foto iklan"><div class="meta" id="pratinjau-meta"></div></div>
   <p class="catatan">Foto asli bikin pembeli percaya. Foto otomatis dikecilkan sebelum diunggah biar hemat kuota.</p>
+  <div class="pesan-salah" id="salah-foto"></div>
   <label>Paket sewa tempat</label>
   <div class="pilihan" id="pilihan-paket">
    <label><input type="radio" name="paket" value="7" checked> Tampil 7 hari — Rp2.000</label>
@@ -156,6 +185,7 @@ footer{text-align:center;opacity:.7;padding:6px 16px 20px;font-size:.85rem}
    <label><input type="checkbox" id="f-promosi"> Tambah promosi naik ke atas — +Rp5.000</label>
   </div>
   <div class="total">Total bayar sewa <b id="total-sewa">Rp2.000</b></div>
+  <div class="ringkasan-salah" id="ringkasan-salah"></div>
   <button class="tombol-besar" type="submit">Kirim Iklan</button>
  </form>
 </div></section>
@@ -194,12 +224,48 @@ footer{text-align:center;opacity:.7;padding:6px 16px 20px;font-size:.85rem}
  <p class="catatan">Halaman khusus pemilik. Iklan yang masuk dicek dulu di sini. <b>Setujui hanya sesudah bukti bayar QRIS masuk</b> dan barang serta keterangannya wajar. Tolak kalau belum bayar atau mencurigakan.</p>
  <button class="tombol-besar" id="btn-pasang-gratis" style="background:#7c3aed">👑 Pasang Iklan Gratis (Pengelola)</button>
  <p class="catatan" id="pengelola-siapa"></p>
- <h3>Menunggu dicek</h3>
- <div id="daftar-menunggu"></div>
- <h3>Semua iklan</h3>
- <p class="catatan">Semua iklan di server, apa pun statusnya. Pengelola bisa menghapus iklan yang melanggar atau sudah tidak berlaku.</p>
- <div id="daftar-semua-iklan"></div>
+ <div class="tab-pengelola" id="tab-pengelola">
+  <button data-bagian="menunggu" class="aktif">⏳ Menunggu Persetujuan<span class="jumlah" id="jumlah-menunggu">0</span></button>
+  <button data-bagian="tampil">✅ Sudah Disetujui / Tampil<span class="jumlah" id="jumlah-tampil">0</span></button>
+  <button data-bagian="lain">🚫 Habis / Ditolak<span class="jumlah" id="jumlah-lain">0</span></button>
+ </div>
+ <section class="bagian-pengelola aktif" id="bagian-menunggu">
+  <h3>⏳ Menunggu Persetujuan</h3>
+  <p class="catatan">Iklan baru yang belum dicek. Setujui hanya sesudah bukti bayar QRIS masuk (iklan pengelola sendiri gratis).</p>
+  <div id="daftar-menunggu"></div>
+ </section>
+ <section class="bagian-pengelola" id="bagian-tampil">
+  <h3>✅ Sudah Disetujui / Tampil di Beranda</h3>
+  <p class="catatan">Iklan yang sudah disetujui dan sedang tampil untuk pembeli.</p>
+  <div id="daftar-tampil"></div>
+ </section>
+ <section class="bagian-pengelola" id="bagian-lain">
+  <h3>🚫 Habis / Ditolak</h3>
+  <p class="catatan">Iklan yang sudah laku/habis atau ditolak. Bisa dihapus kalau sudah tidak diperlukan.</p>
+  <div id="daftar-lain"></div>
+ </section>
 </div></section>
+
+<button id="btn-bug" type="button">🐛 Laporkan Bug</button>
+<div class="modal-bug" id="modal-bug"><div class="kotak-bug">
+ <h2>🐛 Laporkan Bug</h2>
+ <p class="catatan">Ada yang error atau tidak jalan di PartKu? Ceritakan di sini, laporanmu langsung terkirim ke pengelola. Terima kasih sudah membantu! 🙏</p>
+ <label for="bug-halaman">Halaman apa yang bermasalah?</label>
+ <select id="bug-halaman">
+  <option value="Beranda">Beranda</option>
+  <option value="Pasang Iklan">Pasang Iklan</option>
+  <option value="Iklan Saya">Iklan Saya</option>
+  <option value="Akun / Login">Akun / Login</option>
+  <option value="Detail iklan">Detail iklan</option>
+  <option value="Pengelola">Pengelola</option>
+  <option value="Lainnya">Lainnya</option>
+ </select>
+ <label for="bug-masalah">Apa yang bermasalah?</label>
+ <textarea id="bug-masalah" rows="4" maxlength="420" placeholder="Contoh: pencet Kirim Iklan muncul error, foto tidak bisa diunggah, tombol tidak bisa dipencet..."></textarea>
+ <div class="pesan-salah" id="salah-bug"></div>
+ <button class="tombol-besar" id="btn-kirim-bug" type="button">Kirim Laporan Bug</button>
+ <button class="tombol-lapor" id="btn-tutup-bug" type="button" style="border-color:#334155;color:#e2e8f0">Tutup</button>
+</div></div>
 
 <nav class="bawah" id="nav">
  <button data-ke="beranda" class="aktif"><span>🏠</span>Beranda</button>
@@ -222,6 +288,7 @@ function bukanContohLokal(b){return !/^[cm][0-9]+$/.test(String(b&&b.id||''));}
 iklanSaya=iklanSaya.filter(bukanContohLokal);simpan('partku-iklanku',iklanSaya);
 antrean=antrean.filter(bukanContohLokal);simpan('partku-antrean',antrean);
 var kategoriAktif='Semua',kataCari='';
+var halamanAktif='beranda';
 var EMAIL_PENGELOLA='felyxstore519@gmail.com';
 var sesi=ambil('partku-sesi',null);
 var antreanServer=null;
@@ -289,7 +356,13 @@ function bukaDetail(id){
   +'<div class="penjual">👤 <b>'+esc(b.penjual||'Penjual')+'</b><div class="meta">Pembayaran dan pengiriman diatur sendiri dengan penjual. Cek barang dulu sebelum bayar.</div></div>'
   +(b.laku?'<button class="tombol-besar" disabled>🚫 Sudah Laku</button>':'<button class="tombol-besar" id="btn-hubungi">💬 Hubungi Penjual</button>')
   +'<button class="tombol-lapor" id="btn-lapor">🚩 Laporkan iklan ini</button>';
- var btnHubungi=document.getElementById('btn-hubungi');if(btnHubungi)btnHubungi.onclick=function(){alert('Ini prototipe. Nanti tombol ini membuka WhatsApp penjual: '+b.penjual);};
+ var btnHubungi=document.getElementById('btn-hubungi');if(btnHubungi)btnHubungi.onclick=function(){
+  var nomor=String(b.kontak||'').replace(/\D/g,'');
+  if(nomor.length>=9){
+   if(nomor.charAt(0)==='0')nomor='62'+nomor.slice(1);
+   window.open('https://wa.me/'+nomor+'?text='+encodeURIComponent('Halo, saya lihat iklan "'+b.judul+'" di PartKu. Masih ada?'),'_blank');
+  }else alert('Penjual belum menulis nomor kontak di iklan ini.');
+ };
  document.getElementById('btn-lapor').onclick=function(){kirimLaporanSupabase(b.id);alert('Terima kasih. Laporanmu diteruskan ke pengelola untuk dicek.');};
  pindah('detail');
 }
@@ -302,6 +375,7 @@ function pindah(nama){
   nama='akun';
   setTimeout(function(){pesanAkun('Mode pengelola hanya untuk akun pengelola PartKu.',false);},0);
  }
+ halamanAktif=nama;
  document.querySelectorAll('.halaman').forEach(function(h){h.classList.remove('aktif');});
  document.getElementById('hal-'+nama).classList.add('aktif');
  document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('aktif',b.dataset.ke===nama);});
@@ -348,15 +422,16 @@ document.getElementById('f-foto').addEventListener('change',function(){
  var file=this.files&&this.files[0];
  fotoBlob=null;
  var wadah=document.getElementById('pratinjau-foto');
- if(!file){wadah.style.display='none';return;}
+ if(!file){wadah.style.display='none';bersihkanSalah('foto');return;}
+ bersihkanSalah('foto');
  kecilkanFoto(file).then(function(blob){
   fotoBlob=blob;
   document.getElementById('pratinjau-img').src=URL.createObjectURL(blob);
   document.getElementById('pratinjau-meta').textContent='Foto siap diunggah ('+Math.max(1,Math.round(blob.size/1024))+' KB).';
   wadah.style.display='block';
  }).catch(function(err){
-  wadah.style.display='none';
-  alert('Foto tidak bisa dipakai: '+err.message+'. Iklan tetap bisa dikirim tanpa foto.');
+  wadah.style.display='none';fotoBlob=null;
+  tandaiSalah('foto','Foto tidak bisa dipakai: '+err.message+'. Perbaikannya: pilih foto lain dari galeri (JPG/PNG). Iklan tetap bisa dikirim tanpa foto.');
  });
 });
 function unggahFoto(blob){
@@ -370,18 +445,91 @@ function unggahFoto(blob){
   return SUPABASE_URL+'/storage/v1/object/public/foto-iklan/'+nama;
  });
 }
+
+// ---- Validasi formulir: kasih tahu salahnya di mana ----
+function tandaiSalah(id,pesan){
+ var inp=document.getElementById('f-'+id),el=document.getElementById('salah-'+id);
+ if(inp)inp.classList.add('salah');
+ if(el){el.textContent='⚠️ '+pesan;el.classList.remove('info');el.classList.add('tampil');}
+}
+function bersihkanSalah(id){
+ var inp=document.getElementById('f-'+id),el=document.getElementById('salah-'+id);
+ if(inp)inp.classList.remove('salah');
+ if(el){el.textContent='';el.classList.remove('tampil','info');}
+}
+function tampilRingkasanSalah(judul,daftar){
+ var el=document.getElementById('ringkasan-salah');
+ el.innerHTML='<b>'+esc(judul)+'</b><ul>'+daftar.map(function(p){return '<li>'+esc(p)+'</li>';}).join('')+'</ul>';
+ el.classList.add('tampil');
+ el.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function sembunyikanRingkasanSalah(){
+ var el=document.getElementById('ringkasan-salah');
+ el.innerHTML='';el.classList.remove('tampil');
+}
+['judul','harga','kota','deskripsi','kontak','foto'].forEach(function(id){
+ var inp=document.getElementById('f-'+id);
+ if(inp)inp.addEventListener('input',function(){bersihkanSalah(id);});
+});
+function bersihkanHarga(mentah){
+ var t=String(mentah||'').trim().replace(/^rp\.?\s*/i,'').replace(/\s+/g,'');
+ if(!t)return {ok:false,pesan:'Harga masih kosong. Tulis harga barangnya, angka saja tanpa titik, contoh: 20000.'};
+ if(/^[0-9]+$/.test(t))return {ok:true,nilai:Number(t)};
+ if(/^[0-9]{1,3}([.,][0-9]{3})+$/.test(t)){
+  var bersih=t.replace(/[.,]/g,'');
+  return {ok:true,nilai:Number(bersih),dibersihkan:bersih};
+ }
+ if(/^[0-9]+[.,]00$/.test(t)){
+  var b2=t.replace(/[.,]00$/,'');
+  return {ok:true,nilai:Number(b2),dibersihkan:b2};
+ }
+ return {ok:false,pesan:'Harga tulis angka saja tanpa titik, contoh: 20000. Yang kamu tulis "'+mentah+'" belum bisa dibaca — hapus titik/koma/hurufnya ya.'};
+}
+function validasiFormIklan(){
+ var salah=[];
+ ['judul','harga','kota','deskripsi','kontak'].forEach(bersihkanSalah);
+ sembunyikanRingkasanSalah();
+ var judul=document.getElementById('f-judul').value.trim();
+ if(judul.length<3){var p1='Judul masih kosong atau terlalu pendek. Tulis nama barangnya, contoh: Mesin Redmi Note 3.';tandaiSalah('judul',p1);salah.push(p1);}
+ var harga=bersihkanHarga(document.getElementById('f-harga').value);
+ if(!harga.ok){tandaiSalah('harga',harga.pesan);salah.push(harga.pesan);}
+ else if(!(harga.nilai>0)){var p2='Harga masih 0. Tulis harga jualnya, angka saja tanpa titik, contoh: 20000.';tandaiSalah('harga',p2);salah.push(p2);}
+ else if(harga.dibersihkan){
+  document.getElementById('f-harga').value=harga.dibersihkan;
+  var elH=document.getElementById('salah-harga');
+  elH.textContent='✅ Harga otomatis dibersihkan jadi '+harga.dibersihkan+' ('+rupiah(harga.nilai)+').';
+  elH.classList.add('tampil','info');
+ }
+ var kota=document.getElementById('f-kota').value.trim();
+ if(!kota){var p3='Kota/daerah masih kosong. Tulis kotamu, contoh: Mamasa.';tandaiSalah('kota',p3);salah.push(p3);}
+ var deskripsi=document.getElementById('f-deskripsi').value.trim();
+ if(deskripsi.length<10){var p4='Deskripsi masih kosong atau terlalu pendek. Ceritakan kondisi barangnya sejujurnya, minusnya apa dan kelengkapannya apa.';tandaiSalah('deskripsi',p4);salah.push(p4);}
+ var kontakMentah=document.getElementById('f-kontak').value.trim();
+ var kontak=kontakMentah.replace(/[^0-9+]/g,'');
+ if(!kontakMentah){var p5='Nomor WhatsApp/kontak masih kosong. Isi nomor yang bisa dihubungi pembeli, contoh: 081234567890.';tandaiSalah('kontak',p5);salah.push(p5);}
+ else if(kontak.replace(/\D/g,'').length<9){var p6='Nomor kontak kelihatan belum lengkap. Cek lagi nomornya, contoh: 081234567890.';tandaiSalah('kontak',p6);salah.push(p6);}
+ if(salah.length){
+  tampilRingkasanSalah('Ada yang perlu diperbaiki dulu ya:',salah);
+  var pertama=document.querySelector('#form-iklan .salah');
+  if(pertama)pertama.focus();
+  return null;
+ }
+ return {judul:judul,harga:harga.nilai,kota:kota,deskripsi:deskripsi,kontak:kontak};
+}
 document.getElementById('form-iklan').addEventListener('submit',function(e){
  e.preventDefault();
  if(!sudahLogin()){pindah('akun');return;}
+ var isian=validasiFormIklan();
+ if(!isian)return;
  var form=this;
  var tombolKirim=form.querySelector('button[type=submit]');
  tombolKirim.disabled=true;tombolKirim.textContent='Mengirim...';
  function gagalKirim(pesan){
   tombolKirim.disabled=false;tombolKirim.textContent='Kirim Iklan';
-  alert('Iklan BELUM terkirim ke server. '+pesan+' Isianmu tidak hilang, coba pencet Kirim Iklan lagi.');
+  tampilRingkasanSalah('Iklan BELUM terkirim ke server.',[pesan,'Isianmu tidak hilang. Perbaiki yang disebut di atas, lalu pencet Kirim Iklan lagi. Kalau tetap gagal, pencet tombol 🐛 Laporkan Bug.']);
  }
  segarkanSesiBilaPerlu(false).then(function(sesiOk){
-  if(!sesiOk||!sudahLogin()){gagalKirim('Sesi loginmu sudah habis. Keluar lalu Masuk lagi di menu Akun.');pindah('akun');return;}
+  if(!sesiOk||!sudahLogin()){gagalKirim('Sebabnya: sesi loginmu sudah habis. Perbaikannya: keluar lalu Masuk lagi di menu Akun, sesudah itu kirim iklan lagi.');return;}
   var janjiFoto=fotoBlob?unggahFoto(fotoBlob).then(function(url){return {url:url};}).catch(function(err){return {gagal:err.message};}):Promise.resolve({url:null});
   return janjiFoto.then(function(hasilFoto){
    var paket=document.querySelector('input[name=paket]:checked').value;
@@ -389,12 +537,13 @@ document.getElementById('form-iklan').addEventListener('submit',function(e){
    var pengelola=adalahPengelola();
    var iklan={
     id:'u'+Date.now(),
-    judul:document.getElementById('f-judul').value.trim(),
+    judul:isian.judul,
     kat:document.getElementById('f-kategori').value,
-    harga:Number(document.getElementById('f-harga').value),
+    harga:isian.harga,
     kondisi:document.getElementById('f-kondisi').value,
-    kota:document.getElementById('f-kota').value.trim(),
-    deskripsi:document.getElementById('f-deskripsi').value.trim(),
+    kota:isian.kota,
+    deskripsi:isian.deskripsi,
+    kontak:isian.kontak,
     penjual:pengelola?'Pengelola PartKu':'Saya',
     foto:hasilFoto.url||null,
     promosi:promosi,
@@ -411,26 +560,25 @@ document.getElementById('form-iklan').addEventListener('submit',function(e){
     document.querySelector('input[name=paket][value="7"]').checked=true;segarkanTotal();
     tombolKirim.disabled=false;tombolKirim.textContent='Kirim Iklan';
     if(pengelola){
-     alert('Iklan pengelola terkirim gratis ke server! Statusnya: Menunggu dicek pengelola. Setujui di menu Pengelola biar tampil di beranda.'+(hasilFoto.gagal?' Catatan: foto gagal diunggah ('+hasilFoto.gagal+'), iklan terkirim tanpa foto.':''));
+     alert('Iklan pengelola terkirim gratis ke server! Statusnya: Menunggu Persetujuan. Setujui di menu Pengelola biar tampil di beranda.'+(hasilFoto.gagal?' Catatan: foto gagal diunggah ('+hasilFoto.gagal+'), jadi iklan terkirim TANPA foto. Perbaikannya: cek jaringan, lalu pasang ulang fotonya lewat iklan baru atau hubungi pengelola.':''));
      pindah('iklanku');
     }else{
      document.getElementById('bayar-isi').innerHTML=
       '<p class="catatan">✅ Iklan <b>&quot;'+esc(iklan.judul)+'&quot;</b> terkirim ke server! Statusnya: <b>Menunggu dicek pengelola</b>.</p>'
-      +(hasilFoto.gagal?'<p class="catatan">⚠️ Iklan terkirim TANPA foto: unggahan foto gagal ('+esc(hasilFoto.gagal)+').</p>':'')
+      +(hasilFoto.gagal?'<p class="catatan">⚠️ Iklan terkirim TANPA foto karena unggahan foto gagal ('+esc(hasilFoto.gagal)+'). Sebabnya biasanya jaringan putus. Perbaikannya: cek jaringan, lalu hubungi pengelola biar fotonya ditambahkan.</p>':'')
       +petunjukBayar(iklan);
      pindah('bayar');
     }
    }).catch(function(err){
     if(err.status===401||err.status===403){
      return segarkanSesiBilaPerlu(true).then(function(ok){
-      gagalKirim(ok?'Server menolak iklan ini ('+err.message+').':'Sesi loginmu sudah habis. Keluar lalu Masuk lagi di menu Akun, sesudah itu kirim lagi.');
-      if(!ok)pindah('akun');
+      gagalKirim(ok?'Sebabnya: server menolak izin kirim ('+err.message+'). Ini bukan salah isianmu — pengelola perlu menjalankan perbaikan izin di server. Coba lagi nanti, atau laporkan lewat tombol 🐛 Laporkan Bug.':'Sebabnya: sesi loginmu sudah habis. Perbaikannya: keluar lalu Masuk lagi di menu Akun, sesudah itu kirim lagi.');
      });
     }
-    gagalKirim('Server bilang: '+err.message+'. Cek jaringanmu juga ya.');
+    gagalKirim('Sebabnya: server menolak kiriman ini ('+err.message+'). Cek lagi isianmu dan jaringanmu, lalu coba kirim lagi.');
    });
   });
- }).catch(function(err){gagalKirim('Jaringan bermasalah ('+err.message+').');});
+ }).catch(function(err){gagalKirim('Sebabnya: jaringan bermasalah ('+err.message+'). Perbaikannya: cek kuota dan sinyalmu, lalu pencet Kirim Iklan lagi.');});
 });
 function labelLaku(b){return b.laku?' <span class="status laku">🚫 Sudah laku / habis</span>':'';}
 function labelStatus(s){
@@ -472,57 +620,82 @@ function tandaiLaku(id,laku){
  tampilIklanku();setTimeout(muatDariSupabase,800);
  alert(laku?'Iklan ditandai sudah laku. Di beranda tampil label HABIS.':'Iklan ditandai tersedia lagi.');
 }
-function tampilPengelola(){
- var wadah=document.getElementById('daftar-menunggu');
- document.getElementById('pengelola-siapa').textContent=adalahPengelola()?('Masuk sebagai pengelola: '+emailAkun()):'';
- var sumber=antreanServer!==null?antreanServer:antrean;
- var menunggu=sumber.filter(function(a){return a.status==='menunggu';});
- if(!menunggu.length){wadah.innerHTML='<p class="catatan">Tidak ada iklan menunggu cek. Semua sudah beres. 🎉</p>';}
- else{
-  wadah.innerHTML='';
-  menunggu.forEach(function(b){
-   var d=document.createElement('div');d.className='baris-iklan';d.dataset.id=b.id;
-   d.innerHTML='<h3>'+(IKON[b.kat]||'📦')+' '+esc(b.judul)+'</h3>'
-    +'<div class="harga">'+rupiah(b.harga)+'</div>'
-    +'<div class="meta">📍 '+esc(b.kota)+' · '+esc(b.kat)+' · '+esc(b.kondisi)+' · Paket: '+esc(b.paket||'-')+'</div>'
-    +'<div class="bayar" style="margin-top:10px"><div class="total-bayar">💸 Sewa yang harus dibayar: <b>'+rupiah(b.total||0)+'</b></div>'
-    +'<p class="catatan">Setujui hanya sesudah bukti bayar QRIS sebesar itu masuk dan judul iklannya cocok.</p></div>'
-    +'<p class="catatan">'+esc(b.deskripsi)+'</p>'
-    +'<div class="aksi"><button class="setuju">✅ Setujui — sudah bayar, tampilkan</button><button class="tolak">❌ Tolak</button>'
-    +'<button class="hapus-iklan">🗑️ Hapus Iklan</button></div>';
-   d.querySelector('.setuju').onclick=function(){putuskan(b.id,'tampil');};
-   d.querySelector('.tolak').onclick=function(){putuskan(b.id,'ditolak');};
-   d.querySelector('.hapus-iklan').onclick=function(){hapusIklan(b.id,b.judul);};
-   wadah.appendChild(d);
-  });
- }
- tampilSemuaPengelola();
-}
-function tampilSemuaPengelola(){
- var wadah=document.getElementById('daftar-semua-iklan');if(!wadah)return;
+var bagianPengelola='menunggu';
+document.querySelectorAll('#tab-pengelola button').forEach(function(b){
+ b.onclick=function(){bagianPengelola=b.dataset.bagian;tampilPengelola();};
+});
+function daftarGabunganPengelola(){
  var gabungan={},daftar=[];
  function tambah(b){if(b&&b.id&&!gabungan[b.id]){gabungan[b.id]=true;daftar.push(b);}}
  (semuaServer||[]).forEach(tambah);
+ (antreanServer||[]).forEach(tambah);
  (iklanServer||[]).forEach(tambah);
  antrean.forEach(tambah);
  iklanSaya.forEach(tambah);
- if(semuaServer===null&&!daftar.length){wadah.innerHTML='<p class="catatan">Memuat semua iklan dari server…</p>';return;}
- if(!daftar.length){wadah.innerHTML='<p class="catatan">Belum ada iklan.</p>';return;}
- wadah.innerHTML='';
- daftar.forEach(function(b){
-  var d=document.createElement('div');d.className='baris-iklan';d.dataset.id=b.id;
-  d.innerHTML='<h3>'+(IKON[b.kat]||'📦')+' '+esc(b.judul)+'</h3>'
-   +'<div class="harga">'+rupiah(b.harga)+'</div>'
-   +'<div class="meta">📍 '+esc(b.kota)+' · '+esc(b.kat)+' · '+esc(b.kondisi||'')+' · Penjual: '+esc(b.penjual||'-')+'</div>'
-   +'<div style="margin-top:8px">'+labelStatus(b.status||'menunggu')+labelLaku(b)+'</div>'
-   +'<div class="aksi"><button class="hapus-iklan">🗑️ Hapus Iklan</button></div>';
-  d.querySelector('.hapus-iklan').onclick=function(){hapusIklan(b.id,b.judul);};
-  wadah.appendChild(d);
+ return daftar;
+}
+function kartuPengelola(b,jenis){
+ var d=document.createElement('div');d.className='baris-iklan';d.dataset.id=b.id;
+ var isi='<h3>'+(IKON[b.kat]||'📦')+' '+esc(b.judul)+'</h3>'
+  +'<div class="harga">'+rupiah(b.harga)+'</div>'
+  +'<div class="meta">📍 '+esc(b.kota)+' · '+esc(b.kat)+' · '+esc(b.kondisi||'')+' · Penjual: '+esc(b.penjual||'-')+(b.kontak?' · 📞 '+esc(b.kontak):'')+'</div>'
+  +'<div style="margin-top:8px">'+labelStatus(b.status||'menunggu')+labelLaku(b)+'</div>';
+ if(jenis==='menunggu'){
+  isi+='<div class="bayar" style="margin-top:10px"><div class="total-bayar">💸 Sewa yang harus dibayar: <b>'+rupiah(b.total||0)+'</b></div>'
+   +'<p class="catatan">Paket: '+esc(b.paket||'-')+'. Setujui hanya sesudah bukti bayar QRIS sebesar itu masuk dan judul iklannya cocok. Iklan pengelola sendiri gratis (Rp0).</p></div>'
+   +'<p class="catatan">'+esc(b.deskripsi||'')+'</p>'
+   +'<div class="aksi"><button class="setuju">✅ Setujui — sudah bayar, tampilkan</button><button class="tolak">❌ Tolak</button>'
+   +'<button class="hapus-iklan">🗑️ Hapus Iklan</button></div>';
+ }else{
+  isi+='<div class="aksi"><button class="hapus-iklan">🗑️ Hapus Iklan</button></div>';
+ }
+ d.innerHTML=isi;
+ var btnSetuju=d.querySelector('.setuju');if(btnSetuju)btnSetuju.onclick=function(){putuskan(b.id,'tampil');};
+ var btnTolak=d.querySelector('.tolak');if(btnTolak)btnTolak.onclick=function(){putuskan(b.id,'ditolak');};
+ d.querySelector('.hapus-iklan').onclick=function(){hapusIklan(b.id,b.judul);};
+ return d;
+}
+function tampilPengelola(){
+ document.getElementById('pengelola-siapa').textContent=adalahPengelola()?('Masuk sebagai pengelola: '+emailAkun()):'';
+ document.querySelectorAll('#tab-pengelola button').forEach(function(b){
+  b.classList.toggle('aktif',b.dataset.bagian===bagianPengelola);
+ });
+ ['menunggu','tampil','lain'].forEach(function(nama){
+  document.getElementById('bagian-'+nama).classList.toggle('aktif',nama===bagianPengelola);
+ });
+ var daftar=daftarGabunganPengelola();
+ var kelompok={
+  menunggu:daftar.filter(function(b){return (b.status||'menunggu')==='menunggu';}),
+  tampil:daftar.filter(function(b){return b.status==='tampil'&&!b.laku;}),
+  lain:daftar.filter(function(b){return b.status==='habis'||b.status==='ditolak'||(b.status==='tampil'&&b.laku);})
+ };
+ document.getElementById('jumlah-menunggu').textContent=kelompok.menunggu.length;
+ document.getElementById('jumlah-tampil').textContent=kelompok.tampil.length;
+ document.getElementById('jumlah-lain').textContent=kelompok.lain.length;
+ var kosong={
+  menunggu:'Tidak ada iklan menunggu persetujuan. Semua sudah beres. 🎉',
+  tampil:'Belum ada iklan yang disetujui/tampil.',
+  lain:'Tidak ada iklan habis atau ditolak.'
+ };
+ ['menunggu','tampil','lain'].forEach(function(nama){
+  var wadah=document.getElementById('daftar-'+nama);
+  wadah.innerHTML='';
+  if(semuaServer===null&&!daftar.length){
+   wadah.innerHTML='<p class="catatan">Memuat iklan dari server…</p>';return;
+  }
+  if(!kelompok[nama].length){
+   wadah.innerHTML='<p class="catatan">'+kosong[nama]+'</p>';return;
+  }
+  kelompok[nama].forEach(function(b){wadah.appendChild(kartuPengelola(b,nama));});
  });
 }
+function tampilSemuaPengelola(){tampilPengelola();}
 function putuskan(id,status){
  antrean.forEach(function(a){if(a.id===id)a.status=status;});
  if(antreanServer)antreanServer.forEach(function(a){if(a.id===id)a.status=status;});
+ if(semuaServer)semuaServer.forEach(function(a){if(a.id===id){a.status=status;a.laku=(status==='habis');}});
+ iklanSaya.forEach(function(a){if(a.id===id)a.status=status;});
+ bagianPengelola=(status==='tampil')?'tampil':'lain';
  ubahStatusSupabase(id,status);
  simpan('partku-antrean',antrean);
  tampilPengelola();muatSemuaPengelola();setTimeout(muatDariSupabase,800);
@@ -539,7 +712,7 @@ function supaFetch(jalur,opsi){
 function petakanIklan(r){
  var total=(r.paket_sewa===30?10000:2000)+(r.promosi?5000:0);
  return {id:r.id,judul:r.judul,kat:r.kategori,harga:r.harga,kota:r.kota,kondisi:r.kondisi,
-  promosi:!!r.promosi,penjual:r.penjual,deskripsi:r.deskripsi,foto:r.foto_url||null,
+  promosi:!!r.promosi,penjual:r.penjual,kontak:r.kontak||null,deskripsi:r.deskripsi,foto:r.foto_url||null,
   laku:r.status==='habis',status:r.status,pemilik_id:r.pemilik_id||null,
   paket:r.paket_sewa+' hari'+(r.promosi?' + promosi':''),total:total,dariServer:true};
 }
@@ -554,7 +727,7 @@ function muatDariSupabase(){
 function kirimKeSupabase(iklan){
  var data={
   judul:iklan.judul,kategori:iklan.kat,harga:iklan.harga,kondisi:iklan.kondisi,kota:iklan.kota,
-  deskripsi:iklan.deskripsi,penjual:iklan.penjual,foto_url:iklan.foto||null,
+  deskripsi:iklan.deskripsi,penjual:iklan.penjual,kontak:iklan.kontak||null,foto_url:iklan.foto||null,
   paket_sewa:iklan.paketSehari||7,promosi:!!iklan.promosi,status:'menunggu',
   pemilik_id:iklan.pemilik_id||null};
  return supaFetch('iklan',{method:'POST',headers:{'Prefer':'return=representation'},body:JSON.stringify(data)})
@@ -645,6 +818,48 @@ function kirimLaporanSupabase(id){
  supaFetch('laporan',{method:'POST',headers:{'Prefer':'return=minimal'},
   body:JSON.stringify({iklan_id:id,alasan:'Dilaporkan pengunjung dari prototipe PartKu'})}).catch(function(){});
 }
+
+
+// ---- Laporkan Bug ----
+var NAMA_HALAMAN={beranda:'Beranda',pasang:'Pasang Iklan',iklanku:'Iklan Saya',akun:'Akun / Login',detail:'Detail iklan',pengelola:'Pengelola',bayar:'Pasang Iklan'};
+document.getElementById('btn-bug').onclick=function(){
+ var pilih=document.getElementById('bug-halaman');
+ pilih.value=NAMA_HALAMAN[halamanAktif]||'Lainnya';
+ document.getElementById('modal-bug').classList.add('terbuka');
+};
+document.getElementById('btn-tutup-bug').onclick=function(){
+ document.getElementById('modal-bug').classList.remove('terbuka');
+};
+document.getElementById('modal-bug').addEventListener('click',function(e){
+ if(e.target===this)this.classList.remove('terbuka');
+});
+document.getElementById('btn-kirim-bug').onclick=function(){
+ var halaman=document.getElementById('bug-halaman').value;
+ var masalah=document.getElementById('bug-masalah').value.trim();
+ var elSalah=document.getElementById('salah-bug');
+ var kotak=document.getElementById('bug-masalah');
+ if(masalah.length<5){
+  kotak.classList.add('salah');
+  elSalah.textContent='⚠️ Ceritakan dulu masalahnya ya, biar pengelola tahu apa yang harus diperbaiki. Contoh: "pencet Kirim Iklan muncul error".';
+  elSalah.classList.add('tampil');kotak.focus();return;
+ }
+ kotak.classList.remove('salah');elSalah.classList.remove('tampil');
+ var btn=this;btn.disabled=true;btn.textContent='Mengirim...';
+ var alasan=('[BUG] Halaman: '+halaman+' | '+masalah).slice(0,500);
+ supaFetch('laporan',{method:'POST',headers:{'Prefer':'return=minimal'},
+  body:JSON.stringify({iklan_id:null,alasan:alasan})})
+ .then(function(r){
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  document.getElementById('bug-masalah').value='';
+  document.getElementById('modal-bug').classList.remove('terbuka');
+  alert('Terima kasih! Laporan bug kamu sudah terkirim ke pengelola. 🙏');
+ })
+ .catch(function(err){
+  elSalah.textContent='⚠️ Laporan bug BELUM terkirim ('+err.message+'). Sebabnya bisa jaringan putus atau izin laporan di server belum aktif. Perbaikannya: cek jaringan lalu kirim lagi. Kalau tetap gagal, screenshot masalahnya dan kirim ke pengelola.';
+  elSalah.classList.add('tampil');
+ })
+ .then(function(){btn.disabled=false;btn.textContent='Kirim Laporan Bug';});
+};
 
 // ---- Akun PartKu (Supabase Auth) ----
 function pesanAkun(teks,sukses){
