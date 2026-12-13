@@ -93,6 +93,7 @@ let timer = null;
 let lastSeenAt = null; // waktu (dibuat_pada) pesan terakhir yang sudah dilihat; null = muatan pertama. Catatan: id pesan adalah UUID acak, TIDAK bisa dipakai urutan/polling.
 let allMsgs = []; // pesan yang sudah dimuat; polling berikutnya hanya mengambil yang baru
 let loading = false;
+let geserKeTerbaru = true; // pas dibuka/masuk ruang ngobrol: langsung ke chat terbaru
 const $ = id => document.getElementById(id);
 function notifStatus() {
   const btn = $("notifBtn"), note = $("notifNote");
@@ -246,6 +247,7 @@ document.addEventListener("visibilitychange", () => {
 function showChat() {
   $("loginCard").hidden = true; $("chatCard").hidden = false;
   $("who").textContent = "Masuk sebagai " + myName;
+  geserKeTerbaru = true; // baru masuk ruang ngobrol: langsung ke chat terbaru
   notifStatus();
   load();
 }
@@ -265,9 +267,24 @@ function addMsgs(rows) {
   rows.forEach(m => { if (!lastSeenAt || m.dibuat_pada > lastSeenAt) lastSeenAt = m.dibuat_pada; });
   return fresh;
 }
-function render() {
+function dekatBawah(box) {
+  // Sedang di dekat chat terbaru (jarak ke bawah kurang dari 120px)?
+  return box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+}
+function keChatTerbaru() {
+  const box = $("msgs");
+  // Tunggu tampilan selesai digambar dulu, baru geser, biar tidak
+  // berhenti di tengah gara-gara tinggi pesan belum final.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    box.scrollTop = box.scrollHeight;
+  }));
+}
+function render(paksaGeser) {
   sortMsgs();
-  $("msgs").innerHTML = allMsgs.map(m =>
+  const box = $("msgs");
+  const ikutGeser = paksaGeser || geserKeTerbaru || dekatBawah(box);
+  const posisiBaca = box.scrollTop;
+  box.innerHTML = allMsgs.map(m =>
     '<div class="msg' + (m.dari === myName ? " me" : "") + '"><small>' + esc(m.dari) + " · " +
     new Date(m.dibuat_pada).toLocaleString("id-ID") + "</small>" + esc(m.isi) +
     (m.dari === myName ? ' <a href="#" data-del="' + m.id + '">hapus</a>' : "") + "</div>").join("")
@@ -280,7 +297,9 @@ function render() {
       render();
     } catch (err) { $("sendErr").textContent = "Gagal menghapus pesan: " + pesanErrorKirim(err); }
   });
-  $("msgs").scrollTop = $("msgs").scrollHeight;
+  if (allMsgs.length) geserKeTerbaru = false;
+  if (ikutGeser) keChatTerbaru();
+  else box.scrollTop = posisiBaca; // lagi baca pesan lama di atas: jangan paksa geser
 }
 async function load() {
   if (loading) { schedulePoll(); return; }
@@ -335,7 +354,7 @@ $("send").onclick = async () => {
       body: JSON.stringify({ dari: myName, isi: t.slice(0, 2000) })
     });
     $("text").value = "";
-    if (Array.isArray(rows) && rows.length) { addMsgs(rows); render(); }
+    if (Array.isArray(rows) && rows.length) { addMsgs(rows); render(true); }
     load(); // segarkan juga, siapa tahu ada pesan keluarga barengan
   } catch (e) {
     // Jangan diam: teks tetap di kotak, pengguna tahu kenapa gagal.
