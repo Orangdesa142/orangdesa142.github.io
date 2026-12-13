@@ -62,7 +62,7 @@ form input,form select,form textarea{width:100%;padding:12px;border-radius:12px;
 footer{text-align:center;opacity:.7;padding:6px 16px 20px;font-size:.85rem}
 @media (max-height:500px){header{padding:10px}header h1{font-size:1.3rem}.foto{padding:12px 0;font-size:2.2rem}}
 </style></head><body>
-<header><h1>🔧 PartKu</h1><p>Iklan gadget second &amp; part bekas. Platform cuma memperlihatkan barangnya — pembayaran dan pengiriman diatur sendiri antara penjual dan pembeli.</p></header>
+<header><h1 id="logo">🔧 PartKu</h1><p>Iklan gadget second &amp; part bekas. Platform cuma memperlihatkan barangnya — pembayaran dan pengiriman diatur sendiri antara penjual dan pembeli.</p></header>
 
 <section class="halaman aktif" id="hal-beranda">
  <div class="cari"><input id="input-cari" type="search" placeholder="Cari HP, laptop, LCD, baterai..."><button id="btn-cari">Cari</button></div>
@@ -72,11 +72,11 @@ footer{text-align:center;opacity:.7;padding:6px 16px 20px;font-size:.85rem}
   <h2>Cara kerja PartKu</h2>
   <p class="catatan">1. Penjual pasang iklan dan sewa tempat tampil. 2. Iklan dicek pengelola dulu sebelum tampil, biar tidak ada barang curian atau penipuan. 3. Pembeli hubungi penjual langsung — bayar dan kirim diatur sendiri berdua. Ketemu langsung dan cek barang dulu itu paling aman.</p>
   <div class="paket">
-   <div class="p">Tampil 7 hari<br><b>Rp5.000</b></div>
-   <div class="p">Tampil 30 hari<br><b>Rp15.000</b></div>
-   <div class="p">Promosi naik ke atas<br><b>+Rp10.000</b></div>
+   <div class="p">Tampil 7 hari<br><b>Rp2.000</b></div>
+   <div class="p">Tampil 30 hari<br><b>Rp10.000</b></div>
+   <div class="p">Promosi naik ke atas<br><b>+Rp5.000</b></div>
   </div>
-  <p class="catatan">Sewanya murah saja, yang penting barang nganggur bisa jadi uang. Akun pengelola bisa pasang iklan gratis.</p>
+  <p class="catatan">Sewanya murah saja, yang penting barang nganggur bisa jadi uang.</p>
  </div></div>
  <footer>PartKu — prototipe. Transaksi di luar tanggung jawab platform.</footer>
 </section>
@@ -104,12 +104,11 @@ footer{text-align:center;opacity:.7;padding:6px 16px 20px;font-size:.85rem}
   <textarea id="f-deskripsi" rows="4" required placeholder="Ceritakan kondisi barang sejujurnya: minusnya apa, kelengkapan apa saja..."></textarea>
   <label>Paket sewa tempat</label>
   <div class="pilihan" id="pilihan-paket">
-   <label><input type="radio" name="paket" value="7" checked> Tampil 7 hari — Rp5.000</label>
-   <label><input type="radio" name="paket" value="30"> Tampil 30 hari — Rp15.000</label>
-   <label><input type="checkbox" id="f-promosi"> Tambah promosi naik ke atas — +Rp10.000</label>
-   <label><input type="checkbox" id="f-pengelola"> 👑 Saya pengelola — gratis</label>
+   <label><input type="radio" name="paket" value="7" checked> Tampil 7 hari — Rp2.000</label>
+   <label><input type="radio" name="paket" value="30"> Tampil 30 hari — Rp10.000</label>
+   <label><input type="checkbox" id="f-promosi"> Tambah promosi naik ke atas — +Rp5.000</label>
   </div>
-  <div class="total">Total bayar sewa <b id="total-sewa">Rp5.000</b></div>
+  <div class="total">Total bayar sewa <b id="total-sewa">Rp2.000</b></div>
   <button class="tombol-besar" type="submit">Kirim Iklan</button>
  </form>
 </div></section>
@@ -121,7 +120,9 @@ footer{text-align:center;opacity:.7;padding:6px 16px 20px;font-size:.85rem}
 
 <section class="halaman" id="hal-pengelola"><div class="wrap">
  <h2>👑 Mode Pengelola</h2>
- <p class="catatan">Iklan yang masuk dicek dulu di sini. Setujui kalau barang dan keterangannya wajar, tolak kalau mencurigakan. Akun pengelola pasang iklan gratis.</p>
+ <p class="catatan">Halaman khusus pemilik. Iklan yang masuk dicek dulu di sini. Setujui kalau barang dan keterangannya wajar, tolak kalau mencurigakan.</p>
+ <button class="tombol-besar" id="btn-pasang-gratis" style="background:#7c3aed">👑 Pasang Iklan Gratis (Pengelola)</button>
+ <button class="tombol-lapor" id="btn-keluar-pengelola" style="border-color:#334155;color:#e2e8f0">Keluar Mode Pengelola</button>
  <h3>Menunggu dicek</h3>
  <div id="daftar-menunggu"></div>
 </div></section>
@@ -130,7 +131,6 @@ footer{text-align:center;opacity:.7;padding:6px 16px 20px;font-size:.85rem}
  <button data-ke="beranda" class="aktif"><span>🏠</span>Beranda</button>
  <button data-ke="pasang"><span>➕</span>Pasang Iklan</button>
  <button data-ke="iklanku"><span>📋</span>Iklan Saya</button>
- <button data-ke="pengelola"><span>👑</span>Pengelola</button>
 </nav>
 
 <script>
@@ -151,8 +151,8 @@ var contoh=[
  {id:'c12',judul:'Mesin HP Redmi Note 10 hidup',kat:'Part HP',harga:350000,kota:'Mamasa',kondisi:'Normal, siap pakai',penjual:'Bengkel HP Jaya',deskripsi:'Mesin hidup normal, sinyal aman, akun kosong. Buat yang LCD-nya masih bagus tapi mesinnya mati.'}
 ];
 var contohMenunggu=[
- {id:'m1',judul:'HP Oppo A54 minus tombol power',kat:'HP Second',harga:700000,kota:'Mamasa',kondisi:'Minus ringan',penjual:'Penjual baru',deskripsi:'RAM 4/64, minus tombol power keras, sidik jari masih bisa. Selebihnya normal.',status:'menunggu',paket:'30 hari',total:15000},
- {id:'m2',judul:'Charger laptop Asus 65W original',kat:'Part Laptop',harga:110000,kota:'Polewali',kondisi:'Normal, siap pakai',penjual:'Penjual baru',deskripsi:'Charger ori copotan, kabel tidak putus, sudah dites ngecas normal.',status:'menunggu',paket:'7 hari + promosi',total:15000,promosi:true}
+ {id:'m1',judul:'HP Oppo A54 minus tombol power',kat:'HP Second',harga:700000,kota:'Mamasa',kondisi:'Minus ringan',penjual:'Penjual baru',deskripsi:'RAM 4/64, minus tombol power keras, sidik jari masih bisa. Selebihnya normal.',status:'menunggu',paket:'30 hari',total:10000},
+ {id:'m2',judul:'Charger laptop Asus 65W original',kat:'Part Laptop',harga:110000,kota:'Polewali',kondisi:'Normal, siap pakai',penjual:'Penjual baru',deskripsi:'Charger ori copotan, kabel tidak putus, sudah dites ngecas normal.',status:'menunggu',paket:'7 hari + promosi',total:7000,promosi:true}
 ];
 function ambil(key,awal){try{var v=localStorage.getItem(key);return v?JSON.parse(v):awal;}catch(e){return awal;}}
 function simpan(key,v){try{localStorage.setItem(key,JSON.stringify(v));}catch(e){}}
@@ -160,6 +160,7 @@ var iklanSaya=ambil('partku-iklanku',[]);
 var antrean=ambil('partku-antrean',null);
 if(antrean===null){antrean=contohMenunggu;simpan('partku-antrean',antrean);}
 var kategoriAktif='Semua',kataCari='';
+var modePengelola=false;
 function rupiah(n){return 'Rp'+Number(n).toLocaleString('id-ID');}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function semuaIklanTampil(){
@@ -223,10 +224,10 @@ function pindah(nama){
 }
 document.querySelectorAll('[data-ke]').forEach(function(b){b.onclick=function(){pindah(b.dataset.ke);};});
 function hitungTotal(){
- if(document.getElementById('f-pengelola').checked)return 0;
+ if(modePengelola)return 0;
  var paket=document.querySelector('input[name=paket]:checked').value;
- var total=paket==='30'?15000:5000;
- if(document.getElementById('f-promosi').checked)total+=10000;
+ var total=paket==='30'?10000:2000;
+ if(document.getElementById('f-promosi').checked)total+=5000;
  return total;
 }
 function segarkanTotal(){
@@ -241,7 +242,7 @@ document.getElementById('form-iklan').addEventListener('submit',function(e){
  e.preventDefault();
  var paket=document.querySelector('input[name=paket]:checked').value;
  var promosi=document.getElementById('f-promosi').checked;
- var pengelola=document.getElementById('f-pengelola').checked;
+ var pengelola=modePengelola;
  var iklan={
   id:'u'+Date.now(),
   judul:document.getElementById('f-judul').value.trim(),
@@ -304,5 +305,20 @@ function putuskan(id,status){
  tampilPengelola();
  alert(status==='tampil'?'Iklan disetujui dan sekarang tampil di beranda.':'Iklan ditolak dan tidak akan tampil.');
 }
+var KODE_PENGELOLA='partku2026'; // ganti kode rahasia pengelola di sini
+var ketukLogo=0,waktuKetuk=0;
+document.getElementById('logo').addEventListener('click',function(){
+ var sekarang=Date.now();
+ if(sekarang-waktuKetuk>3000)ketukLogo=0;
+ waktuKetuk=sekarang;ketukLogo++;
+ if(ketukLogo>=5){
+  ketukLogo=0;
+  var kode=prompt('Masukkan kode pengelola:');
+  if(kode===KODE_PENGELOLA){modePengelola=true;pindah('pengelola');}
+  else if(kode!==null){alert('Kode salah. Mode pengelola hanya untuk pemilik.');}
+ }
+});
+document.getElementById('btn-pasang-gratis').onclick=function(){pindah('pasang');};
+document.getElementById('btn-keluar-pengelola').onclick=function(){modePengelola=false;pindah('beranda');};
 tampilBeranda();
 </script></body></html>
