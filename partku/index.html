@@ -71,6 +71,13 @@ form input,form select,form textarea{width:100%;padding:12px;border-radius:12px;
 .status.laku{background:#64748b;color:#fff}
 .tombol-besar:disabled{background:#475569;cursor:not-allowed;opacity:.8}
 .catatan{font-size:.88rem;opacity:.85;line-height:1.55}
+.bayar{background:#0f172a;border:2px solid #f59e0b;border-radius:14px;padding:14px;margin-top:12px}
+.bayar h3{margin:0 0 8px;color:#fbbf24}
+.bayar ol{margin:8px 0;padding-left:20px;line-height:1.6}
+.nomor-dana{font-size:1.45rem;font-weight:900;letter-spacing:1px;color:#fff;background:#1e293b;border-radius:12px;padding:12px;text-align:center;margin:8px 0}
+.bayar .total-bayar{font-size:1.15rem}
+.bayar .total-bayar b{color:#fbbf24}
+.salin{width:100%;border:0;background:#0ea5e9;color:#fff;font-weight:800;padding:12px;border-radius:12px;cursor:pointer;margin-top:6px}
 footer{text-align:center;opacity:.7;padding:6px 16px 20px;font-size:.85rem}
 @media (max-height:500px){header{padding:10px}header h1{font-size:1.3rem}.foto{padding:12px 0;font-size:2.2rem}}
 </style></head><body>
@@ -82,13 +89,13 @@ footer{text-align:center;opacity:.7;padding:6px 16px 20px;font-size:.85rem}
  <div class="grid" id="grid"></div>
  <div class="info"><div class="kotak">
   <h2>Cara kerja PartKu</h2>
-  <p class="catatan">1. Penjual pasang iklan dan sewa tempat tampil. 2. Iklan dicek pengelola dulu sebelum tampil, biar tidak ada barang curian atau penipuan. 3. Pembeli hubungi penjual langsung — bayar dan kirim diatur sendiri berdua. Ketemu langsung dan cek barang dulu itu paling aman.</p>
+  <p class="catatan">1. Penjual pasang iklan, lalu bayar sewa tempat tampil lewat <b>DANA</b>. 2. Kirim bukti transfer ke pengelola; iklan tampil sesudah pengelola cek bukti bayar dan iklannya, biar tidak ada barang curian atau penipuan. 3. Pembeli hubungi penjual langsung — bayar barang dan kirim diatur sendiri berdua. Ketemu langsung dan cek barang dulu itu paling aman.</p>
   <div class="paket">
    <div class="p">Tampil 7 hari<br><b>Rp2.000</b></div>
    <div class="p">Tampil 30 hari<br><b>Rp10.000</b></div>
    <div class="p">Promosi naik ke atas<br><b>+Rp5.000</b></div>
   </div>
-  <p class="catatan">Sewanya murah saja, yang penting barang nganggur bisa jadi uang.</p>
+  <p class="catatan">Sewa dibayar manual lewat DANA, petunjuknya muncul sesudah iklan terkirim. Sewanya murah saja, yang penting barang nganggur bisa jadi uang.</p>
  </div></div>
  <footer>PartKu — prototipe. Transaksi di luar tanggung jawab platform.</footer>
 </section>
@@ -129,6 +136,12 @@ footer{text-align:center;opacity:.7;padding:6px 16px 20px;font-size:.85rem}
  </form>
 </div></section>
 
+<section class="halaman" id="hal-bayar"><div class="wrap">
+ <h2>💸 Petunjuk Bayar Sewa</h2>
+ <div id="bayar-isi"></div>
+ <button class="tombol-besar" data-ke="iklanku">📋 Lihat Iklan Saya</button>
+</div></section>
+
 <section class="halaman" id="hal-iklanku"><div class="wrap">
  <h2>📋 Iklan Saya</h2>
  <div id="daftar-iklanku"></div>
@@ -136,7 +149,7 @@ footer{text-align:center;opacity:.7;padding:6px 16px 20px;font-size:.85rem}
 
 <section class="halaman" id="hal-pengelola"><div class="wrap">
  <h2>👑 Mode Pengelola</h2>
- <p class="catatan">Halaman khusus pemilik. Iklan yang masuk dicek dulu di sini. Setujui kalau barang dan keterangannya wajar, tolak kalau mencurigakan.</p>
+ <p class="catatan">Halaman khusus pemilik. Iklan yang masuk dicek dulu di sini. <b>Setujui hanya sesudah bukti transfer sewa DANA masuk</b> dan barang serta keterangannya wajar. Tolak kalau belum bayar atau mencurigakan.</p>
  <button class="tombol-besar" id="btn-pasang-gratis" style="background:#7c3aed">👑 Pasang Iklan Gratis (Pengelola)</button>
  <button class="tombol-lapor" id="btn-keluar-pengelola" style="border-color:#334155;color:#e2e8f0">Keluar Mode Pengelola</button>
  <h3>Menunggu dicek</h3>
@@ -179,6 +192,22 @@ var kategoriAktif='Semua',kataCari='';
 var modePengelola=false;
 function rupiah(n){return 'Rp'+Number(n).toLocaleString('id-ID');}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+var NOMOR_DANA='082143724971';
+function petunjukBayar(b){
+ if(!b.total)return '';
+ return '<div class="bayar"><h3>💸 Bayar sewa lewat DANA</h3>'
+  +'<div class="total-bayar">Total sewa yang harus dibayar: <b>'+rupiah(b.total)+'</b> <span class="meta">('+esc(b.paket||'')+')</span></div>'
+  +'<ol><li>Transfer <b>'+rupiah(b.total)+'</b> ke DANA pengelola PartKu:</li></ol>'
+  +'<div class="nomor-dana">'+NOMOR_DANA+'</div>'
+  +'<button class="salin" type="button" onclick="salinNomorDana()">📋 Salin Nomor DANA</button>'
+  +'<ol start="2"><li>Tulis catatan transfer berisi judul iklanmu: <b>&quot;'+esc(b.judul)+'&quot;</b></li>'
+  +'<li>Kirim bukti transfer ke pengelola di nomor yang sama ('+NOMOR_DANA+'), sebutkan judul iklanmu.</li></ol>'
+  +'<p class="catatan">Iklanmu tampil di beranda sesudah pengelola mengecek bukti transfer dan iklannya. Kalau belum bayar, iklan tetap menunggu dan belum tampil.</p></div>';
+}
+function salinNomorDana(){
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(NOMOR_DANA).then(function(){alert('Nomor DANA pengelola tersalin.');}).catch(function(){prompt('Salin nomor DANA pengelola:',NOMOR_DANA);});}
+ else prompt('Salin nomor DANA pengelola:',NOMOR_DANA);
+}
 function semuaIklanTampil(){
  var disetujui=antrean.filter(function(a){return a.status==='tampil';});
  return contoh.concat(disetujui).sort(function(a,b){if(!!a.laku!==!!b.laku)return a.laku?1:-1;return (b.promosi?1:0)-(a.promosi?1:0);});
@@ -327,9 +356,16 @@ document.getElementById('form-iklan').addEventListener('submit',function(e){
  form.reset();fotoBlob=null;document.getElementById('pratinjau-foto').style.display='none';
  document.querySelector('input[name=paket][value="7"]').checked=true;segarkanTotal();
  tombolKirim.disabled=false;tombolKirim.textContent='Kirim Iklan';
- if(hasilFoto.gagal)alert('Iklan terkirim TANPA foto: unggahan foto gagal ('+hasilFoto.gagal+'). Tempat foto di server mungkin belum dibuat. Status iklan: Menunggu dicek pengelola.');
- else alert('Iklan terkirim! Statusnya: Menunggu dicek pengelola. Setelah disetujui, iklanmu tampil di beranda.');
- pindah('iklanku');
+ if(pengelola){
+  alert('Iklan pengelola terkirim gratis! Statusnya: Menunggu dicek pengelola.');
+  pindah('iklanku');
+ }else{
+  document.getElementById('bayar-isi').innerHTML=
+   '<p class="catatan">✅ Iklan <b>&quot;'+esc(iklan.judul)+'&quot;</b> terkirim! Statusnya: <b>Menunggu dicek pengelola</b>.</p>'
+   +(hasilFoto.gagal?'<p class="catatan">⚠️ Iklan terkirim TANPA foto: unggahan foto gagal ('+esc(hasilFoto.gagal)+').</p>':'')
+   +petunjukBayar(iklan);
+  pindah('bayar');
+ }
  });
 });
 function labelLaku(b){return b.laku?' <span class="status laku">🚫 Sudah laku / habis</span>':'';}
@@ -352,6 +388,7 @@ function tampilIklanku(){
    +'<div class="harga">'+rupiah(b.harga)+'</div>'
    +'<div class="meta">📍 '+esc(b.kota)+' · '+esc(b.kat)+' · Paket: '+esc(b.paket)+' · Sewa: '+rupiah(b.total)+'</div>'
    +'<div style="margin-top:8px">'+labelStatus(statusTerbaru(b.id))+labelLaku(b)+'</div>'
+   +(statusTerbaru(b.id)==='menunggu'?petunjukBayar(b):'')
    +'<div class="aksi"><button class="'+(b.laku?'tandai-tersedia':'tandai-laku')+'">'+(b.laku?'✅ Tandai Tersedia Lagi':'🚫 Tandai Sudah Laku')+'</button></div>';
   d.querySelector('button').onclick=function(){tandaiLaku(b.id,!b.laku);};
   wadah.appendChild(d);
@@ -373,9 +410,11 @@ function tampilPengelola(){
   var d=document.createElement('div');d.className='baris-iklan';d.dataset.id=b.id;
   d.innerHTML='<h3>'+(IKON[b.kat]||'📦')+' '+esc(b.judul)+'</h3>'
    +'<div class="harga">'+rupiah(b.harga)+'</div>'
-   +'<div class="meta">📍 '+esc(b.kota)+' · '+esc(b.kat)+' · '+esc(b.kondisi)+' · Paket: '+esc(b.paket||'-')+' · Sewa: '+rupiah(b.total||0)+'</div>'
+   +'<div class="meta">📍 '+esc(b.kota)+' · '+esc(b.kat)+' · '+esc(b.kondisi)+' · Paket: '+esc(b.paket||'-')+'</div>'
+   +'<div class="bayar" style="margin-top:10px"><div class="total-bayar">💸 Sewa yang harus dibayar: <b>'+rupiah(b.total||0)+'</b></div>'
+   +'<p class="catatan">Setujui hanya sesudah bukti transfer DANA sebesar itu masuk dan judul iklannya cocok.</p></div>'
    +'<p class="catatan">'+esc(b.deskripsi)+'</p>'
-   +'<div class="aksi"><button class="setuju">✅ Setujui</button><button class="tolak">❌ Tolak</button></div>';
+   +'<div class="aksi"><button class="setuju">✅ Setujui — sudah bayar, tampilkan</button><button class="tolak">❌ Tolak</button></div>';
   d.querySelector('.setuju').onclick=function(){putuskan(b.id,'tampil');};
   d.querySelector('.tolak').onclick=function(){putuskan(b.id,'ditolak');};
   wadah.appendChild(d);
