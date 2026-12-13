@@ -189,29 +189,15 @@ footer{text-align:center;opacity:.7;padding:6px 16px 20px;font-size:.85rem}
 <script>
 var IKON={'HP Second':'📱','Laptop Second':'💻','Part HP':'🔋','Part Laptop':'💾'};
 var GRADASI=['linear-gradient(135deg,#7c3aed,#ec4899)','linear-gradient(135deg,#0ea5e9,#22c55e)','linear-gradient(135deg,#f59e0b,#ef4444)','linear-gradient(135deg,#334155,#7c3aed)','linear-gradient(135deg,#ec4899,#f59e0b)','linear-gradient(135deg,#0891b2,#7c3aed)'];
-var contoh=[
- {id:'c1',judul:'LCD Infinix Hot 11 original copotan',kat:'Part HP',harga:180000,kota:'Mamasa',kondisi:'Normal, siap pakai',promosi:true,penjual:'Rudi Part',deskripsi:'LCD copotan HP sendiri, layar jernih tidak ada tompel, sentuh normal semua. Dijual karena HP-nya sudah mati mesinnya.'},
- {id:'c2',judul:'Samsung Galaxy A12 minus layar retak',kat:'HP Second',harga:450000,kota:'Mamuju',kondisi:'Minus ringan',promosi:true,penjual:'Toko Berkah Cell',deskripsi:'RAM 4/128, baterai awet, kamera jernih. Layar retak rambut di pojok tapi sentuh normal. Kelengkapan HP + cas.'},
- {id:'c3',judul:'Laptop Acer Aspire 3 rusak hardisk',kat:'Laptop Second',harga:900000,kota:'Mamasa',kondisi:'Rusak, buat part',promosi:true,penjual:'Dedi Komputer',deskripsi:'Ryzen 3, RAM 8GB, layar mulus, keyboard normal. Hardisk rusak, tinggal ganti SSD langsung jalan lagi. Cocok buat yang mau laptop murah.'},
- {id:'c4',judul:'Baterai Xiaomi Redmi 9 original',kat:'Part HP',harga:60000,kota:'Polewali',kondisi:'Normal, siap pakai',penjual:'Rudi Part',deskripsi:'Baterai copotan, kesehatan masih bagus, tidak kembung. Garansi tes 3 hari.'},
- {id:'c5',judul:'Kamera belakang Oppo A15',kat:'Part HP',harga:75000,kota:'Majene',kondisi:'Normal, siap pakai',penjual:'Sari Sparepart',laku:true,deskripsi:'Kamera belakang ori copotan, hasil foto jernih, fleksibel aman.'},
- {id:'c6',judul:'SSD 256GB bekas laptop',kat:'Part Laptop',harga:220000,kota:'Mamuju',kondisi:'Normal, siap pakai',penjual:'Dedi Komputer',deskripsi:'SSD SATA 256GB, kesehatan 92 persen, sudah dites dan diformat. Bikin laptop lama jadi ngebut.'},
- {id:'c7',judul:'RAM DDR4 8GB laptop',kat:'Part Laptop',harga:180000,kota:'Mamasa',kondisi:'Normal, siap pakai',penjual:'Pengelola PartKu',deskripsi:'RAM DDR4 8GB 2666MHz copotan laptop upgrade. Sudah dites memtest, normal.'},
- {id:'c8',judul:'Vivo Y20 mati total buat kanibalan',kat:'HP Second',harga:200000,kota:'Polewali',kondisi:'Mati total',penjual:'Bengkel HP Jaya',deskripsi:'Mati total kena air. LCD, baterai, kamera, casing masih bisa diambil buat part. Jual apa adanya.'},
- {id:'c9',judul:'Infinix Smart 8 mulus fullset',kat:'HP Second',harga:850000,kota:'Mamasa',kondisi:'Normal, siap pakai',penjual:'Toko Berkah Cell',deskripsi:'RAM 4/128, pemakaian 6 bulan, mulus tanpa lecet. Fullset dus + cas ori. Dijual karena upgrade HP.'},
- {id:'c10',judul:'Keyboard laptop Lenovo Ideapad',kat:'Part Laptop',harga:95000,kota:'Majene',kondisi:'Normal, siap pakai',penjual:'Sari Sparepart',laku:true,deskripsi:'Keyboard copotan Ideapad 320, semua tombol berfungsi, sudah dites satu-satu.'},
- {id:'c11',judul:'Lenovo ThinkPad X270 i5 siap kerja',kat:'Laptop Second',harga:2100000,kota:'Mamuju',kondisi:'Normal, siap pakai',promosi:true,penjual:'Dedi Komputer',deskripsi:'Core i5 gen 7, RAM 8GB, SSD 256GB, baterai 3 jam. Cocok buat belajar dan kerja ringan. Garansi toko 1 bulan.'},
- {id:'c12',judul:'Mesin HP Redmi Note 10 hidup',kat:'Part HP',harga:350000,kota:'Mamasa',kondisi:'Normal, siap pakai',penjual:'Bengkel HP Jaya',deskripsi:'Mesin hidup normal, sinyal aman, akun kosong. Buat yang LCD-nya masih bagus tapi mesinnya mati.'}
-];
-var contohMenunggu=[
- {id:'m1',judul:'HP Oppo A54 minus tombol power',kat:'HP Second',harga:700000,kota:'Mamasa',kondisi:'Minus ringan',penjual:'Penjual baru',deskripsi:'RAM 4/64, minus tombol power keras, sidik jari masih bisa. Selebihnya normal.',status:'menunggu',paket:'30 hari',total:10000},
- {id:'m2',judul:'Charger laptop Asus 65W original',kat:'Part Laptop',harga:110000,kota:'Polewali',kondisi:'Normal, siap pakai',penjual:'Penjual baru',deskripsi:'Charger ori copotan, kabel tidak putus, sudah dites ngecas normal.',status:'menunggu',paket:'7 hari + promosi',total:7000,promosi:true}
-];
+var iklanServer=null; // beranda hanya menampilkan iklan dari server
 function ambil(key,awal){try{var v=localStorage.getItem(key);return v?JSON.parse(v):awal;}catch(e){return awal;}}
 function simpan(key,v){try{localStorage.setItem(key,JSON.stringify(v));}catch(e){}}
 var iklanSaya=ambil('partku-iklanku',[]);
-var antrean=ambil('partku-antrean',null);
-if(antrean===null){antrean=contohMenunggu;simpan('partku-antrean',antrean);}
+var antrean=ambil('partku-antrean',[]);
+// Buang contoh lokal versi lama (c1-c12, m1-m2) yang mungkin masih tersimpan di HP.
+function bukanContohLokal(b){return !/^[cm][0-9]+$/.test(String(b&&b.id||''));}
+iklanSaya=iklanSaya.filter(bukanContohLokal);simpan('partku-iklanku',iklanSaya);
+antrean=antrean.filter(bukanContohLokal);simpan('partku-antrean',antrean);
 var kategoriAktif='Semua',kataCari='';
 var EMAIL_PENGELOLA='felyxstore519@gmail.com';
 var sesi=ambil('partku-sesi',null);
@@ -234,8 +220,7 @@ function petunjukBayar(b){
   +'<p class="catatan">Iklanmu tampil di beranda sesudah pengelola mengecek bukti transfer dan iklannya. Kalau belum bayar, iklan tetap menunggu dan belum tampil.</p></div>';
 }
 function semuaIklanTampil(){
- var disetujui=antrean.filter(function(a){return a.status==='tampil';});
- return contoh.concat(disetujui).sort(function(a,b){if(!!a.laku!==!!b.laku)return a.laku?1:-1;return (b.promosi?1:0)-(a.promosi?1:0);});
+ return (iklanServer||[]).slice().sort(function(a,b){if(!!a.laku!==!!b.laku)return a.laku?1:-1;return (b.promosi?1:0)-(a.promosi?1:0);});
 }
 function gradasi(id){var h=0;for(var i=0;i<id.length;i++)h+=id.charCodeAt(i);return GRADASI[h%GRADASI.length];}
 var bar=document.getElementById('bar'),grid=document.getElementById('grid');
@@ -251,7 +236,8 @@ function tampilBeranda(){
   return true;
  });
  grid.innerHTML='';
- if(!daftar.length){grid.innerHTML='<div class="kosong">Tidak ada iklan yang cocok. Coba kata atau kategori lain.</div>';return;}
+ if(iklanServer===null){grid.innerHTML='<div class="kosong">Memuat iklan dari server…</div>';return;}
+ if(!daftar.length){grid.innerHTML='<div class="kosong">Belum ada iklan yang cocok. Coba kata atau kategori lain.</div>';return;}
  daftar.forEach(function(b){
   var d=document.createElement('div');d.className='kartu';d.dataset.id=b.id;
   d.innerHTML='<div class="foto'+(b.foto?' ada-foto':'')+(b.laku?' habis':'')+'" style="background:'+gradasi(b.id)+'">'+(b.foto?'<img src="'+esc(b.foto)+'" alt="'+esc(b.judul)+'" loading="lazy">':(IKON[b.kat]||'📦'))+(b.laku?'<div class="label-habis">HABIS</div>':'')+'</div>'
@@ -439,7 +425,7 @@ function tandaiLaku(id,laku){
  iklanSaya.forEach(function(a){if(a.id===id)a.laku=laku;});
  antrean.forEach(function(a){if(a.id===id)a.laku=laku;});
  simpan('partku-iklanku',iklanSaya);simpan('partku-antrean',antrean);ubahStatusSupabase(id,laku?'habis':'tampil');
- tampilIklanku();tampilBeranda();
+ tampilIklanku();setTimeout(muatDariSupabase,800);
  alert(laku?'Iklan ditandai sudah laku. Di beranda tampil label HABIS.':'Iklan ditandai tersedia lagi.');
 }
 function tampilPengelola(){
@@ -468,7 +454,7 @@ function putuskan(id,status){
  if(antreanServer)antreanServer.forEach(function(a){if(a.id===id)a.status=status;});
  ubahStatusSupabase(id,status);
  simpan('partku-antrean',antrean);
- tampilPengelola();
+ tampilPengelola();setTimeout(muatDariSupabase,800);
  alert(status==='tampil'?'Iklan disetujui dan sekarang tampil di beranda.':'Iklan ditolak dan tidak akan tampil.');
 }
 document.getElementById('btn-pasang-gratis').onclick=function(){pindah('pasang');};
@@ -490,10 +476,9 @@ function muatDariSupabase(){
  supaFetch('iklan?select=*&status=in.(tampil,habis)&order=promosi.desc,dibuat_pada.desc')
   .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
   .then(function(rows){
-   if(rows&&rows.length){contoh=rows.map(petakanIklan);tampilBeranda();}
-   // server kosong: tetap pakai data contoh lokal
+   iklanServer=(rows||[]).map(petakanIklan);tampilBeranda();
   })
-  .catch(function(){/* server gagal/tabel belum ada: tetap data contoh lokal */});
+  .catch(function(){iklanServer=[];tampilBeranda();});
 }
 function kirimKeSupabase(iklan){
  var data={
@@ -533,8 +518,7 @@ function muatAntreanPengelola(){
  supaFetch('iklan?select=*&status=eq.menunggu&order=dibuat_pada.asc')
   .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
   .then(function(rows){
-   if(rows&&rows.length){antreanServer=rows.map(petakanIklan);tampilPengelola();}
-   // Kosong sebelum SQL login dijalankan: antrean lokal tetap dipakai.
+   antreanServer=(rows||[]).map(petakanIklan);tampilPengelola();
   }).catch(function(){});
 }
 function ubahStatusSupabase(id,status){
