@@ -70,9 +70,9 @@ nav button.aktif{color:#ec4899}
 
 /* ===== Menu Utama & Lobby (sesuai coretan referensi) ===== */
 body.mode-menu,body.mode-lobby{padding-bottom:0}
-body.mode-menu header,body.mode-menu nav,body.mode-lobby nav{display:none}
+body.mode-menu header,body.mode-menu nav,body.mode-lobby header,body.mode-lobby nav{display:none}
 .menu-utama{position:relative;min-height:100vh;min-height:100dvh;overflow:hidden;padding:18px;background:radial-gradient(circle at 78% 12%,rgba(245,158,11,.28),transparent 34%),radial-gradient(circle at 12% 88%,rgba(124,58,237,.42),transparent 42%),linear-gradient(160deg,#0b1026 0%,#1a0b2e 58%,#2b0a1e 100%)}
-.menu-utama::before,.menu-utama::after{content:"";position:absolute;left:-18%;width:140%;transform:rotate(24deg);pointer-events:none;z-index:2}
+.menu-utama::before,.menu-utama::after{content:"";position:absolute;left:-18%;width:140%;transform:rotate(24deg);pointer-events:none;z-index:0}
 .menu-utama::before{top:47%;height:34px;background:linear-gradient(90deg,#dc2626,#ef4444);box-shadow:0 0 28px rgba(239,68,68,.55)}
 .menu-utama::after{top:52.5%;height:16px;background:linear-gradient(90deg,#f97316,#f59e0b);box-shadow:0 0 22px rgba(245,158,11,.5)}
 .menu-atas{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
@@ -89,7 +89,7 @@ body.mode-menu header,body.mode-menu nav,body.mode-lobby nav{display:none}
 .pesan-keluar.tampil{display:block}
 .pesan-keluar button{width:100%;margin-top:10px}
 
-.lobby{position:relative;min-height:calc(100vh - 58px);min-height:calc(100dvh - 58px);padding:16px;background:radial-gradient(circle at 50% 42%,rgba(124,58,237,.34),transparent 42%),linear-gradient(180deg,rgba(11,16,38,.25),rgba(43,10,30,.55))}
+.lobby{position:relative;min-height:100vh;min-height:100dvh;padding:16px;background:radial-gradient(circle at 50% 42%,rgba(124,58,237,.34),transparent 42%),linear-gradient(180deg,rgba(11,16,38,.25),rgba(43,10,30,.55))}
 .lobby-atas{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
 .lobby-menu{display:flex;flex-direction:column;gap:10px;min-width:132px}
 .lobby-menu.kanan{align-items:stretch;text-align:right}
