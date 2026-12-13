@@ -19,6 +19,12 @@ input,textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d
 .row{display:flex;gap:8px}.row textarea{flex:1}
 .err{color:#c0392b;min-height:20px}
 .note{font-size:13px;color:#777;text-align:center}
+button.danger{background:#c0392b}
+.danger-zone{margin-top:14px;border-top:1px solid #f0d9de;padding-top:12px}
+.danger-zone p{font-size:13px;color:#888}
+details{margin-top:14px;font-size:14px}
+summary{cursor:pointer;color:#c0392b}
+details p{color:#666;line-height:1.5}
 </style></head><body><div class="wrap">
 <h1>💬 Ngobrol Keluarga</h1>
 <div class="card" id="loginCard">
@@ -32,6 +38,12 @@ input,textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d
 <input id="pw2" type="password" placeholder="Ulangi kata sandi (hanya saat pertama buat)" autocomplete="new-password">
 <div class="err" id="err"></div>
 <button id="go" style="width:100%">Masuk / Buat kata sandi</button>
+<details>
+<summary>Lupa kata sandi / mau hapus akun?</summary>
+<p>Kalau di HP ini kamu masih dalam keadaan masuk, buka halamannya sampai masuk ke ruang ngobrol, lalu pakai tombol <b>Hapus Akun</b> di bawah ruang ngobrol. Sesudah akun terhapus, kamu bisa membuat kata sandi baru di sini. Pesan lama tidak ikut hilang.</p>
+<p>Kalau sudah tidak bisa masuk sama sekali, akunnya hanya bisa dihapus pengelola server: buka Supabase &gt; Authentication &gt; Users, hapus akun identitasmu (mis. papah@ngobrol.partku), lalu buat kata sandi baru di sini.</p>
+<button class="ghost" id="clearSession" style="width:100%">Bersihkan sesi tersimpan di HP ini</button>
+</details>
 </div>
 <div class="card" id="chatCard" hidden>
 <div class="row" style="justify-content:space-between;align-items:center">
@@ -39,10 +51,15 @@ input,textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d
 <div id="msgs"></div>
 <div class="row"><textarea id="text" rows="2" placeholder="Tulis pesan…"></textarea>
 <button id="send">Kirim</button></div>
+<div class="danger-zone">
+<button class="danger" id="delAccount" style="width:100%">🗑️ Hapus Akun Saya</button>
+<p>Menghapus akun identitas yang sedang masuk ini dari server, supaya kata sandi bisa dibuat ulang dari awal (mis. kalau lupa). Pesan lama tidak ikut hilang. Hanya akunmu sendiri yang terhapus.</p>
+<div class="err" id="delErr"></div>
+</div>
 </div>
 <p class="note">Tempat cadangan &amp; ngobrol santai keluarga. Grup Messenger tetap utama.<br>
 Belum terenkripsi ujung-ke-ujung (belum E2EE), belum aplikasi Android native.<br>
-Lupa kata sandi? Reset hanya lewat Papah/Mami (pengelola server).</p>
+Lupa kata sandi? Hapus akunnya (tombol di ruang ngobrol / lewat pengelola server), lalu buat kata sandi baru.</p>
 </div>
 <script>
 // Aplikasi Ngobrol Keluarga buatan Sasa, dipasang di server kita:
@@ -167,5 +184,35 @@ async function logout(callServer = true) {
   location.reload();
 }
 $("out").onclick = () => logout(true);
+$("clearSession").onclick = () => {
+  localStorage.removeItem("fc_token");
+  localStorage.removeItem("fc_refresh");
+  localStorage.removeItem("fc_name");
+  $("err").textContent = "Sesi di HP ini sudah dibersihkan. Silakan masuk / buat kata sandi.";
+};
+$("delAccount").onclick = async () => {
+  $("delErr").textContent = "";
+  if (!confirm("Hapus akun " + myName + " dari server?\n\nSesudah ini kamu keluar dan bisa membuat kata sandi baru dari awal. Pesan lama tidak ikut hilang.")) return;
+  const ketik = prompt('Untuk memastikan, ketik HAPUS lalu pencet OK:');
+  if (ketik !== "HAPUS") { $("delErr").textContent = "Batal, akun tidak dihapus."; return; }
+  const btn = $("delAccount");
+  btn.disabled = true; btn.textContent = "Menghapus akun…";
+  try {
+    // Fungsi di server (izin-hapus-akun-chat.sql): hanya bisa
+    // menghapus akun yang sedang login ini, bukan akun orang lain.
+    await api("/rest/v1/rpc/hapus_akun_sendiri", { method: "POST", body: "{}" });
+    token = null; refresh = null; myName = null;
+    localStorage.removeItem("fc_token");
+    localStorage.removeItem("fc_refresh");
+    localStorage.removeItem("fc_name");
+    alert("Akun sudah terhapus. Silakan pilih identitasmu dan buat kata sandi baru.");
+    location.reload();
+  } catch (e) {
+    btn.disabled = false; btn.textContent = "🗑️ Hapus Akun Saya";
+    $("delErr").textContent = /hapus_akun_sendiri|PGRST202|404|function/i.test(e.message)
+      ? "Izin hapus akun belum dipasang pengelola di server (file izin-hapus-akun-chat.sql belum dijalankan). Sementara hapus lewat Supabase > Authentication > Users."
+      : "Gagal menghapus akun: " + e.message;
+  }
+};
 if (token && myName) showChat();
 </script></body></html>
