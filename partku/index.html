@@ -69,6 +69,7 @@ form input,form select,form textarea{width:100%;padding:12px;border-radius:12px;
 .aksi button{flex:1;border:0;font-weight:800;padding:12px;border-radius:12px;cursor:pointer;color:#fff}
 .setuju{background:#22c55e}.tolak{background:#ef4444}
 .tandai-laku{background:#64748b}.tandai-tersedia{background:#22c55e}
+.aksi{flex-wrap:wrap}.aksi .hapus-iklan{background:none;border:2px solid #ef4444;color:#fca5a5;flex-basis:100%}
 .status.laku{background:#64748b;color:#fff}
 .tombol-besar:disabled{background:#475569;cursor:not-allowed;opacity:.8}
 .catatan{font-size:.88rem;opacity:.85;line-height:1.55}
@@ -177,6 +178,9 @@ footer{text-align:center;opacity:.7;padding:6px 16px 20px;font-size:.85rem}
  <p class="catatan" id="pengelola-siapa"></p>
  <h3>Menunggu dicek</h3>
  <div id="daftar-menunggu"></div>
+ <h3>Semua iklan</h3>
+ <p class="catatan">Semua iklan di server, apa pun statusnya. Pengelola bisa menghapus iklan yang melanggar atau sudah tidak berlaku.</p>
+ <div id="daftar-semua-iklan"></div>
 </div></section>
 
 <nav class="bawah" id="nav">
@@ -203,6 +207,7 @@ var kategoriAktif='Semua',kataCari='';
 var EMAIL_PENGELOLA='felyxstore519@gmail.com';
 var sesi=ambil('partku-sesi',null);
 var antreanServer=null;
+var semuaServer=null;
 function emailAkun(){return sesi&&sesi.user&&sesi.user.email?sesi.user.email.toLowerCase():'';}
 function sudahLogin(){return !!(sesi&&sesi.access_token&&sesi.user&&sesi.user.id);}
 function adalahPengelola(){return sudahLogin()&&emailAkun()===EMAIL_PENGELOLA;}
@@ -286,7 +291,7 @@ function pindah(nama){
  if(nama==='beranda')tampilBeranda();
  if(nama==='iklanku')tampilIklanku();
  if(nama==='akun')segarkanAkun();
- if(nama==='pengelola'){tampilPengelola();muatAntreanPengelola();}
+ if(nama==='pengelola'){tampilPengelola();muatAntreanPengelola();muatSemuaPengelola();}
 }
 document.querySelectorAll('[data-ke]').forEach(function(b){b.onclick=function(){pindah(b.dataset.ke);};});
 function hitungTotal(){
@@ -417,8 +422,10 @@ function gambarIklanku(){
    +'<div class="meta">📍 '+esc(b.kota)+' · '+esc(b.kat)+' · Paket: '+esc(b.paket)+' · Sewa: '+rupiah(b.total)+'</div>'
    +'<div style="margin-top:8px">'+labelStatus(b.status||statusTerbaru(b.id))+labelLaku(b)+'</div>'
    +((b.status||statusTerbaru(b.id))==='menunggu'?petunjukBayar(b):'')
-   +'<div class="aksi"><button class="'+(b.laku?'tandai-tersedia':'tandai-laku')+'">'+(b.laku?'✅ Tandai Tersedia Lagi':'🚫 Tandai Sudah Laku')+'</button></div>';
-  d.querySelector('button').onclick=function(){tandaiLaku(b.id,!b.laku);};
+   +'<div class="aksi"><button class="'+(b.laku?'tandai-tersedia':'tandai-laku')+'">'+(b.laku?'✅ Tandai Tersedia Lagi':'🚫 Tandai Sudah Laku')+'</button>'
+   +'<button class="hapus-iklan">🗑️ Hapus Iklan</button></div>';
+  d.querySelector('.tandai-laku,.tandai-tersedia').onclick=function(){tandaiLaku(b.id,!b.laku);};
+  d.querySelector('.hapus-iklan').onclick=function(){hapusIklan(b.id,b.judul);};
   wadah.appendChild(d);
  });
 }
@@ -434,19 +441,46 @@ function tampilPengelola(){
  document.getElementById('pengelola-siapa').textContent=adalahPengelola()?('Masuk sebagai pengelola: '+emailAkun()):'';
  var sumber=antreanServer!==null?antreanServer:antrean;
  var menunggu=sumber.filter(function(a){return a.status==='menunggu';});
- if(!menunggu.length){wadah.innerHTML='<p class="catatan">Tidak ada iklan menunggu cek. Semua sudah beres. 🎉</p>';return;}
+ if(!menunggu.length){wadah.innerHTML='<p class="catatan">Tidak ada iklan menunggu cek. Semua sudah beres. 🎉</p>';}
+ else{
+  wadah.innerHTML='';
+  menunggu.forEach(function(b){
+   var d=document.createElement('div');d.className='baris-iklan';d.dataset.id=b.id;
+   d.innerHTML='<h3>'+(IKON[b.kat]||'📦')+' '+esc(b.judul)+'</h3>'
+    +'<div class="harga">'+rupiah(b.harga)+'</div>'
+    +'<div class="meta">📍 '+esc(b.kota)+' · '+esc(b.kat)+' · '+esc(b.kondisi)+' · Paket: '+esc(b.paket||'-')+'</div>'
+    +'<div class="bayar" style="margin-top:10px"><div class="total-bayar">💸 Sewa yang harus dibayar: <b>'+rupiah(b.total||0)+'</b></div>'
+    +'<p class="catatan">Setujui hanya sesudah bukti bayar QRIS sebesar itu masuk dan judul iklannya cocok.</p></div>'
+    +'<p class="catatan">'+esc(b.deskripsi)+'</p>'
+    +'<div class="aksi"><button class="setuju">✅ Setujui — sudah bayar, tampilkan</button><button class="tolak">❌ Tolak</button>'
+    +'<button class="hapus-iklan">🗑️ Hapus Iklan</button></div>';
+   d.querySelector('.setuju').onclick=function(){putuskan(b.id,'tampil');};
+   d.querySelector('.tolak').onclick=function(){putuskan(b.id,'ditolak');};
+   d.querySelector('.hapus-iklan').onclick=function(){hapusIklan(b.id,b.judul);};
+   wadah.appendChild(d);
+  });
+ }
+ tampilSemuaPengelola();
+}
+function tampilSemuaPengelola(){
+ var wadah=document.getElementById('daftar-semua-iklan');if(!wadah)return;
+ var gabungan={},daftar=[];
+ function tambah(b){if(b&&b.id&&!gabungan[b.id]){gabungan[b.id]=true;daftar.push(b);}}
+ (semuaServer||[]).forEach(tambah);
+ (iklanServer||[]).forEach(tambah);
+ antrean.forEach(tambah);
+ iklanSaya.forEach(tambah);
+ if(semuaServer===null&&!daftar.length){wadah.innerHTML='<p class="catatan">Memuat semua iklan dari server…</p>';return;}
+ if(!daftar.length){wadah.innerHTML='<p class="catatan">Belum ada iklan.</p>';return;}
  wadah.innerHTML='';
- menunggu.forEach(function(b){
+ daftar.forEach(function(b){
   var d=document.createElement('div');d.className='baris-iklan';d.dataset.id=b.id;
   d.innerHTML='<h3>'+(IKON[b.kat]||'📦')+' '+esc(b.judul)+'</h3>'
    +'<div class="harga">'+rupiah(b.harga)+'</div>'
-   +'<div class="meta">📍 '+esc(b.kota)+' · '+esc(b.kat)+' · '+esc(b.kondisi)+' · Paket: '+esc(b.paket||'-')+'</div>'
-   +'<div class="bayar" style="margin-top:10px"><div class="total-bayar">💸 Sewa yang harus dibayar: <b>'+rupiah(b.total||0)+'</b></div>'
-   +'<p class="catatan">Setujui hanya sesudah bukti bayar QRIS sebesar itu masuk dan judul iklannya cocok.</p></div>'
-   +'<p class="catatan">'+esc(b.deskripsi)+'</p>'
-   +'<div class="aksi"><button class="setuju">✅ Setujui — sudah bayar, tampilkan</button><button class="tolak">❌ Tolak</button></div>';
-  d.querySelector('.setuju').onclick=function(){putuskan(b.id,'tampil');};
-  d.querySelector('.tolak').onclick=function(){putuskan(b.id,'ditolak');};
+   +'<div class="meta">📍 '+esc(b.kota)+' · '+esc(b.kat)+' · '+esc(b.kondisi||'')+' · Penjual: '+esc(b.penjual||'-')+'</div>'
+   +'<div style="margin-top:8px">'+labelStatus(b.status||'menunggu')+labelLaku(b)+'</div>'
+   +'<div class="aksi"><button class="hapus-iklan">🗑️ Hapus Iklan</button></div>';
+  d.querySelector('.hapus-iklan').onclick=function(){hapusIklan(b.id,b.judul);};
   wadah.appendChild(d);
  });
 }
@@ -455,7 +489,7 @@ function putuskan(id,status){
  if(antreanServer)antreanServer.forEach(function(a){if(a.id===id)a.status=status;});
  ubahStatusSupabase(id,status);
  simpan('partku-antrean',antrean);
- tampilPengelola();setTimeout(muatDariSupabase,800);
+ tampilPengelola();muatSemuaPengelola();setTimeout(muatDariSupabase,800);
  alert(status==='tampil'?'Iklan disetujui dan sekarang tampil di beranda.':'Iklan ditolak dan tidak akan tampil.');
 }
 document.getElementById('btn-pasang-gratis').onclick=function(){pindah('pasang');};
@@ -521,6 +555,47 @@ function muatAntreanPengelola(){
   .then(function(rows){
    antreanServer=(rows||[]).map(petakanIklan);tampilPengelola();
   }).catch(function(){});
+}
+function muatSemuaPengelola(){
+ if(!adalahPengelola())return;
+ supaFetch('iklan?select=*&order=dibuat_pada.desc')
+  .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+  .then(function(rows){
+   semuaServer=(rows||[]).map(petakanIklan);
+   if(document.getElementById('hal-pengelola').classList.contains('aktif'))tampilPengelola();
+  }).catch(function(){semuaServer=semuaServer||[];tampilSemuaPengelola();});
+}
+function buangIklanLokal(id){
+ iklanSaya=iklanSaya.filter(function(a){return a.id!==id;});
+ antrean=antrean.filter(function(a){return a.id!==id;});
+ if(antreanServer)antreanServer=antreanServer.filter(function(a){return a.id!==id;});
+ if(semuaServer)semuaServer=semuaServer.filter(function(a){return a.id!==id;});
+ if(iklanServer)iklanServer=iklanServer.filter(function(a){return a.id!==id;});
+ simpan('partku-iklanku',iklanSaya);simpan('partku-antrean',antrean);
+}
+function segarkanSesudahHapus(){
+ gambarIklanku();tampilPengelola();tampilBeranda();setTimeout(muatDariSupabase,800);
+}
+function hapusIklan(id,judul){
+ if(!confirm('Hapus iklan "'+judul+'" selamanya? Iklan yang sudah dihapus tidak bisa dikembalikan.'))return;
+ if(!/^[0-9a-f-]{36}$/.test(id)){
+  buangIklanLokal(id);segarkanSesudahHapus();
+  alert('Iklan "'+judul+'" sudah dihapus.');
+  return;
+ }
+ supaFetch('iklan?id=eq.'+id,{method:'DELETE',headers:{'Prefer':'return=representation'}})
+  .then(function(r){
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   return r.json().catch(function(){return [];});
+  })
+  .then(function(rows){
+   if(!rows||!rows.length)throw new Error('server tidak menghapus baris iklan ini (izin hapus belum aktif)');
+   buangIklanLokal(id);segarkanSesudahHapus();
+   alert('Iklan "'+judul+'" sudah dihapus dari server.');
+  })
+  .catch(function(err){
+   alert('Iklan belum terhapus: '+err.message+'. Iklannya masih tersimpan, coba lagi sesudah izin hapus di server diaktifkan pengelola.');
+  });
 }
 function ubahStatusSupabase(id,status){
  if(!/^[0-9a-f-]{36}$/.test(id))return;
@@ -606,7 +681,7 @@ document.getElementById('btn-daftar').onclick=function(){
  }).then(function(){btn.disabled=false;btn.textContent='Daftar Baru';});
 };
 document.getElementById('btn-keluar').onclick=function(){
- sesi=null;antreanServer=null;
+ sesi=null;antreanServer=null;semuaServer=null;
  try{localStorage.removeItem('partku-sesi');}catch(e){}
  segarkanAkun();
  pesanAkun('Sudah keluar. Sampai jumpa lagi.',true);
