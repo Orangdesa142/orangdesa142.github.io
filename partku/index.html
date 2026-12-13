@@ -2,7 +2,7 @@
 <title>PartKu — Iklan Gadget Second & Part</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:sans-serif;background:#0f172a;color:#e2e8f0;padding-bottom:76px}
+body{margin:0;font-family:sans-serif;background:#0f172a;color:#e2e8f0;padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}
 header{background:linear-gradient(90deg,#7c3aed,#ec4899);padding:18px 16px;text-align:center}
 header h1{margin:0;font-size:1.7rem}header p{margin:6px auto 0;opacity:.95;max-width:640px;font-size:.92rem}
 .cari{max-width:900px;margin:14px auto 0;padding:0 14px;display:flex;gap:8px}
@@ -28,7 +28,7 @@ header h1{margin:0;font-size:1.7rem}header p{margin:6px auto 0;opacity:.95;max-w
 .paket{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
 .paket .p{background:#0f172a;border-radius:12px;padding:14px;text-align:center}
 .paket .p b{color:#fbbf24;font-size:1.1rem}
-nav.bawah{position:fixed;bottom:0;left:0;right:0;background:#1e293b;display:flex;z-index:10;border-top:2px solid #334155}
+nav.bawah{position:fixed;bottom:0;left:0;right:0;background:#1e293b;display:flex;z-index:10;border-top:2px solid #334155;padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))}
 nav.bawah button{flex:1;border:0;background:none;color:#e2e8f0;padding:10px 2px;font-size:.78rem;font-weight:700;cursor:pointer}
 nav.bawah button span{display:block;font-size:1.3rem}
 nav.bawah button.aktif{color:#ec4899}
