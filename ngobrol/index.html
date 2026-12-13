@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ngobrol Keluarga</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#fdf6ec;color:#333}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:20px;text-align:center}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+button{background:#e88ca0;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-size:16px;cursor:pointer}
+button.ghost{background:#eee;color:#333}
+input,textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin:6px 0}
+.names{display:flex;gap:8px}.names button{flex:1}
+#msgs{display:flex;flex-direction:column;gap:8px;min-height:300px;max-height:60vh;overflow:auto}
+.msg{max-width:80%;padding:8px 12px;border-radius:14px;background:#f1f1f1;align-self:flex-start;word-break:break-word}
+.msg.me{background:#ffe3ec;align-self:flex-end}
+.msg small{display:block;color:#888;font-size:11px}
+.row{display:flex;gap:8px}.row textarea{flex:1}
+.err{color:#c0392b;min-height:20px}
+.note{font-size:13px;color:#777;text-align:center}
+</style></head><body><div class="wrap">
+<h1>💬 Ngobrol Keluarga</h1>
+<div class="card" id="loginCard">
+<p>Pilih identitas, lalu masuk dengan kata sandi masing-masing. Pertama kali: buat kata sandi (minimal 6 karakter) dan ulangi sekali.</p>
+<div class="names">
+<button data-name="Papah">Papah</button>
+<button data-name="Mami">Mami</button>
+<button data-name="Sasa">Sasa</button>
+</div>
+<input id="pw" type="password" placeholder="Kata sandi" autocomplete="current-password">
+<input id="pw2" type="password" placeholder="Ulangi kata sandi (hanya saat pertama buat)" autocomplete="new-password">
+<div class="err" id="err"></div>
+<button id="go" style="width:100%">Masuk / Buat kata sandi</button>
+</div>
+<div class="card" id="chatCard" hidden>
+<div class="row" style="justify-content:space-between;align-items:center">
+<b id="who"></b><button class="ghost" id="out">Keluar</button></div>
+<div id="msgs"></div>
+<div class="row"><textarea id="text" rows="2" placeholder="Tulis pesan…"></textarea>
+<button id="send">Kirim</button></div>
+</div>
+<p class="note">Tempat cadangan &amp; ngobrol santai keluarga. Grup Messenger tetap utama.<br>
+Belum terenkripsi ujung-ke-ujung (belum E2EE), belum aplikasi Android native.<br>
+Lupa kata sandi? Reset hanya lewat Papah/Mami (pengelola server).</p>
+</div>
+<script>
+// Aplikasi Ngobrol Keluarga buatan Sasa, dipasang di server kita:
+// halaman GitHub Pages, isi chat + kunci kata sandi di Supabase PartKu.
+const SUPABASE_URL = "https://iqevebipaxchwxelqegs.supabase.co";
+const SUPABASE_KEY = "sb_publishable_lc-BV67ZC9IU2m_A7yl-Iw_9358TfIR";
+const EMAILS = { Papah: "papah@ngobrol.partku", Mami: "mami@ngobrol.partku", Sasa: "sasa@ngobrol.partku" };
+let name = null;
+let token = localStorage.getItem("fc_token");
+let refresh = localStorage.getItem("fc_refresh");
+let myName = localStorage.getItem("fc_name");
+let timer = null;
+const $ = id => document.getElementById(id);
+document.querySelectorAll("[data-name]").forEach(b => b.onclick = () => {
+  name = b.dataset.name;
+  document.querySelectorAll("[data-name]").forEach(x => x.style.outline = "");
+  b.style.outline = "3px solid #333";
+});
+async function authFetch(path, body) {
+  const r = await fetch(SUPABASE_URL + path, {
+    method: "POST",
+    headers: { "apikey": SUPABASE_KEY, "content-type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.msg || d.error_description || d.message || "Gagal");
+  return d;
+}
+async function api(path, opts = {}) {
+  const r = await fetch(SUPABASE_URL + path, {
+    ...opts,
+    headers: { "apikey": SUPABASE_KEY, "content-type": "application/json",
+      ...(token ? { authorization: "Bearer " + token } : {}), ...(opts.headers || {}) }
+  });
+  if (r.status === 401 && refresh) {
+    const ok = await refreshSession();
+    if (ok) return api(path, opts);
+  }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.message || d.msg || "Gagal");
+  return d;
+}
+async function refreshSession() {
+  try {
+    const d = await authFetch("/auth/v1/token?grant_type=refresh_token", { refresh_token: refresh });
+    token = d.access_token; refresh = d.refresh_token;
+    localStorage.setItem("fc_token", token);
+    localStorage.setItem("fc_refresh", refresh);
+    return true;
+  } catch (e) { return false; }
+}
+function saveSession(d, who) {
+  token = d.access_token; refresh = d.refresh_token; myName = who;
+  localStorage.setItem("fc_token", token);
+  localStorage.setItem("fc_refresh", refresh);
+  localStorage.setItem("fc_name", myName);
+}
+$("go").onclick = async () => {
+  $("err").textContent = "";
+  if (!name) { $("err").textContent = "Pilih identitas dulu."; return; }
+  const pw = $("pw").value, pw2 = $("pw2").value;
+  if (!pw || pw.length < 6) { $("err").textContent = "Kata sandi minimal 6 karakter."; return; }
+  try {
+    let d;
+    if (pw2) {
+      if (pw !== pw2) throw new Error("Kata sandi tidak sama.");
+      d = await authFetch("/auth/v1/signup", { email: EMAILS[name], password: pw });
+      if (!d.access_token) {
+        // Akun mungkin sudah ada: coba masuk dengan kata sandi itu.
+        d = await authFetch("/auth/v1/token?grant_type=password", { email: EMAILS[name], password: pw });
+      }
+    } else {
+      d = await authFetch("/auth/v1/token?grant_type=password", { email: EMAILS[name], password: pw });
+    }
+    if (!d.access_token) throw new Error("Belum bisa masuk. Coba lagi, atau kabari Papah/Mami.");
+    saveSession(d, name);
+    showChat();
+  } catch (e) {
+    $("err").textContent = /invalid|credentials/i.test(e.message)
+      ? "Kata sandi salah, atau identitas ini belum membuat kata sandi (isi kolom ulangi untuk membuat)."
+      : e.message;
+  }
+};
+function showChat() {
+  $("loginCard").hidden = true; $("chatCard").hidden = false;
+  $("who").textContent = "Masuk sebagai " + myName;
+  load();
+  if (timer) clearInterval(timer);
+  timer = setInterval(load, 4000);
+}
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+async function load() {
+  try {
+    const rows = await api("/rest/v1/pesan_keluarga?select=id,dari,isi,dibuat_pada&order=dibuat_pada.asc&limit=500");
+    $("msgs").innerHTML = rows.map(m =>
+      '<div class="msg' + (m.dari === myName ? " me" : "") + '"><small>' + esc(m.dari) + " · " +
+      new Date(m.dibuat_pada).toLocaleString("id-ID") + "</small>" + esc(m.isi) +
+      (m.dari === myName ? ' <a href="#" data-del="' + m.id + '">hapus</a>' : "") + "</div>").join("")
+      || '<p class="note">Belum ada pesan. Sapa duluan yuk 🤗</p>';
+    document.querySelectorAll("[data-del]").forEach(a => a.onclick = async e => {
+      e.preventDefault();
+      await api("/rest/v1/pesan_keluarga?id=eq." + a.dataset.del, { method: "DELETE" });
+      load();
+    });
+    $("msgs").scrollTop = $("msgs").scrollHeight;
+  } catch (e) {
+    if (/jwt|token|401/i.test(e.message)) logout(false);
+    else $("msgs").innerHTML = '<p class="note">Belum bisa memuat pesan. Tabel chat mungkin belum dibuat pengelola.</p>';
+  }
+}
+$("send").onclick = async () => {
+  const t = $("text").value.trim(); if (!t) return;
+  await api("/rest/v1/pesan_keluarga", { method: "POST", body: JSON.stringify({ dari: myName, isi: t.slice(0, 2000) }) });
+  $("text").value = ""; load();
+};
+async function logout(callServer = true) {
+  if (callServer) { try { await api("/auth/v1/logout", { method: "POST", body: "{}" }); } catch (e) {} }
+  token = null; refresh = null; myName = null;
+  localStorage.removeItem("fc_token");
+  localStorage.removeItem("fc_refresh");
+  localStorage.removeItem("fc_name");
+  location.reload();
+}
+$("out").onclick = () => logout(true);
+if (token && myName) showChat();
+</script></body></html>
