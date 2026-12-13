@@ -52,6 +52,14 @@ details p{color:#666;line-height:1.5}
 <b id="who"></b><button class="ghost" id="out">Keluar</button></div>
 <button class="ghost" id="notifBtn" style="width:100%;margin:8px 0">🔔 Aktifkan Notifikasi</button>
 <p class="note" id="notifNote" style="margin:0 0 8px">Notifikasi muncul saat ada pesan baru selagi aplikasi ini terbuka / berjalan di latar.</p>
+<details style="margin:0 0 8px">
+<summary style="color:#888">Biar tetap jalan di latar &amp; hemat kuota</summary>
+<p>1. Pencet <b>Aktifkan Notifikasi</b> di atas, izinkan.<br>
+2. Di pengaturan HP: Aplikasi &gt; aplikasi Ngobrol Keluarga ini &gt; Baterai &gt; pilih <b>Tanpa batas / Tidak dibatasi</b>, dan izinkan jalan di latar belakang (nama menunya bisa beda tiap HP).<br>
+3. Jangan tutup paksa (force stop) aplikasinya; cukup tekan tombol Home / pindah aplikasi.<br>
+Hemat kuota: layar terlihat dicek tiap 4 detik, di latar cuma tiap 60 detik dan hanya mengambil pesan baru.<br>
+Jujur: kalau aplikasi ditutup total / dibunuh sistem, notifikasi tidak bisa masuk tanpa layanan push terpisah. Di latar belakang tetap jalan selama aplikasi tidak dibunuh sistem.</p>
+</details>
 <div id="msgs"></div>
 <div class="row"><textarea id="text" rows="2" placeholder="Tulis pesan…"></textarea>
 <button id="send">Kirim</button></div>
@@ -77,6 +85,8 @@ let refresh = localStorage.getItem("fc_refresh");
 let myName = localStorage.getItem("fc_name");
 let timer = null;
 let lastSeenId = null; // id pesan terakhir yang sudah dilihat; null = muatan pertama
+let allMsgs = []; // pesan yang sudah dimuat; polling berikutnya hanya mengambil yang baru
+let loading = false;
 const $ = id => document.getElementById(id);
 function notifStatus() {
   const btn = $("notifBtn"), note = $("notifNote");
@@ -109,7 +119,7 @@ $("notifBtn").onclick = async () => {
 };
 function notifyNew(rows) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
-  const fresh = rows.filter(m => lastSeenId !== null && m.id > lastSeenId && m.dari !== myName);
+  const fresh = rows.filter(m => m.dari !== myName);
   fresh.slice(-3).forEach(m => {
     try {
       new Notification("Ngobrol Keluarga", {
@@ -189,35 +199,65 @@ $("go").onclick = async () => {
       : e.message;
   }
 };
+function schedulePoll() {
+  if (timer) clearTimeout(timer);
+  // Hemat kuota: terlihat tiap 4 detik, di latar/tidak terlihat tiap 60 detik.
+  timer = setTimeout(load, document.hidden ? 60000 : 4000);
+}
+document.addEventListener("visibilitychange", () => {
+  if (!$("chatCard").hidden) {
+    if (document.hidden) schedulePoll();
+    else load(); // kembali terlihat: langsung cek, jangan tunggu 60 detik
+  }
+});
 function showChat() {
   $("loginCard").hidden = true; $("chatCard").hidden = false;
   $("who").textContent = "Masuk sebagai " + myName;
   notifStatus();
   load();
-  if (timer) clearInterval(timer);
-  timer = setInterval(load, 4000);
 }
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function render() {
+  $("msgs").innerHTML = allMsgs.map(m =>
+    '<div class="msg' + (m.dari === myName ? " me" : "") + '"><small>' + esc(m.dari) + " · " +
+    new Date(m.dibuat_pada).toLocaleString("id-ID") + "</small>" + esc(m.isi) +
+    (m.dari === myName ? ' <a href="#" data-del="' + m.id + '">hapus</a>' : "") + "</div>").join("")
+    || '<p class="note">Belum ada pesan. Sapa duluan yuk 🤗</p>';
+  document.querySelectorAll("[data-del]").forEach(a => a.onclick = async e => {
+    e.preventDefault();
+    await api("/rest/v1/pesan_keluarga?id=eq." + a.dataset.del, { method: "DELETE" });
+    allMsgs = allMsgs.filter(m => String(m.id) !== a.dataset.del);
+    render();
+  });
+  $("msgs").scrollTop = $("msgs").scrollHeight;
+}
 async function load() {
+  if (loading) { schedulePoll(); return; }
+  if (!navigator.onLine) { schedulePoll(); return; }
+  loading = true;
   try {
-    const rows = await api("/rest/v1/pesan_keluarga?select=id,dari,isi,dibuat_pada&order=dibuat_pada.asc&limit=500");
-    notifyNew(rows);
+    // Hanya kolom yang perlu. Muatan pertama: 100 pesan terakhir.
+    // Berikutnya: hanya pesan baru sesudah id terakhir (gt), hemat kuota.
+    const q = lastSeenId === null
+      ? "/rest/v1/pesan_keluarga?select=id,dari,isi,dibuat_pada&order=id.desc&limit=100"
+      : "/rest/v1/pesan_keluarga?select=id,dari,isi,dibuat_pada&id=gt." + lastSeenId + "&order=id.asc&limit=100";
+    let rows = await api(q);
+    if (lastSeenId === null) {
+      rows = rows.slice().reverse();
+      allMsgs = rows;
+    } else if (rows.length) {
+      notifyNew(rows);
+      allMsgs = allMsgs.concat(rows).slice(-200);
+    }
     if (rows.length) lastSeenId = Math.max(lastSeenId || 0, ...rows.map(m => m.id));
-    $("msgs").innerHTML = rows.map(m =>
-      '<div class="msg' + (m.dari === myName ? " me" : "") + '"><small>' + esc(m.dari) + " · " +
-      new Date(m.dibuat_pada).toLocaleString("id-ID") + "</small>" + esc(m.isi) +
-      (m.dari === myName ? ' <a href="#" data-del="' + m.id + '">hapus</a>' : "") + "</div>").join("")
-      || '<p class="note">Belum ada pesan. Sapa duluan yuk 🤗</p>';
-    document.querySelectorAll("[data-del]").forEach(a => a.onclick = async e => {
-      e.preventDefault();
-      await api("/rest/v1/pesan_keluarga?id=eq." + a.dataset.del, { method: "DELETE" });
-      load();
-    });
-    $("msgs").scrollTop = $("msgs").scrollHeight;
+    else if (lastSeenId === null) lastSeenId = 0;
+    render();
   } catch (e) {
-    if (/jwt|token|401/i.test(e.message)) logout(false);
-    else $("msgs").innerHTML = '<p class="note">Belum bisa memuat pesan. Tabel chat mungkin belum dibuat pengelola.</p>';
+    if (/jwt|token|401/i.test(e.message)) { loading = false; logout(false); return; }
+    if (!allMsgs.length) $("msgs").innerHTML = '<p class="note">Belum bisa memuat pesan. Tabel chat mungkin belum dibuat pengelola.</p>';
   }
+  loading = false;
+  schedulePoll();
 }
 $("send").onclick = async () => {
   const t = $("text").value.trim(); if (!t) return;
