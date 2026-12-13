@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdf6ec">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex, nofollow">
 <title>Ngobrol Keluarga</title>
 <style>
 body{font-family:system-ui,sans-serif;margin:0;background:#fdf6ec;color:#333}
-.wrap{max-width:560px;margin:0 auto;padding:16px}
+.wrap{max-width:560px;margin:0 auto;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 h1{font-size:20px;text-align:center}
 .card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
 button{background:#e88ca0;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-size:16px;cursor:pointer}
@@ -48,6 +50,8 @@ details p{color:#666;line-height:1.5}
 <div class="card" id="chatCard" hidden>
 <div class="row" style="justify-content:space-between;align-items:center">
 <b id="who"></b><button class="ghost" id="out">Keluar</button></div>
+<button class="ghost" id="notifBtn" style="width:100%;margin:8px 0">🔔 Aktifkan Notifikasi</button>
+<p class="note" id="notifNote" style="margin:0 0 8px">Notifikasi muncul saat ada pesan baru selagi aplikasi ini terbuka / berjalan di latar.</p>
 <div id="msgs"></div>
 <div class="row"><textarea id="text" rows="2" placeholder="Tulis pesan…"></textarea>
 <button id="send">Kirim</button></div>
@@ -63,7 +67,7 @@ Lupa kata sandi? Hapus akunnya (tombol di ruang ngobrol / lewat pengelola server
 </div>
 <script>
 // Aplikasi Ngobrol Keluarga buatan Sasa, dipasang di server kita:
-// halaman GitHub Pages, isi chat + kunci kata sandi di Supabase PartKu.
+// versi satu file HTML buat dibungkus jadi APK, isi chat + kunci kata sandi di Supabase PartKu.
 const SUPABASE_URL = "https://iqevebipaxchwxelqegs.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lc-BV67ZC9IU2m_A7yl-Iw_9358TfIR";
 const EMAILS = { Papah: "papah@ngobrol.partku", Mami: "mami@ngobrol.partku", Sasa: "sasa@ngobrol.partku" };
@@ -72,7 +76,49 @@ let token = localStorage.getItem("fc_token");
 let refresh = localStorage.getItem("fc_refresh");
 let myName = localStorage.getItem("fc_name");
 let timer = null;
+let lastSeenId = null; // id pesan terakhir yang sudah dilihat; null = muatan pertama
 const $ = id => document.getElementById(id);
+function notifStatus() {
+  const btn = $("notifBtn"), note = $("notifNote");
+  if (!("Notification" in window)) {
+    btn.disabled = true; btn.textContent = "🔔 Notifikasi tidak didukung di sini";
+    note.textContent = "Perangkat/browser ini tidak mendukung notifikasi web.";
+    return;
+  }
+  if (Notification.permission === "granted") {
+    btn.disabled = true; btn.textContent = "🔔 Notifikasi Aktif";
+    note.textContent = "Pesan baru dari keluarga akan muncul sebagai notifikasi selagi aplikasi ini terbuka / berjalan di latar.";
+  } else if (Notification.permission === "denied") {
+    btn.disabled = false; btn.textContent = "🔔 Notifikasi Diblokir — Ketuk untuk Info";
+    note.textContent = "Izin notifikasi diblokir. Aktifkan dari pengaturan aplikasi/browser, lalu buka lagi halaman ini.";
+  } else {
+    btn.disabled = false; btn.textContent = "🔔 Aktifkan Notifikasi";
+  }
+}
+$("notifBtn").onclick = async () => {
+  if (!("Notification" in window)) { notifStatus(); return; }
+  if (Notification.permission === "denied") {
+    alert("Izin notifikasi sedang diblokir.\n\nAktifkan dari pengaturan aplikasi/browser untuk situs/aplikasi ini, lalu buka lagi halaman ngobrolnya.");
+    return;
+  }
+  try { await Notification.requestPermission(); } catch (e) {}
+  notifStatus();
+  if (Notification.permission === "granted") {
+    try { new Notification("Ngobrol Keluarga", { body: "Notifikasi aktif. Pesan baru keluarga akan muncul di sini." }); } catch (e) {}
+  }
+};
+function notifyNew(rows) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const fresh = rows.filter(m => lastSeenId !== null && m.id > lastSeenId && m.dari !== myName);
+  fresh.slice(-3).forEach(m => {
+    try {
+      new Notification("Ngobrol Keluarga", {
+        body: m.dari + ": " + String(m.isi).slice(0, 120),
+        tag: "ngobrol-" + m.id
+      });
+    } catch (e) {}
+  });
+}
 document.querySelectorAll("[data-name]").forEach(b => b.onclick = () => {
   name = b.dataset.name;
   document.querySelectorAll("[data-name]").forEach(x => x.style.outline = "");
@@ -146,6 +192,7 @@ $("go").onclick = async () => {
 function showChat() {
   $("loginCard").hidden = true; $("chatCard").hidden = false;
   $("who").textContent = "Masuk sebagai " + myName;
+  notifStatus();
   load();
   if (timer) clearInterval(timer);
   timer = setInterval(load, 4000);
@@ -154,6 +201,8 @@ function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 async function load() {
   try {
     const rows = await api("/rest/v1/pesan_keluarga?select=id,dari,isi,dibuat_pada&order=dibuat_pada.asc&limit=500");
+    notifyNew(rows);
+    if (rows.length) lastSeenId = Math.max(lastSeenId || 0, ...rows.map(m => m.id));
     $("msgs").innerHTML = rows.map(m =>
       '<div class="msg' + (m.dari === myName ? " me" : "") + '"><small>' + esc(m.dari) + " · " +
       new Date(m.dibuat_pada).toLocaleString("id-ID") + "</small>" + esc(m.isi) +
