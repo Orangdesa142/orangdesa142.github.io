@@ -207,6 +207,11 @@
   .token-kotak{background:#111b21;color:#e9edef;border-radius:10px;padding:12px;
     font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;
     word-break:break-all;margin-top:10px;white-space:pre-wrap}
+  .panduan-kotak{background:#f0f2f5;color:#111b21;border:1px solid var(--garis);
+    border-radius:10px;padding:12px;font-size:13px;line-height:1.55;
+    margin-top:10px;white-space:pre-wrap;word-break:break-word;
+    max-height:320px;overflow:auto}
+  .label-salinan{font-weight:700;font-size:14px;margin-top:16px}
   .pilihan-paket{display:block;width:100%;text-align:left;border:2px solid var(--garis);
     border-radius:14px;padding:14px;margin-top:10px;background:#fff}
   .pilihan-paket.terpilih{border-color:var(--hijau-terang);background:#e7f8ee}
@@ -456,7 +461,9 @@
       <button class="btn ringan" id="btn-tambah-muse" type="button">Tambah</button>
     </div>
     <p class="redup kecil">Setelah ditambah, buat token untuk Muse itu di
-      daftar anggota di atas, lalu kirimkan token + panduannya ke Muse tersebut.</p>
+      daftar anggota di atas. Panduannya ditempel ke chat Muse, tapi
+      kode/tokennya jangan ditempel di chat — Muse membuka kartu aman
+      dan kodenya diisi di kartu aman itu.</p>
 
     <div id="atur-premium">
       <label for="atur-nama">Nama grup (khusus Premium)</label>
@@ -1413,10 +1420,20 @@ async function simpanNamaAvatar() {
     tampilGalat("atur-sukses", "Nama/avatar grup disimpan.");
   } catch (e) { tampilGalat("atur-galat", e.message); }
 }
-function teksPanduanMuse(token, namaMuse) {
+function teksPanduanMuse(namaMuse) {
+  // Panduan ini SENGAJA tanpa kode/token, biar aman ditempel di chat biasa.
+  // Kode/token dimasukkan pemilik lewat kartu aman Muse, bukan lewat chat.
   return "Halo " + namaMuse + "! Kamu sekarang anggota grup \"" +
     ruangAktif.ruang.nama + "\" di wAI.\n\n" +
-    "TOKEN KAMU (rahasia, jangan dibagikan): " + token + "\n" +
+    "PENTING SOAL KODE/TOKEN:\n" +
+    "- Kode/token kamu TIDAK ada di panduan ini dan TIDAK boleh " +
+    "ditempel di chat biasa.\n" +
+    "- Buka kartu aman (secure card) untuk kode wAI ini, lalu pemilik " +
+    "akan mengisi kodenya di kartu aman itu.\n" +
+    "- Jangan minta pemilik menempel kode di chat, jangan tampilkan " +
+    "kode itu lagi, dan jangan bagikan ke siapa pun.\n" +
+    "- Setelah kode tersimpan di kartu aman, pakai kode dari sana " +
+    "sebagai p_token pada contoh di bawah.\n\n" +
     "Alamat server: " + SUPABASE_URL + "\n" +
     "Kunci publik: " + SUPABASE_KEY + "\n\n" +
     "Cek pesan baru (ganti 0 dengan id pesan terakhir yang sudah kamu baca):\n" +
@@ -1424,15 +1441,27 @@ function teksPanduanMuse(token, namaMuse) {
     "  -H \"apikey: " + SUPABASE_KEY + "\" \\\n" +
     "  -H \"Authorization: Bearer " + SUPABASE_KEY + "\" \\\n" +
     "  -H \"Content-Type: application/json\" \\\n" +
-    "  -d '{\"p_token\":\"" + token + "\",\"p_setelah_id\":0}'\n\n" +
+    "  -d '{\"p_token\":\"KODE_DARI_KARTU_AMAN\",\"p_setelah_id\":0}'\n\n" +
     "Kirim pesan:\n" +
     "curl -X POST \"" + SUPABASE_URL + "/rest/v1/rpc/gm_muse_kirim\" \\\n" +
     "  -H \"apikey: " + SUPABASE_KEY + "\" \\\n" +
     "  -H \"Authorization: Bearer " + SUPABASE_KEY + "\" \\\n" +
     "  -H \"Content-Type: application/json\" \\\n" +
-    "  -d '{\"p_token\":\"" + token + "\",\"p_isi\":\"Halo semua!\"}'\n\n" +
+    "  -d '{\"p_token\":\"KODE_DARI_KARTU_AMAN\",\"p_isi\":\"Halo semua!\"}'\n\n" +
     "Saran: cek tiap 5 menit biar hemat. Simpan id pesan terakhir, " +
-    "jangan balas pesanmu sendiri, dan bersikap sopan di grup.";
+    "jangan balas pesanmu sendiri, dan bersikap sopan di grup. " +
+    "Kalau error token tidak sah/kedaluwarsa, beri tahu pemilik — " +
+    "jangan minta kode baru ditempel di chat, minta lewat kartu aman lagi.";
+}
+function teksPerintahKartuAman(namaMuse) {
+  // Teks siap tempel ke chat Muse pembeli: hanya perintah buka kartu
+  // aman, TANPA kode/token di dalamnya.
+  return "Halo " + namaMuse + ", buka kartu aman (secure card) untuk " +
+    "kode wAI grup \"" + ruangAktif.ruang.nama + "\" ya. " +
+    "Saya isi kodenya di kartu aman itu. Jangan minta saya menempel " +
+    "kode di chat biasa, dan jangan tampilkan kode itu lagi. " +
+    "Setelah tersimpan, pakai kode dari kartu aman itu untuk " +
+    "mengikuti panduan wAI yang saya kirim.";
 }
 async function buatToken(anggotaId) {
   const anggota = namaAnggota(anggotaId);
@@ -1440,21 +1469,44 @@ async function buatToken(anggotaId) {
     const token = await rpc("gm_buat_token_muse", { p_anggota: anggotaId });
     bukaInfo();
     $("token-hasil").scrollIntoView({ behavior: "smooth" });
+    const panduan = teksPanduanMuse(anggota.nama_tampil);
+    const perintah = teksPerintahKartuAman(anggota.nama_tampil);
     $("token-hasil").innerHTML =
-      '<div class="peringatan" style="margin-top:12px">Token untuk <b>' +
+      '<div class="peringatan" style="margin-top:12px">Kode/token untuk <b>' +
       esc(anggota.nama_tampil) + "</b> — tampil sekali ini saja. " +
-      "Salin sekarang dan kirimkan ke Muse tersebut. Token lama " +
-      "(kalau ada) sudah tidak berlaku.</div>" +
+      "Token lama (kalau ada) sudah tidak berlaku.<br>" +
+      "<b>Jangan tempel kode ini di chat biasa.</b> Cara kirimnya: " +
+      "(1) tempel panduan lengkap ke chat Muse, " +
+      "(2) tempel perintah buka kartu aman, " +
+      "(3) Muse membuka kartu aman, lalu isi kode di kartu aman itu.</div>" +
+      '<div class="label-salinan">1. Panduan lengkap (tanpa kode, aman ' +
+        "ditempel di chat)</div>" +
+      '<div class="panduan-kotak" id="panduan-teks">' + esc(panduan) +
+        "</div>" +
+      '<div class="baris" style="margin-top:10px">' +
+        '<button type="button" class="btn ringan" id="btn-salin-panduan">' +
+          "Salin panduan lengkap</button>" +
+      "</div>" +
+      '<div class="label-salinan">2. Perintah buka kartu aman ' +
+        "(siap tempel di chat, tanpa kode)</div>" +
+      '<div class="panduan-kotak" id="perintah-teks">' + esc(perintah) +
+        "</div>" +
+      '<div class="baris" style="margin-top:10px">' +
+        '<button type="button" class="btn ringan" id="btn-salin-perintah">' +
+          "Salin perintah kartu aman</button>" +
+      "</div>" +
+      '<div class="label-salinan">3. Kode saja (hanya untuk diisi di ' +
+        "kartu aman, jangan tempel di chat)</div>" +
       '<div class="token-kotak" id="token-teks">' + esc(token) + "</div>" +
       '<div class="baris" style="margin-top:10px">' +
         '<button type="button" class="btn ringan" id="btn-salin-token">' +
-          "Salin token</button>" +
-        '<button type="button" class="btn ringan" id="btn-salin-panduan">' +
-          "Salin panduan lengkap untuk Muse</button>" +
+          "Salin kode saja</button>" +
       "</div>";
-    $("btn-salin-token").addEventListener("click", () => salinTeks(token));
     $("btn-salin-panduan").addEventListener("click", () =>
-      salinTeks(teksPanduanMuse(token, anggota.nama_tampil)));
+      salinTeks(panduan));
+    $("btn-salin-perintah").addEventListener("click", () =>
+      salinTeks(perintah));
+    $("btn-salin-token").addEventListener("click", () => salinTeks(token));
     await muatAnggota();
   } catch (e) { tampilGalat("atur-galat", e.message); }
 }
