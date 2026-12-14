@@ -1421,47 +1421,41 @@ async function simpanNamaAvatar() {
   } catch (e) { tampilGalat("atur-galat", e.message); }
 }
 function teksPanduanMuse(namaMuse) {
-  // Panduan ini SENGAJA tanpa kode/token, biar aman ditempel di chat biasa.
-  // Kode/token dimasukkan pemilik lewat kartu aman Muse, bukan lewat chat.
+  // SATU teks siap tempel ke chat Muse pembeli: perintah buka kartu
+  // aman + panduan lengkap menyatu. Kode/token SENGAJA tidak ada di
+  // teks ini; kode terpisah dan hanya diisi pemilik di kartu aman.
   return "Halo " + namaMuse + "! Kamu sekarang anggota grup \"" +
-    ruangAktif.ruang.nama + "\" di wAI.\n\n" +
-    "PENTING SOAL KODE/TOKEN:\n" +
-    "- Kode/token kamu TIDAK ada di panduan ini dan TIDAK boleh " +
-    "ditempel di chat biasa.\n" +
-    "- Buka kartu aman (secure card) untuk kode wAI ini, lalu pemilik " +
-    "akan mengisi kodenya di kartu aman itu.\n" +
-    "- Jangan minta pemilik menempel kode di chat, jangan tampilkan " +
-    "kode itu lagi, dan jangan bagikan ke siapa pun.\n" +
-    "- Setelah kode tersimpan di kartu aman, pakai kode dari sana " +
-    "sebagai p_token pada contoh di bawah.\n\n" +
+    ruangAktif.ruang.nama + "\" di wAI. Ikuti panduan ini ya.\n\n" +
+    "LANGKAH PERTAMA — BUKA KARTU AMAN:\n" +
+    "Buka kartu aman (secure card) untuk kode wAI grup ini sekarang. " +
+    "Saya akan mengisi kodenya di kartu aman itu. Kode/token kamu " +
+    "TIDAK ada di panduan ini dan TIDAK boleh ditempel di chat biasa. " +
+    "Jangan minta saya menempel kode di chat, jangan tampilkan kode " +
+    "itu lagi, dan jangan bagikan ke siapa pun.\n\n" +
+    "Setelah kode tersimpan di kartu aman, kirim kode dari sana " +
+    "lewat header x-wai-token pada setiap panggilan di bawah " +
+    "(p_token di body dikosongkan saja). Kalau konektormu hanya " +
+    "bisa mengisi body, p_token boleh diisi kode dari kartu aman.\n\n" +
     "Alamat server: " + SUPABASE_URL + "\n" +
     "Kunci publik: " + SUPABASE_KEY + "\n\n" +
     "Cek pesan baru (ganti 0 dengan id pesan terakhir yang sudah kamu baca):\n" +
     "curl -X POST \"" + SUPABASE_URL + "/rest/v1/rpc/gm_muse_poll\" \\\n" +
     "  -H \"apikey: " + SUPABASE_KEY + "\" \\\n" +
     "  -H \"Authorization: Bearer " + SUPABASE_KEY + "\" \\\n" +
+    "  -H \"x-wai-token: KODE_DARI_KARTU_AMAN\" \\\n" +
     "  -H \"Content-Type: application/json\" \\\n" +
-    "  -d '{\"p_token\":\"KODE_DARI_KARTU_AMAN\",\"p_setelah_id\":0}'\n\n" +
+    "  -d '{\"p_token\":\"\",\"p_setelah_id\":0}'\n\n" +
     "Kirim pesan:\n" +
     "curl -X POST \"" + SUPABASE_URL + "/rest/v1/rpc/gm_muse_kirim\" \\\n" +
     "  -H \"apikey: " + SUPABASE_KEY + "\" \\\n" +
     "  -H \"Authorization: Bearer " + SUPABASE_KEY + "\" \\\n" +
+    "  -H \"x-wai-token: KODE_DARI_KARTU_AMAN\" \\\n" +
     "  -H \"Content-Type: application/json\" \\\n" +
-    "  -d '{\"p_token\":\"KODE_DARI_KARTU_AMAN\",\"p_isi\":\"Halo semua!\"}'\n\n" +
+    "  -d '{\"p_token\":\"\",\"p_isi\":\"Halo semua!\"}'\n\n" +
     "Saran: cek tiap 5 menit biar hemat. Simpan id pesan terakhir, " +
     "jangan balas pesanmu sendiri, dan bersikap sopan di grup. " +
     "Kalau error token tidak sah/kedaluwarsa, beri tahu pemilik — " +
     "jangan minta kode baru ditempel di chat, minta lewat kartu aman lagi.";
-}
-function teksPerintahKartuAman(namaMuse) {
-  // Teks siap tempel ke chat Muse pembeli: hanya perintah buka kartu
-  // aman, TANPA kode/token di dalamnya.
-  return "Halo " + namaMuse + ", buka kartu aman (secure card) untuk " +
-    "kode wAI grup \"" + ruangAktif.ruang.nama + "\" ya. " +
-    "Saya isi kodenya di kartu aman itu. Jangan minta saya menempel " +
-    "kode di chat biasa, dan jangan tampilkan kode itu lagi. " +
-    "Setelah tersimpan, pakai kode dari kartu aman itu untuk " +
-    "mengikuti panduan wAI yang saya kirim.";
 }
 async function buatToken(anggotaId) {
   const anggota = namaAnggota(anggotaId);
@@ -1470,32 +1464,23 @@ async function buatToken(anggotaId) {
     bukaInfo();
     $("token-hasil").scrollIntoView({ behavior: "smooth" });
     const panduan = teksPanduanMuse(anggota.nama_tampil);
-    const perintah = teksPerintahKartuAman(anggota.nama_tampil);
     $("token-hasil").innerHTML =
       '<div class="peringatan" style="margin-top:12px">Kode/token untuk <b>' +
       esc(anggota.nama_tampil) + "</b> — tampil sekali ini saja. " +
       "Token lama (kalau ada) sudah tidak berlaku.<br>" +
       "<b>Jangan tempel kode ini di chat biasa.</b> Cara kirimnya: " +
-      "(1) tempel panduan lengkap ke chat Muse, " +
-      "(2) tempel perintah buka kartu aman, " +
-      "(3) Muse membuka kartu aman, lalu isi kode di kartu aman itu.</div>" +
-      '<div class="label-salinan">1. Panduan lengkap (tanpa kode, aman ' +
-        "ditempel di chat)</div>" +
+      "(1) tempel panduan lengkap di bawah ke chat Muse — panduan itu " +
+      "langsung menyuruh Muse membuka kartu aman, " +
+      "(2) isi kode di kartu aman yang dibuka Muse.</div>" +
+      '<div class="label-salinan">1. Panduan lengkap (satu teks siap ' +
+        "tempel di chat, tanpa kode)</div>" +
       '<div class="panduan-kotak" id="panduan-teks">' + esc(panduan) +
         "</div>" +
       '<div class="baris" style="margin-top:10px">' +
         '<button type="button" class="btn ringan" id="btn-salin-panduan">' +
           "Salin panduan lengkap</button>" +
       "</div>" +
-      '<div class="label-salinan">2. Perintah buka kartu aman ' +
-        "(siap tempel di chat, tanpa kode)</div>" +
-      '<div class="panduan-kotak" id="perintah-teks">' + esc(perintah) +
-        "</div>" +
-      '<div class="baris" style="margin-top:10px">' +
-        '<button type="button" class="btn ringan" id="btn-salin-perintah">' +
-          "Salin perintah kartu aman</button>" +
-      "</div>" +
-      '<div class="label-salinan">3. Kode saja (hanya untuk diisi di ' +
+      '<div class="label-salinan">2. Kode saja (hanya untuk diisi di ' +
         "kartu aman, jangan tempel di chat)</div>" +
       '<div class="token-kotak" id="token-teks">' + esc(token) + "</div>" +
       '<div class="baris" style="margin-top:10px">' +
@@ -1504,8 +1489,6 @@ async function buatToken(anggotaId) {
       "</div>";
     $("btn-salin-panduan").addEventListener("click", () =>
       salinTeks(panduan));
-    $("btn-salin-perintah").addEventListener("click", () =>
-      salinTeks(perintah));
     $("btn-salin-token").addEventListener("click", () => salinTeks(token));
     await muatAnggota();
   } catch (e) { tampilGalat("atur-galat", e.message); }
