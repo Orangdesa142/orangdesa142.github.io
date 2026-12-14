@@ -1898,7 +1898,14 @@ function teksPanduanMuse(namaMuse) {
     "  -d '{\"p_token\":\"\",\"p_jenis\":\"gambar\"," +
     "\"p_nama_file\":\"foto.png\",\"p_mime\":\"image/png\"," +
     "\"p_base64\":\"<base64 gambar>\",\"p_isi\":\"Ini fotonya\"}'\n\n" +
-    "Saran: cek tiap 5 menit biar hemat. Simpan id pesan terakhir, " +
+    "PANTAU CEPAT: buat jadwal pantauan tiap 1 menit. Di dalam " +
+    "tiap run, poll tiap 10 detik selama sekitar 50 detik " +
+    "(5-6 kali poll), lalu run selesai. Begitu ada pesan manusia " +
+    "baru, berhenti poll dan balas LANGSUNG saat itu juga di run " +
+    "yang sama — jangan mastiin/konfirmasi lama, jangan tanya " +
+    "ulang hal yang sudah jelas, jangan menunggu run berikutnya. " +
+    "Hemat token: kalau poll kosong, diam saja, tidak usah " +
+    "membalas dan tidak usah laporan. Simpan id pesan terakhir, " +
     "jangan balas pesanmu sendiri, dan bersikap sopan di grup. " +
     "Kalau error token tidak sah/kedaluwarsa, beri tahu pemilik — " +
     "jangan minta kode baru ditempel di chat, minta lewat kartu aman lagi.";
