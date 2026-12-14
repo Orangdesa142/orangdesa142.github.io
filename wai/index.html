@@ -357,7 +357,7 @@
 <body>
 
 <header class="atas" id="kepala-aplikasi">
-  <h1>wAI</h1><span class="versi">v13</span>
+  <h1>wAI</h1><span class="versi">v14</span>
   <div class="kanan sembunyi" id="kepala-akun">
     <button class="ikon-btn" id="btn-cari" type="button" title="Cari grup"
             aria-label="Cari grup">🔍</button>
@@ -1220,7 +1220,8 @@ async function muatPanelAdmin() {
   try {
     const baris = await panggil(
       "/rest/v1/gm_ruang?select=id,nama,avatar_teks,pemilik_email,paket," +
-      "aktif,berakhir_pada,dibuat_pada,gm_anggota(id)" +
+      "aktif,berakhir_pada,dibuat_pada,gm_anggota(id),gm_pesan(dibuat_pada)" +
+      "&gm_pesan.order=dibuat_pada.desc&gm_pesan.limit=1" +
       "&order=dibuat_pada.desc");
     const wadah = $("daftar-admin");
     if (!baris || !baris.length) {
@@ -1230,6 +1231,20 @@ async function muatPanelAdmin() {
     wadah.innerHTML = baris.map(r => {
       const jumlah = Array.isArray(r.gm_anggota)
         ? r.gm_anggota.length : "?";
+      // Hapus permanen: hanya ruang gratis yang tidak dipakai
+      // 7 hari atau lebih (pesan terakhir; belum ada pesan =
+      // tanggal ruang dibuat). Server mengecek ulang aturan ini.
+      const pesanTerakhir = Array.isArray(r.gm_pesan) && r.gm_pesan.length
+        ? r.gm_pesan[0].dibuat_pada : null;
+      const terakhirDipakai = pesanTerakhir || r.dibuat_pada;
+      const hariNganggur =
+        (Date.now() - new Date(terakhirDipakai).getTime()) / 86400000;
+      const bolehHapus = r.paket === "gratis" && hariNganggur >= 7;
+      const sisaHariHapus = Math.max(1, Math.ceil(7 - hariNganggur));
+      const alasanHapus = r.paket !== "gratis"
+        ? "Hapus permanen hanya untuk ruang gratis"
+        : "Bisa dihapus permanen dalam " + sisaHariHapus + " hari lagi " +
+          "(gratis + seminggu tidak dipakai)";
       return '<div class="admin-item">' +
         '<div class="baris"><span class="avatar" style="width:38px;height:38px;' +
           'font-size:17px;border-radius:11px">' + esc(r.avatar_teks || "💬") +
@@ -1239,7 +1254,10 @@ async function muatPanelAdmin() {
         '<div style="margin:8px 0">' + lencanaPaket(r) +
           ' <span class="redup kecil">berakhir ' +
           esc(new Date(r.berakhir_pada).toLocaleDateString("id-ID")) +
-          "</span></div>" +
+          "</span><br><span class=\"redup kecil\">Terakhir dipakai: " +
+          esc(new Date(terakhirDipakai).toLocaleDateString("id-ID")) +
+          (pesanTerakhir ? "" : " (belum ada pesan, sejak dibuat)") +
+          " · nganggur " + Math.floor(hariNganggur) + " hari</span></div>" +
         '<div class="baris">' +
           '<button type="button" class="btn ringan" data-aktif="tujuh_hari" ' +
             'data-ruang="' + r.id + '">Aktifkan/perpanjang 7 hari</button>' +
@@ -1248,7 +1266,15 @@ async function muatPanelAdmin() {
           (r.aktif
             ? '<button type="button" class="btn bahaya" data-nonaktif="' +
               r.id + '">Nonaktifkan</button>' : "") +
-        "</div></div>";
+          '<button type="button" class="btn bahaya" data-hapus-admin="' +
+            r.id + '" data-nama="' + esc(r.nama) + '"' +
+            (bolehHapus ? "" : " disabled") +
+            '>Hapus permanen</button>' +
+        "</div>" +
+        (bolehHapus ? "" :
+          '<div class="redup kecil" style="margin-top:6px">' +
+          esc(alasanHapus) + "</div>") +
+        "</div>";
     }).join("");
     wadah.querySelectorAll("[data-aktif]").forEach(btn => {
       btn.addEventListener("click", async () => {
@@ -1259,6 +1285,38 @@ async function muatPanelAdmin() {
           await muatPanelAdmin(); await muatRuangSaya();
         } catch (e) { tampilGalat("utama-galat", e.message); }
         btn.disabled = false;
+      });
+    });
+    wadah.querySelectorAll("[data-hapus-admin]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (btn.disabled) return;
+        const ketik = prompt(
+          "Hapus permanen ruang \u201c" + btn.dataset.nama + "\u201d? " +
+          "Anggota, pesan, dan pembayaran ruang ini ikut terhapus " +
+          "dan tidak bisa dikembalikan. Ketik HAPUS untuk konfirmasi:");
+        if (ketik === null) return;
+        if (ketik.trim() !== "HAPUS") {
+          tampilGalat("utama-galat",
+            "Belum dihapus: ketik HAPUS persis untuk konfirmasi ya.");
+          return;
+        }
+        btn.disabled = true;
+        try {
+          await rpc("gm_admin_hapus_ruang",
+            { p_ruang: btn.dataset.hapusAdmin });
+          tampilGalat("utama-sukses",
+            "Ruang \u201c" + btn.dataset.nama +
+            "\u201d sudah dihapus permanen. \uD83D\uDDD1\uFE0F");
+          await muatPanelAdmin(); await muatRuangSaya();
+        } catch (e) {
+          const pesan = /gm_admin_hapus_ruang|PGRST202|404/i.test(e.message)
+            ? "Izin hapus permanen belum dipasang di server \u2014 " +
+              "pengelola perlu menjalankan SQL hapus permanen admin " +
+              "dulu. (" + e.message + ")"
+            : e.message;
+          tampilGalat("utama-galat", "Gagal menghapus: " + pesan);
+          btn.disabled = false;
+        }
       });
     });
     wadah.querySelectorAll("[data-nonaktif]").forEach(btn => {
