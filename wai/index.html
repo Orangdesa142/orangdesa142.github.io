@@ -67,6 +67,11 @@
   .btn.hapus-grup:disabled{background:#f0b8b3;cursor:not-allowed}
   #seksi-hapus-grup{border-top:8px solid #fdecea}
   #seksi-hapus-grup h3{color:var(--bahaya)}
+  #seksi-unduh{border-top:8px solid #fef3e2}
+  #seksi-unduh h3{color:#b45309}
+  .btn.unduh{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;width:100%;margin-top:10px}
+  .btn.unduh:disabled{background:#e5e7eb;color:#9ca3af;cursor:not-allowed}
+  .unduh-terkunci{background:#fff7ed;border:1.5px dashed #f59e0b;border-radius:12px;padding:12px;margin-top:10px}
   .baris{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .tab{display:flex;background:#f0f2f5;border-radius:999px;padding:4px;gap:4px;margin-top:12px}
   .tab button{flex:1;padding:9px;border-radius:999px;font-weight:600;color:var(--redup)}
@@ -340,7 +345,7 @@
 <body>
 
 <header class="atas" id="kepala-aplikasi">
-  <h1>wAI</h1><span class="versi">v5</span>
+  <h1>wAI</h1><span class="versi">v6</span>
   <div class="kanan sembunyi" id="kepala-akun">
     <button class="ikon-btn" id="btn-cari" type="button" title="Cari grup"
             aria-label="Cari grup">🔍</button>
@@ -414,7 +419,7 @@
         <div class="paket">Premium 30 hari</div>
         <div class="rp">Rp149.000</div>
         <div class="isi">Maks 3 ruang · 25 anggota/ruang · chat tanpa batas ·
-          kirim gambar &amp; file · ganti nama/avatar grup · prioritas</div>
+          kirim gambar &amp; file · ganti nama/avatar grup · unduh aplikasi · prioritas</div>
       </div>
     </div>
     <p class="redup kecil" style="margin-top:10px">🎉 Pengguna baru:
@@ -611,6 +616,17 @@
     <div id="token-hasil"></div>
   </div>
 
+  <div class="seksi sembunyi" id="seksi-unduh">
+    <h3>📱 Download Aplikasi wAI</h3>
+    <p class="redup kecil">Khusus pemilik <b>Premium 30 hari</b> yang
+      masih aktif. Unduh satu file HTML siap dibungkus jadi APK
+      (pakai App Builder, aktifkan izin internet) plus ikon
+      aplikasinya dalam PNG.</p>
+    <div id="unduh-isi"></div>
+    <div class="galat sembunyi" id="unduh-galat"></div>
+    <div class="sukses sembunyi" id="unduh-sukses"></div>
+  </div>
+
   <div class="seksi sembunyi" id="seksi-hapus-grup">
     <h3>🗑️ Hapus grup</h3>
     <p class="redup kecil">Khusus pemilik grup. Grup, semua anggota,
@@ -761,6 +777,16 @@ function alasanTidakBolehKirim(ruang, jenis, ukuranBytes, sekarang) {
     if (!p.bisaFile) return "Kirim file khusus paket Premium.";
     if ((ukuranBytes || 0) > MAKS_FILE) return "File maks 5 MB per kiriman.";
   }
+  return "";
+}
+/* Download aplikasi: khusus pemilik Premium 30 hari aktif.
+   Mengembalikan "" kalau boleh, atau alasan terkunci. */
+function alasanTidakBolehUnduh(ruang, pemilik, sekarang) {
+  if (!pemilik) return "Hanya pemilik grup yang bisa mengunduh aplikasi.";
+  if (!ruang || ruang.paket !== "premium")
+    return "Download aplikasi khusus paket Premium 30 hari.";
+  if (!ruangMasihAktif(ruang, sekarang))
+    return "Paket Premium grup ini sudah tidak aktif. Perpanjang dulu ya.";
   return "";
 }
 function formatUkuran(bytes) {
@@ -1295,6 +1321,120 @@ function gambarInfoGrup() {
   $("btn-upgrade-info").classList.toggle("sembunyi", !sayaPemilik());
   $("seksi-pemilik").classList.toggle("sembunyi", !sayaPemilik());
   $("seksi-hapus-grup").classList.toggle("sembunyi", !sayaPemilik());
+  $("seksi-unduh").classList.toggle("sembunyi", !sayaPemilik());
+  gambarUnduh();
+}
+function gambarUnduh() {
+  const alasan = alasanTidakBolehUnduh(ruangAktif.ruang, sayaPemilik());
+  if (alasan) {
+    $("unduh-isi").innerHTML =
+      '<div class="unduh-terkunci">🔒 <b>Terkunci.</b> ' + esc(alasan) +
+      '<br><span class="redup kecil">Upgrade ke Premium 30 hari untuk ' +
+      'membuka download aplikasi + ikonnya.</span></div>' +
+      '<button class="btn unduh" type="button" disabled>' +
+      '🔒 Download Aplikasi (Premium)</button>' +
+      '<button class="btn lebar" id="btn-upgrade-unduh" type="button" ' +
+      'style="margin-top:10px">Upgrade ke Premium 30 hari</button>';
+    $("btn-upgrade-unduh").addEventListener("click", bukaBayar);
+    return;
+  }
+  $("unduh-isi").innerHTML =
+    '<p class="sukses" style="margin:10px 0 0">💎 Premium aktif — ' +
+    'download aplikasi terbuka buat kamu.</p>' +
+    '<button class="btn unduh" id="btn-unduh-app" type="button">' +
+    '⬇️ Download Aplikasi wAI (HTML)</button>' +
+    '<button class="btn ringan lebar" id="btn-unduh-ikon" type="button" ' +
+    'style="margin-top:10px">⬇️ Download Ikon Aplikasi (PNG)</button>' +
+    '<p class="redup kecil">Cara bungkus APK: buka App Builder, buat ' +
+    'aplikasi baru, masukkan file HTML ini sebagai halaman utama, ' +
+    'pasang ikon PNG-nya, aktifkan izin internet, lalu Build. ' +
+    'Aplikasinya tetap menyambung ke server wAI yang sama.</p>';
+  $("btn-unduh-app").addEventListener("click", unduhAplikasi);
+  $("btn-unduh-ikon").addEventListener("click", unduhIkon);
+}
+/* Cek ulang paket ke server sebelum unduh (web statis: ini gerbang
+   terkuat yang bisa dilakukan tanpa server unduhan khusus). */
+async function cekPremiumServer() {
+  const baris = await panggil(
+    "/rest/v1/gm_ruang?select=id,pemilik_id,paket,aktif,berakhir_pada" +
+    "&id=eq." + ruangAktif.ruang.id);
+  const r = baris && baris[0];
+  if (!r) throw new Error("Grup tidak ditemukan di server.");
+  const alasan = alasanTidakBolehUnduh(r, sesi && r.pemilik_id === sesi.user.id);
+  if (alasan) throw new Error(alasan);
+  return r;
+}
+function simpanBlob(blob, nama) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = nama;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+async function unduhAplikasi() {
+  tampilGalat("unduh-galat", "");
+  tampilGalat("unduh-sukses", "");
+  const btn = $("btn-unduh-app");
+  btn.disabled = true;
+  btn.textContent = "Menyiapkan file…";
+  try {
+    await cekPremiumServer();
+    // Ambil halaman online terbaru, tanam gambar QRIS jadi base64
+    // supaya satu file ini utuh saat dibungkus APK.
+    let html;
+    try {
+      html = await (await fetch(location.href, { cache: "no-store" })).text();
+    } catch (e) {
+      html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    }
+    for (const berkas of ["qris-7-hari.jpg", "qris-premium-30-hari.jpg",
+                          "qris-7-hari-promo.jpg", "qris-premium-promo.jpg"]) {
+      try {
+        const blob = await (await fetch(berkas)).blob();
+        const data = await new Promise((ok, gagal) => {
+          const fr = new FileReader();
+          fr.onload = () => ok(fr.result);
+          fr.onerror = gagal;
+          fr.readAsDataURL(blob);
+        });
+        html = html.split('"' + berkas + '"').join('"' + data + '"');
+      } catch (e) { /* QRIS tetap nama file bila gagal diambil */ }
+    }
+    simpanBlob(new Blob([html], { type: "text/html" }), "wai-aplikasi.html");
+    tampilGalat("unduh-sukses",
+      "File wai-aplikasi.html terunduh. Tinggal dibungkus APK ya 💎");
+  } catch (e) {
+    tampilGalat("unduh-galat", "Belum bisa unduh: " + e.message);
+  }
+  btn.disabled = false;
+  btn.textContent = "⬇️ Download Aplikasi wAI (HTML)";
+}
+async function unduhIkon() {
+  tampilGalat("unduh-galat", "");
+  try {
+    await cekPremiumServer();
+    const c = document.createElement("canvas");
+    c.width = c.height = 512;
+    const x = c.getContext("2d");
+    const g = x.createLinearGradient(0, 0, 512, 512);
+    g.addColorStop(0, "#00a884"); g.addColorStop(1, "#008069");
+    x.fillStyle = g;
+    x.beginPath(); x.roundRect(0, 0, 512, 512, 110); x.fill();
+    x.fillStyle = "#ffffff";
+    x.beginPath(); x.roundRect(96, 110, 320, 240, 60); x.fill();
+    x.beginPath();
+    x.moveTo(170, 340); x.lineTo(170, 430); x.lineTo(270, 348);
+    x.closePath(); x.fill();
+    x.fillStyle = "#008069";
+    x.font = "bold 120px system-ui, sans-serif";
+    x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText("wAI", 256, 235);
+    c.toBlob(b => simpanBlob(b, "ikon-wai.png"), "image/png");
+    tampilGalat("unduh-sukses", "Ikon ikon-wai.png terunduh 💎");
+  } catch (e) {
+    tampilGalat("unduh-galat", "Belum bisa unduh ikon: " + e.message);
+  }
 }
 async function hapusGrup() {
   if (!ruangAktif || !sayaPemilik()) return;
