@@ -2,7 +2,7 @@
 // Halaman utama: jaringan dulu (selalu versi terbaru), cache hanya cadangan offline.
 // Ikon/manifest/QRIS: cache dulu (jarang berubah, hemat kuota).
 // API Supabase & APK: tidak pernah di-cache.
-const CACHE = "wai-v9";
+const CACHE = "wai-v10";
 const INTI = ["./", "./manifest.webmanifest", "./ikon-wai-192.png", "./ikon-wai-512.png"];
 
 self.addEventListener("install", (e) => {
