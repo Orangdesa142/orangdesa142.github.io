@@ -462,12 +462,22 @@
 
   <div class="kartu sembunyi" id="panel-admin">
     <h3>Panel pengelola</h3>
-    <p class="redup">Pengajuan pembayaran yang menunggu persetujuan:</p>
-    <div id="daftar-pengajuan"><p class="redup">Memuat…</p></div>
-    <h3 style="margin-top:20px">Semua ruang pembeli</h3>
-    <p class="redup">Aktifkan/perpanjang paket manual, atau nonaktifkan
-      ruang bermasalah.</p>
-    <div id="daftar-admin"><p class="redup">Memuat…</p></div>
+    <div class="baris" role="tablist" aria-label="Panel pengelola">
+      <button type="button" class="btn tumbuh" id="tab-pengajuan"
+        role="tab" aria-selected="true">💳 Pengajuan pembayaran</button>
+      <button type="button" class="btn ringan tumbuh" id="tab-ruang"
+        role="tab" aria-selected="false">👥 Semua ruang pembeli</button>
+    </div>
+    <div id="bagian-pengajuan">
+      <p class="redup">Pengajuan pembayaran yang menunggu persetujuan.
+        Cek nama pengirim + bukti, cocokkan uang masuk, baru Setujui.</p>
+      <div id="daftar-pengajuan"><p class="redup">Memuat…</p></div>
+    </div>
+    <div id="bagian-ruang" class="sembunyi">
+      <p class="redup">Semua ruang pembeli. Aktifkan/perpanjang paket
+        manual, atau nonaktifkan ruang bermasalah.</p>
+      <div id="daftar-admin"><p class="redup">Memuat…</p></div>
+    </div>
   </div>
   <button id="btn-fab" type="button" title="Grup baru" aria-label="Grup baru">+</button>
 </main>
@@ -1037,6 +1047,21 @@ async function gabungRuang(ev) {
 }
 
 /* ---------- Panel pengelola ---------- */
+function tunjukkanTabPanel(tab) {
+  const pengajuan = tab === "pengajuan";
+  $("bagian-pengajuan").classList.toggle("sembunyi", !pengajuan);
+  $("bagian-ruang").classList.toggle("sembunyi", pengajuan);
+  $("tab-pengajuan").className = "btn tumbuh" + (pengajuan ? "" : " ringan");
+  $("tab-ruang").className = "btn tumbuh" + (pengajuan ? " ringan" : "");
+  $("tab-pengajuan").setAttribute("aria-selected", pengajuan);
+  $("tab-ruang").setAttribute("aria-selected", !pengajuan);
+}
+$("tab-pengajuan").addEventListener("click", () => {
+  tunjukkanTabPanel("pengajuan"); muatPengajuan();
+});
+$("tab-ruang").addEventListener("click", () => {
+  tunjukkanTabPanel("ruang"); muatPanelAdmin();
+});
 async function muatPengajuan() {
   const wadah = $("daftar-pengajuan");
   try {
