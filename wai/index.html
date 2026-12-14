@@ -63,6 +63,10 @@
   .btn.lebar{width:100%;margin-top:16px}
   .btn.ringan{background:#e7f6f0;color:#017c5f;padding:8px 14px;font-size:13.5px}
   .btn.bahaya{background:#fdecea;color:var(--bahaya);padding:8px 14px;font-size:13.5px}
+  .btn.hapus-grup{background:var(--bahaya);color:#fff;width:100%;margin-top:12px}
+  .btn.hapus-grup:disabled{background:#f0b8b3;cursor:not-allowed}
+  #seksi-hapus-grup{border-top:8px solid #fdecea}
+  #seksi-hapus-grup h3{color:var(--bahaya)}
   .baris{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .tab{display:flex;background:#f0f2f5;border-radius:999px;padding:4px;gap:4px;margin-top:12px}
   .tab button{flex:1;padding:9px;border-radius:999px;font-weight:600;color:var(--redup)}
@@ -336,7 +340,7 @@
 <body>
 
 <header class="atas" id="kepala-aplikasi">
-  <h1>wAI</h1><span class="versi">v4</span>
+  <h1>wAI</h1><span class="versi">v5</span>
   <div class="kanan sembunyi" id="kepala-akun">
     <button class="ikon-btn" id="btn-cari" type="button" title="Cari grup"
             aria-label="Cari grup">🔍</button>
@@ -425,6 +429,7 @@
 <main id="layar-utama" class="sembunyi">
   <div id="daftar-ruang"><p class="kosong">Memuat…</p></div>
   <div class="galat sembunyi" id="utama-galat" style="margin:12px"></div>
+  <div class="sukses sembunyi" id="utama-sukses" style="margin:12px"></div>
 
   <div class="kartu sembunyi" id="kartu-buat">
     <h3>Grup baru</h3>
@@ -604,6 +609,19 @@
     <div class="galat sembunyi" id="atur-galat"></div>
     <div class="sukses sembunyi" id="atur-sukses"></div>
     <div id="token-hasil"></div>
+  </div>
+
+  <div class="seksi sembunyi" id="seksi-hapus-grup">
+    <h3>🗑️ Hapus grup</h3>
+    <p class="redup kecil">Khusus pemilik grup. Grup, semua anggota,
+      dan semua pesan di dalamnya akan dihapus permanen dari server
+      dan tidak bisa dikembalikan.</p>
+    <label for="hapus-ketik">Ketik HAPUS untuk konfirmasi</label>
+    <input type="text" id="hapus-ketik" maxlength="10" autocomplete="off"
+           placeholder="HAPUS">
+    <button class="btn hapus-grup" id="btn-hapus-grup" type="button"
+            disabled>Hapus grup ini permanen</button>
+    <div class="galat sembunyi" id="hapus-galat"></div>
   </div>
 </section>
 
@@ -792,6 +810,7 @@ async function panggil(path, opsi) {
   if (sesi && sesi.access_token) {
     header["Authorization"] = "Bearer " + sesi.access_token;
   }
+  if (opsi.header) Object.assign(header, opsi.header);
   const r = await fetch(SUPABASE_URL + path, {
     method: opsi.method || "GET",
     headers: header,
@@ -1275,10 +1294,47 @@ function gambarInfoGrup() {
     " anggota (maks " + p.maksAnggota + " paket " + p.label + ")";
   $("btn-upgrade-info").classList.toggle("sembunyi", !sayaPemilik());
   $("seksi-pemilik").classList.toggle("sembunyi", !sayaPemilik());
+  $("seksi-hapus-grup").classList.toggle("sembunyi", !sayaPemilik());
+}
+async function hapusGrup() {
+  if (!ruangAktif || !sayaPemilik()) return;
+  tampilGalat("hapus-galat", "");
+  if ($("hapus-ketik").value.trim() !== "HAPUS") {
+    tampilGalat("hapus-galat", "Ketik HAPUS dulu untuk konfirmasi ya.");
+    return;
+  }
+  const nama = ruangAktif.ruang.nama;
+  const btn = $("btn-hapus-grup");
+  btn.disabled = true;
+  btn.textContent = "Menghapus…";
+  try {
+    // Anggota, pesan & pembayaran ikut terhapus (on delete cascade).
+    const hasil = await panggil(
+      "/rest/v1/gm_ruang?id=eq." + ruangAktif.ruang.id,
+      { method: "DELETE", header: { "Prefer": "return=representation" } });
+    if (!hasil || !hasil.length) {
+      throw new Error("Grup belum terhapus. Izin hapus pemilik " +
+        "belum dipasang di server — pengelola perlu menjalankan " +
+        "SQL perbaikan hapus grup dulu.");
+    }
+    berhentiPoll();
+    ruangAktif = null;
+    await masukKeUtama();
+    tampilGalat("utama-sukses",
+      "Grup \u201c" + nama + "\u201d sudah dihapus permanen. 🗑️");
+  } catch (e) {
+    tampilGalat("hapus-galat", "Gagal menghapus: " + e.message);
+    btn.disabled = $("hapus-ketik").value.trim() !== "HAPUS";
+    btn.textContent = "Hapus grup ini permanen";
+  }
 }
 function bukaInfo() {
   if (!ruangAktif) return;
   $("menu-ruang").classList.add("sembunyi");
+  $("hapus-ketik").value = "";
+  $("btn-hapus-grup").disabled = true;
+  $("btn-hapus-grup").textContent = "Hapus grup ini permanen";
+  tampilGalat("hapus-galat", "");
   gambarInfoGrup();
   tunjukkanLayar("info");
 }
@@ -1923,6 +1979,10 @@ function mulai() {
   $("btn-kode").addEventListener("click", lihatKode);
   $("btn-tambah-muse").addEventListener("click", tambahAnggotaMuse);
   $("btn-simpan-atur").addEventListener("click", simpanNamaAvatar);
+  $("hapus-ketik").addEventListener("input", ev => {
+    $("btn-hapus-grup").disabled = ev.target.value.trim() !== "HAPUS";
+  });
+  $("btn-hapus-grup").addEventListener("click", hapusGrup);
   $("btn-kirim").addEventListener("click", kirimTeks);
   $("btn-emoji").addEventListener("click", () => {
     const ta = $("input-pesan"); ta.focus();
