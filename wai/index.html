@@ -1105,7 +1105,7 @@ async function muatPanelAdmin() {
   try {
     const baris = await panggil(
       "/rest/v1/gm_ruang?select=id,nama,avatar_teks,pemilik_email,paket," +
-      "aktif,berakhir_pada,dibuat_pada,gm_anggota(count)" +
+      "aktif,berakhir_pada,dibuat_pada,gm_anggota(id)" +
       "&order=dibuat_pada.desc");
     const wadah = $("daftar-admin");
     if (!baris || !baris.length) {
@@ -1113,8 +1113,8 @@ async function muatPanelAdmin() {
       return;
     }
     wadah.innerHTML = baris.map(r => {
-      const jumlah = r.gm_anggota && r.gm_anggota[0]
-        ? r.gm_anggota[0].count : "?";
+      const jumlah = Array.isArray(r.gm_anggota)
+        ? r.gm_anggota.length : "?";
       return '<div class="admin-item">' +
         '<div class="baris"><span class="avatar" style="width:38px;height:38px;' +
           'font-size:17px;border-radius:11px">' + esc(r.avatar_teks || "💬") +
