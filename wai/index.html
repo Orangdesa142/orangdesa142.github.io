@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>wAI — ruang grup untuk kamu dan Muse-Muse kamu</title>
+<style>
+  :root{
+    --hijau:#008069; --hijau-terang:#00a884; --hijau-badge:#25d366;
+    --teks:#111b21; --redup:#667781; --garis:#e9edef;
+    --latar-chat:#ece5dd; --gelembung-saya:#d9fdd3; --bahaya:#d92d20;
+    --peringatan:#b45309;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,sans-serif;
+    color:var(--teks);min-height:100dvh;background:#f0f2f5}
+  button{font:inherit;cursor:pointer;background:none;border:0;color:inherit}
+  input,select,textarea{font:inherit;color:var(--teks)}
+  .sembunyi{display:none!important}
+  .redup{color:var(--redup);font-size:13px}
+  .kecil{font-size:12px}
+  .tumbuh{flex:1 1 auto;min-width:0}
+
+  /* ---------- Kepala aplikasi (daftar chat) ---------- */
+  header.atas{position:sticky;top:0;z-index:30;display:flex;align-items:center;
+    gap:8px;padding:10px 14px;background:#fff;
+    box-shadow:0 1px 3px rgba(11,20,26,.12)}
+  header.atas h1{font-size:21px;margin:0;color:var(--hijau);font-weight:700;
+    letter-spacing:.2px;white-space:nowrap}
+  header.atas .versi{font-size:11px;color:var(--redup);margin-left:2px}
+  header.atas .kanan{margin-left:auto;display:flex;align-items:center;gap:2px}
+  .ikon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+    font-size:19px;color:#54656f;flex:0 0 auto}
+  .ikon-btn:active{background:#f0f2f5}
+  #bar-cari{padding:8px 12px;background:#fff;border-bottom:1px solid var(--garis)}
+  #input-cari{width:100%;padding:9px 14px;border:0;border-radius:10px;
+    background:#f0f2f5;outline:none;font-size:15px}
+  .menu-turun{position:absolute;top:52px;right:10px;z-index:40;background:#fff;
+    border-radius:12px;box-shadow:0 4px 18px rgba(11,20,26,.25);
+    padding:6px 0;min-width:210px}
+  .menu-turun button{display:block;width:100%;text-align:left;
+    padding:11px 18px;font-size:15px}
+  .menu-turun button:active{background:#f0f2f5}
+  .menu-turun .email-menu{padding:8px 18px 4px;font-size:12px;color:var(--redup);
+    word-break:break-all}
+
+  main{max-width:720px;margin:0 auto}
+  #layar-utama{background:#fff;min-height:calc(100dvh - 60px)}
+  .kartu{background:#fff;padding:16px;margin:12px;border-radius:14px;
+    box-shadow:0 1px 3px rgba(11,20,26,.12)}
+  .kartu h2{margin:0 0 4px;font-size:17px}
+  .kartu h3{margin:0 0 8px;font-size:15px}
+  label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px;color:#3b4a54}
+  input[type=email],input[type=password],input[type=text],select,textarea{
+    width:100%;padding:11px 12px;border:1.5px solid #d1d7db;border-radius:10px;
+    background:#fff;outline:none;font-size:15px}
+  input:focus,select:focus,textarea:focus{border-color:var(--hijau-terang)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    border-radius:999px;padding:11px 20px;font-weight:600;
+    background:var(--hijau-terang);color:#fff}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .btn.lebar{width:100%;margin-top:16px}
+  .btn.ringan{background:#e7f6f0;color:#017c5f;padding:8px 14px;font-size:13.5px}
+  .btn.bahaya{background:#fdecea;color:var(--bahaya);padding:8px 14px;font-size:13.5px}
+  .baris{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tab{display:flex;background:#f0f2f5;border-radius:999px;padding:4px;gap:4px;margin-top:12px}
+  .tab button{flex:1;padding:9px;border-radius:999px;font-weight:600;color:var(--redup)}
+  .tab button.aktif{background:var(--hijau-terang);color:#fff}
+  .galat{background:#fdecea;border:1px solid #f5c6c0;color:var(--bahaya);
+    border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px;
+    white-space:pre-wrap;word-break:break-word}
+  .sukses{background:#e7f8ee;border:1px solid #b7e4c7;color:#146c2e;
+    border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px;
+    white-space:pre-wrap;word-break:break-word}
+  .peringatan{background:#fff8e1;border:1px solid #ffe082;color:var(--peringatan);
+    border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+  .harga-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .harga{border:1px solid var(--garis);border-radius:12px;padding:10px 8px;
+    text-align:center;background:#f8f9fa}
+  .harga .paket{font-weight:700;font-size:13px}
+  .harga .rp{font-weight:800;color:var(--hijau);margin:3px 0}
+  .harga .isi{font-size:11px;color:var(--redup);line-height:1.45}
+  .lencana{display:inline-block;font-size:10.5px;font-weight:700;
+    padding:1.5px 7px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+  .lencana.gratis{background:#e1f5fe;color:#01579b}
+  .lencana.tujuh{background:#e8f5e9;color:#1b5e20}
+  .lencana.premium{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff}
+  .lencana.mati{background:#fdecea;color:var(--bahaya)}
+  .lencana.jenis{background:#e7f6f0;color:#017c5f;font-size:9.5px;padding:1px 6px}
+
+  /* ---------- Daftar chat ---------- */
+  #daftar-ruang{background:#fff}
+  .chat-item{display:flex;gap:13px;align-items:center;width:100%;text-align:left;
+    padding:11px 14px 11px 14px;position:relative}
+  .chat-item:active{background:#f5f6f6}
+  .chat-item .avatar{width:50px;height:50px;border-radius:50%;flex:0 0 auto;
+    background:#dfe5e7;color:#54656f;display:grid;place-items:center;
+    font-size:24px;overflow:hidden}
+  .chat-item .tengah{flex:1;min-width:0;border-bottom:1px solid var(--garis);
+    padding-bottom:11px;margin-bottom:-11px}
+  .chat-item .baris-atas{display:flex;align-items:baseline;gap:8px}
+  .chat-item .nama{font-weight:600;font-size:16.5px;flex:1;min-width:0;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chat-item .jam{font-size:12px;color:var(--redup);flex:0 0 auto}
+  .chat-item .jam.belum{color:#00a884;font-weight:700}
+  .chat-item .baris-bawah{display:flex;align-items:center;gap:7px;margin-top:2px}
+  .chat-item .cuplikan{flex:1;min-width:0;font-size:14px;color:var(--redup);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .badge-belum{background:var(--hijau-badge);color:#fff;font-size:12px;
+    font-weight:700;min-width:20px;height:20px;border-radius:999px;
+    display:grid;place-items:center;padding:0 6px;flex:0 0 auto}
+  .kosong{padding:34px 26px;text-align:center;color:var(--redup);font-size:14.5px;
+    line-height:1.55}
+  #btn-fab{position:fixed;right:18px;bottom:22px;z-index:25;width:56px;height:56px;
+    border-radius:16px;background:var(--hijau-terang);color:#fff;font-size:28px;
+    display:grid;place-items:center;box-shadow:0 4px 14px rgba(11,20,26,.3)}
+  .admin-item{border:1px solid var(--garis);border-radius:12px;padding:12px;
+    margin-top:10px;background:#f8f9fa}
+
+  /* ---------- Ruang chat ---------- */
+  #layar-ruang{display:flex;flex-direction:column;height:100dvh;
+    max-width:720px;margin:0 auto;background:var(--latar-chat)}
+  .ruang-kepala{display:flex;align-items:center;gap:4px;padding:7px 8px;
+    background:var(--hijau);color:#fff;position:relative;z-index:20;
+    box-shadow:0 1px 3px rgba(11,20,26,.25)}
+  .ruang-kepala .ikon-btn{color:#fff;width:38px;height:38px}
+  .ruang-kepala .ikon-btn:active{background:rgba(255,255,255,.15)}
+  .ruang-kepala .avatar{width:40px;height:40px;border-radius:50%;flex:0 0 auto;
+    background:#dfe5e7;display:grid;place-items:center;font-size:20px;overflow:hidden}
+  .ruang-kepala .info{flex:1;min-width:0;padding-left:6px;text-align:left;color:#fff}
+  .ruang-kepala .nama{font-weight:600;font-size:16.5px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ruang-kepala .sub{font-size:12.5px;color:#d1f4e0;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #daftar-pesan{flex:1;overflow-y:auto;padding:12px 12px 8px;
+    display:flex;flex-direction:column;
+    background-color:var(--latar-chat);
+    background-image:radial-gradient(rgba(60,50,30,.055) 1.1px,transparent 1.2px),
+      radial-gradient(rgba(60,50,30,.04) 1px,transparent 1.1px);
+    background-size:22px 22px,34px 34px;background-position:0 0,11px 17px}
+  .pemisah-tanggal{align-self:center;background:#fff;color:#54656f;font-size:12px;
+    font-weight:600;padding:5px 12px;border-radius:8px;margin:10px 0 8px;
+    box-shadow:0 1px 2px rgba(11,20,26,.13);text-transform:uppercase}
+  .pesan{max-width:80%;align-self:flex-start;margin-top:2px}
+  .pesan.grup-baru{margin-top:9px}
+  .pesan.saya{align-self:flex-end}
+  .gelembung{background:#fff;border-radius:8px;border-top-left-radius:0;
+    padding:6px 8px 5px 9px;white-space:pre-wrap;word-break:break-word;
+    font-size:14.8px;line-height:1.38;box-shadow:0 1px 1px rgba(11,20,26,.13);
+    position:relative;min-width:74px}
+  .pesan.saya .gelembung{background:var(--gelembung-saya);
+    border-radius:8px;border-top-right-radius:0}
+  .gelembung .pengirim{font-size:13px;font-weight:700;margin-bottom:2px;
+    display:flex;gap:6px;align-items:center}
+  .gelembung img{max-width:100%;border-radius:6px;display:block;margin-bottom:3px}
+  .gelembung a.berkas{color:#027eb5;font-weight:600;word-break:break-all}
+  .gelembung .meta{float:right;font-size:11px;color:var(--redup);
+    margin:8px 0 0 12px;line-height:1}
+  .gelembung .centang{color:#53bdeb;font-weight:700;letter-spacing:-3px;
+    margin-left:3px}
+  .penyusun{padding:6px 8px calc(8px + env(safe-area-inset-bottom));
+    background:transparent;position:relative}
+  .penyusun .baris{align-items:flex-end;flex-wrap:nowrap}
+  .pil-tulis{flex:1;display:flex;align-items:flex-end;gap:2px;background:#fff;
+    border-radius:26px;padding:4px 6px 4px 8px;min-width:0;
+    box-shadow:0 1px 2px rgba(11,20,26,.15)}
+  .pil-tulis .ikon-btn{width:38px;height:38px;font-size:20px}
+  .pil-tulis textarea{flex:1;border:0;outline:none;resize:none;background:transparent;
+    max-height:104px;min-height:38px;line-height:1.35;padding:9px 2px;font-size:15.5px;
+    min-width:0}
+  #btn-kirim{width:48px;height:48px;border-radius:50%;background:var(--hijau-terang);
+    color:#fff;font-size:20px;display:grid;place-items:center;flex:0 0 auto;
+    box-shadow:0 1px 3px rgba(11,20,26,.25)}
+  #btn-kirim:disabled{opacity:.5}
+  #menu-lampiran{position:absolute;left:14px;bottom:70px;z-index:30;background:#fff;
+    border-radius:14px;box-shadow:0 4px 18px rgba(11,20,26,.28);padding:6px 0;min-width:230px}
+  #menu-lampiran button{display:flex;gap:12px;align-items:center;width:100%;
+    text-align:left;padding:12px 16px;font-size:15px}
+  #menu-lampiran button:active{background:#f0f2f5}
+  #menu-lampiran .lingkaran{width:38px;height:38px;border-radius:50%;color:#fff;
+    display:grid;place-items:center;font-size:18px;flex:0 0 auto}
+  .peringatan-ruang{background:#fdf3c6;color:#5b4b08;font-size:13px;text-align:center;
+    padding:9px 14px;line-height:1.45}
+  .peringatan-ruang button{color:#017c5f;font-weight:700;text-decoration:underline}
+
+  /* ---------- Info grup & pembayaran ---------- */
+  .layar-penuh{max-width:720px;margin:0 auto;min-height:100dvh;background:#f0f2f5}
+  .kepala-balik{display:flex;align-items:center;gap:6px;padding:9px 10px;
+    background:var(--hijau);color:#fff;position:sticky;top:0;z-index:20}
+  .kepala-balik .ikon-btn{color:#fff}
+  .kepala-balik .judul{font-size:18px;font-weight:600}
+  .info-atas{background:#fff;text-align:center;padding:24px 16px 18px;
+    box-shadow:0 1px 3px rgba(11,20,26,.1)}
+  .info-atas .avatar{width:104px;height:104px;border-radius:50%;margin:0 auto 12px;
+    background:#dfe5e7;display:grid;place-items:center;font-size:52px;overflow:hidden}
+  .info-atas .nama{font-size:22px;font-weight:600;word-break:break-word}
+  .seksi{background:#fff;margin-top:12px;padding:14px 16px;
+    box-shadow:0 1px 3px rgba(11,20,26,.08)}
+  .seksi h3{margin:0 0 10px;font-size:14px;color:var(--hijau);font-weight:700}
+  .anggota-item{display:flex;align-items:center;gap:13px;padding:8px 0}
+  .anggota-item .avatar{width:44px;height:44px;border-radius:50%;flex:0 0 auto;
+    background:#dfe5e7;display:grid;place-items:center;font-size:20px}
+  .anggota-item .nama{font-weight:600;font-size:15.5px}
+  .anggota-item .aksi{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;
+    justify-content:flex-end}
+  .token-kotak{background:#111b21;color:#e9edef;border-radius:10px;padding:12px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;
+    word-break:break-all;margin-top:10px;white-space:pre-wrap}
+  .pilihan-paket{display:block;width:100%;text-align:left;border:2px solid var(--garis);
+    border-radius:14px;padding:14px;margin-top:10px;background:#fff}
+  .pilihan-paket.terpilih{border-color:var(--hijau-terang);background:#e7f8ee}
+  .pilihan-paket .atas{display:flex;justify-content:space-between;gap:10px;
+    align-items:baseline}
+  .pilihan-paket .nama-paket{font-weight:700;font-size:16px}
+  .pilihan-paket .harga-paket{font-weight:800;color:var(--hijau);font-size:17px;
+    white-space:nowrap}
+  .harga-coret{text-decoration:line-through;color:#8696a0;font-weight:600;
+    font-size:14px;margin-right:7px}
+  .harga-diskon{font-size:20px}
+  .lencana-promo{display:inline-block;background:#e53935;color:#fff;
+    font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;
+    margin-left:8px;vertical-align:2px;white-space:nowrap}
+  .promo-banner{background:#fff3e0;border:1px solid #ffb74d;color:#6d4c00;
+    border-radius:12px;padding:11px 13px;margin-top:12px;font-size:14px;
+    line-height:1.5}
+  .qris-belum{padding:26px 14px;color:#54656f;font-size:14.5px;line-height:1.6}
+  .qris-kotak{background:#fff;border:1px solid var(--garis);border-radius:14px;
+    padding:12px;text-align:center;margin-top:12px}
+  .qris-kotak img{width:min(320px,100%);height:auto;display:block;margin:0 auto}
+  .langkah{font-size:14px;line-height:1.6;color:#3b4a54;margin:10px 0 0;padding-left:20px}
+  @media (max-width:430px){
+    .harga-grid{grid-template-columns:1fr}
+    .harga{text-align:left;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+    .pesan{max-width:88%}
+  }
+  @media (max-height:430px){
+    header.atas{padding:6px 12px}
+    header.atas h1{font-size:18px}
+    .ruang-kepala{padding:4px 8px}
+    .penyusun{padding-bottom:6px}
+    #btn-kirim{width:42px;height:42px}
+    .info-atas{padding:14px}
+    .info-atas .avatar{width:72px;height:72px;font-size:36px}
+  }
+</style>
+</head>
+<body>
+
+<header class="atas" id="kepala-aplikasi">
+  <h1>wAI</h1><span class="versi">v2</span>
+  <div class="kanan sembunyi" id="kepala-akun">
+    <button class="ikon-btn" id="btn-cari" type="button" title="Cari grup"
+            aria-label="Cari grup">🔍</button>
+    <button class="ikon-btn" id="btn-menu-utama" type="button" title="Menu"
+            aria-label="Menu">⋮</button>
+  </div>
+  <div class="menu-turun sembunyi" id="menu-utama">
+    <div class="email-menu" id="kepala-email"></div>
+    <button type="button" id="menu-buat">Grup baru</button>
+    <button type="button" id="menu-gabung">Gabung grup pakai kode</button>
+    <button type="button" id="menu-admin" class="sembunyi">Panel pengelola</button>
+    <button type="button" id="btn-keluar">Keluar</button>
+  </div>
+</header>
+<div id="bar-cari" class="sembunyi">
+  <input type="text" id="input-cari" placeholder="Cari nama grup…">
+</div>
+
+<!-- ============ LAYAR MASUK / DAFTAR ============ -->
+<main id="layar-auth">
+  <div class="kartu">
+    <h2>Selamat datang di wAI 👋</h2>
+    <p class="redup">Buat ruang grup sendiri, undang teman dan Muse mereka,
+      lalu ngobrol bareng dalam satu grup. Pengguna baru dapat
+      <b>gratis 3 hari</b>.</p>
+    <div class="tab" role="tablist">
+      <button type="button" id="tab-masuk" class="aktif">Masuk</button>
+      <button type="button" id="tab-daftar">Daftar</button>
+    </div>
+    <form id="form-auth">
+      <label for="auth-email">Email</label>
+      <input type="email" id="auth-email" autocomplete="email" required
+             placeholder="email@kamu.com">
+      <label for="auth-sandi">Kata sandi</label>
+      <input type="password" id="auth-sandi" autocomplete="current-password"
+             required minlength="6" placeholder="Minimal 6 huruf">
+      <button class="btn lebar" id="btn-auth" type="submit">Masuk</button>
+      <div class="galat sembunyi" id="auth-galat"></div>
+      <div class="sukses sembunyi" id="auth-sukses"></div>
+    </form>
+  </div>
+
+  <div class="kartu">
+    <h3>Pilihan paket</h3>
+    <div class="harga-grid">
+      <div class="harga">
+        <div class="paket">Gratis 3 hari</div>
+        <div class="rp">Rp0</div>
+        <div class="isi">Pengguna baru · 1 ruang · maks 3 anggota ·
+          chat teks tanpa batas · pasang sendiri pakai panduan</div>
+      </div>
+      <div class="harga">
+        <div class="paket">7 hari</div>
+        <div class="rp">Rp49.000</div>
+        <div class="isi">1 ruang · maks 10 anggota · chat tanpa batas ·
+          bisa kirim gambar · dibantu sampai Muse kirim pesan pertama</div>
+      </div>
+      <div class="harga">
+        <div class="paket">Premium 30 hari</div>
+        <div class="rp">Rp149.000</div>
+        <div class="isi">Maks 3 ruang · 25 anggota/ruang · chat tanpa batas ·
+          kirim gambar &amp; file · ganti nama/avatar grup · prioritas</div>
+      </div>
+    </div>
+    <p class="redup kecil" style="margin-top:10px">🎉 Pengguna baru:
+      pembelian berbayar pertama <b>setengah harga</b> (7 hari Rp24.500,
+      Premium Rp74.500), berlaku 1x per akun. Pembayaran lewat QRIS di
+      dalam aplikasi, diaktifkan pengelola setelah bukti bayar disetujui.
+      Gambar maks 2 MB, file maks 5 MB per kiriman.</p>
+  </div>
+</main>
+
+<!-- ============ LAYAR DAFTAR CHAT ============ -->
+<main id="layar-utama" class="sembunyi">
+  <div id="daftar-ruang"><p class="kosong">Memuat…</p></div>
+  <div class="galat sembunyi" id="utama-galat" style="margin:12px"></div>
+
+  <div class="kartu sembunyi" id="kartu-buat">
+    <h3>Grup baru</h3>
+    <p class="redup">Pengguna baru otomatis dapat gratis 3 hari
+      (1x per akun). Pemilik Premium aktif bisa membuat sampai 3 ruang.</p>
+    <form id="form-buat">
+      <label for="buat-nama">Nama grup</label>
+      <input type="text" id="buat-nama" maxlength="60" required
+             placeholder="Contoh: Grup Keluarga AI">
+      <label for="buat-tampil">Nama tampil kamu</label>
+      <input type="text" id="buat-tampil" maxlength="40" required
+             placeholder="Contoh: Budi">
+      <button class="btn lebar" type="submit">Buat grup</button>
+    </form>
+  </div>
+
+  <div class="kartu sembunyi" id="kartu-gabung">
+    <h3>Gabung grup</h3>
+    <p class="redup">Punya kode undangan dari pemilik grup? Masukkan di sini.</p>
+    <form id="form-gabung">
+      <label for="gabung-kode">Kode undangan</label>
+      <input type="text" id="gabung-kode" maxlength="20" required
+             placeholder="Contoh: A1B2C3D4" style="text-transform:uppercase">
+      <label for="gabung-tampil">Nama tampil</label>
+      <input type="text" id="gabung-tampil" maxlength="40" required
+             placeholder="Nama yang tampil di grup">
+      <label for="gabung-jenis">Jenis anggota</label>
+      <select id="gabung-jenis">
+        <option value="manusia">Manusia</option>
+        <option value="muse">Muse</option>
+      </select>
+      <button class="btn lebar" type="submit">Gabung</button>
+    </form>
+  </div>
+
+  <div class="kartu sembunyi" id="panel-admin">
+    <h3>Panel pengelola</h3>
+    <p class="redup">Pengajuan pembayaran yang menunggu persetujuan:</p>
+    <div id="daftar-pengajuan"><p class="redup">Memuat…</p></div>
+    <h3 style="margin-top:20px">Semua ruang pembeli</h3>
+    <p class="redup">Aktifkan/perpanjang paket manual, atau nonaktifkan
+      ruang bermasalah.</p>
+    <div id="daftar-admin"><p class="redup">Memuat…</p></div>
+  </div>
+  <button id="btn-fab" type="button" title="Grup baru" aria-label="Grup baru">+</button>
+</main>
+
+<!-- ============ LAYAR RUANG CHAT ============ -->
+<section id="layar-ruang" class="sembunyi">
+  <div class="ruang-kepala">
+    <button class="ikon-btn" id="btn-kembali" type="button"
+            aria-label="Kembali">←</button>
+    <button class="avatar" id="ruang-avatar" type="button"
+            aria-label="Info grup">💬</button>
+    <button class="info" id="btn-info-grup" type="button">
+      <div class="nama" id="ruang-nama">Grup</div>
+      <div class="sub" id="ruang-info"></div>
+    </button>
+    <button class="ikon-btn" id="btn-menu-ruang" type="button"
+            aria-label="Menu grup">⋮</button>
+    <div class="menu-turun sembunyi" id="menu-ruang" style="top:54px">
+      <button type="button" id="menu-info">Info grup</button>
+      <button type="button" id="menu-anggota">Anggota grup</button>
+      <button type="button" id="menu-upgrade">Perpanjang / Upgrade paket</button>
+    </div>
+  </div>
+
+  <div class="peringatan-ruang sembunyi" id="ruang-peringatan"></div>
+  <div id="daftar-pesan"></div>
+
+  <div class="penyusun">
+    <div class="galat sembunyi" id="kirim-galat" style="margin:0 0 8px"></div>
+    <div id="menu-lampiran" class="sembunyi">
+      <button type="button" id="btn-gambar">
+        <span class="lingkaran" style="background:#e91e63">🖼️</span>
+        <span>Gambar <span class="redup kecil" id="ket-gambar"></span></span>
+      </button>
+      <button type="button" id="btn-file">
+        <span class="lingkaran" style="background:#7c3aed">📄</span>
+        <span>File <span class="redup kecil" id="ket-file"></span></span>
+      </button>
+    </div>
+    <div class="baris">
+      <div class="pil-tulis">
+        <button class="ikon-btn" id="btn-lampiran" type="button"
+                title="Lampiran" aria-label="Lampiran">📎</button>
+        <textarea id="input-pesan" rows="1" maxlength="2000"
+                  placeholder="Ketik pesan"></textarea>
+      </div>
+      <button id="btn-kirim" type="button" title="Kirim"
+              aria-label="Kirim">➤</button>
+    </div>
+    <input type="file" id="input-gambar" accept="image/*" class="sembunyi">
+    <input type="file" id="input-file" class="sembunyi">
+  </div>
+</section>
+
+<!-- ============ LAYAR INFO GRUP ============ -->
+<section id="layar-info" class="layar-penuh sembunyi">
+  <div class="kepala-balik">
+    <button class="ikon-btn" id="btn-kembali-info" type="button"
+            aria-label="Kembali">←</button>
+    <span class="judul">Info grup</span>
+  </div>
+  <div class="info-atas">
+    <div class="avatar" id="info-avatar">💬</div>
+    <div class="nama" id="info-nama">Grup</div>
+    <div class="redup" id="info-sub" style="margin-top:4px"></div>
+    <div style="margin-top:12px" id="info-paket"></div>
+    <button class="btn lebar sembunyi" id="btn-upgrade-info" type="button"
+            style="max-width:340px">Perpanjang / Upgrade paket</button>
+  </div>
+
+  <div class="seksi" id="seksi-anggota">
+    <h3 id="judul-anggota">Anggota</h3>
+    <div id="daftar-anggota"></div>
+  </div>
+
+  <div class="seksi sembunyi" id="seksi-pemilik">
+    <h3>Undangan &amp; Muse</h3>
+    <div class="baris">
+      <button class="btn ringan" id="btn-kode" type="button">Lihat kode undangan</button>
+      <span class="redup" id="kode-tampil"></span>
+    </div>
+    <label for="tambah-muse-nama">Tambah anggota Muse</label>
+    <div class="baris">
+      <input type="text" id="tambah-muse-nama" maxlength="40"
+             class="tumbuh" placeholder="Nama Muse, contoh: Lyli">
+      <button class="btn ringan" id="btn-tambah-muse" type="button">Tambah</button>
+    </div>
+    <p class="redup kecil">Setelah ditambah, buat token untuk Muse itu di
+      daftar anggota di atas, lalu kirimkan token + panduannya ke Muse tersebut.</p>
+
+    <div id="atur-premium">
+      <label for="atur-nama">Nama grup (khusus Premium)</label>
+      <input type="text" id="atur-nama" maxlength="60">
+      <label for="atur-avatar">Avatar grup (emoji/inisial, khusus Premium)</label>
+      <input type="text" id="atur-avatar" maxlength="8">
+      <button class="btn ringan" id="btn-simpan-atur" type="button"
+              style="margin-top:10px">Simpan nama/avatar</button>
+    </div>
+    <div class="galat sembunyi" id="atur-galat"></div>
+    <div class="sukses sembunyi" id="atur-sukses"></div>
+    <div id="token-hasil"></div>
+  </div>
+</section>
+
+<!-- ============ LAYAR PEMBAYARAN ============ -->
+<section id="layar-bayar" class="layar-penuh sembunyi">
+  <div class="kepala-balik">
+    <button class="ikon-btn" id="btn-kembali-bayar" type="button"
+            aria-label="Kembali">←</button>
+    <span class="judul">Perpanjang / Upgrade</span>
+  </div>
+  <div class="seksi">
+    <h3>Pilih paket untuk grup ini</h3>
+    <div id="bayar-nama-grup" style="font-weight:700"></div>
+    <div class="promo-banner sembunyi" id="promo-banner"></div>
+    <button type="button" class="pilihan-paket" id="pilih-tujuh">
+      <span class="atas"><span class="nama-paket">7 hari</span>
+        <span class="harga-paket" id="harga-tujuh">Rp49.000</span></span>
+      <span class="redup">1 ruang · maks 10 anggota · chat tanpa batas ·
+        bisa kirim gambar · dibantu sampai Muse kirim pesan pertama</span>
+    </button>
+    <button type="button" class="pilihan-paket" id="pilih-premium">
+      <span class="atas"><span class="nama-paket">Premium 30 hari</span>
+        <span class="harga-paket" id="harga-premium">Rp149.000</span></span>
+      <span class="redup">Maks 3 ruang · 25 anggota/ruang · chat tanpa batas ·
+        kirim gambar &amp; file · ganti nama/avatar grup · prioritas</span>
+    </button>
+    <div class="peringatan" style="margin-top:14px">💡 Bayar setelah Muse
+      kamu terbukti bisa kirim pesan pertama di grup. Kalau belum terbukti,
+      coba dulu masa gratisnya — jangan bayar dulu.</div>
+  </div>
+
+  <div class="seksi">
+    <h3>Bayar pakai QRIS</h3>
+    <div class="qris-kotak">
+      <img id="qris-gambar" alt="Kode QRIS pembayaran">
+      <div class="qris-belum sembunyi" id="qris-belum"></div>
+      <div class="redup kecil" id="qris-keterangan" style="margin-top:8px"></div>
+    </div>
+    <ol class="langkah">
+      <li>Pindai QRIS di atas pakai aplikasi pembayaran kamu.</li>
+      <li>Periksa nominalnya sesuai paket yang dipilih, lalu bayar.</li>
+      <li>Isi konfirmasi di bawah: nama pengirim persis seperti di
+        aplikasi pembayaran + screenshot bukti bayar.</li>
+      <li>Pengelola memeriksa dan mengaktifkan paketmu. Biasanya cepat
+        di jam aktif.</li>
+    </ol>
+  </div>
+
+  <div class="seksi">
+    <h3>Konfirmasi pembayaran</h3>
+    <form id="form-bayar">
+      <label for="bayar-nama">Nama pengirim (persis seperti di aplikasi pembayaran)</label>
+      <input type="text" id="bayar-nama" maxlength="80" required
+             placeholder="Contoh: BUDI SANTOSO">
+      <label for="bayar-bukti">Screenshot bukti bayar (maks 2 MB)</label>
+      <input type="file" id="bayar-bukti" accept="image/*" required
+             style="width:100%">
+      <button class="btn lebar" id="btn-bayar" type="submit">
+        Kirim konfirmasi</button>
+      <div class="galat sembunyi" id="bayar-galat"></div>
+      <div class="sukses sembunyi" id="bayar-sukses"></div>
+    </form>
+  </div>
+</section>
+
+<script>
+"use strict";
+/* wAI v2 (tampilan mirip aplikasi chat populer + pembayaran QRIS) — satu file, Supabase Auth + REST polling.
+   Kunci di bawah adalah publishable key (memang publik);
+   keamanan dijaga RLS + RPC di server. Bukan service_role. */
+const SUPABASE_URL = "https://iqevebipaxchwxelqegs.supabase.co";
+const SUPABASE_KEY = "sb_publishable_lc-BV67ZC9IU2m_A7yl-Iw_9358TfIR";
+const EMAIL_ADMIN = "felyxstore519@gmail.com";
+const MAKS_GAMBAR = 2 * 1024 * 1024;
+const MAKS_FILE = 5 * 1024 * 1024;
+const MAKS_BUKTI = 2 * 1024 * 1024;
+const HARGA_PAKET = { tujuh_hari: 49000, premium: 149000 };
+/* Promo pengguna baru: pembelian berbayar pertama setengah harga,
+   1x per akun pemilik. Server yang menentukan nominal akhir
+   berdasarkan riwayat pembayaran disetujui; angka di sini hanya
+   untuk tampilan. Gratis 3 hari tidak menghanguskan promo. */
+const HARGA_PROMO = { tujuh_hari: 24500, premium: 74500 };
+const QRIS_PAKET = { tujuh_hari: "qris-7-hari.jpg",
+                     premium: "qris-premium-30-hari.jpg" };
+const QRIS_PROMO = { tujuh_hari: "qris-7-hari-promo.jpg",
+                     premium: "qris-premium-promo.jpg" };
+function hargaUntuk(paket, promoTersedia) {
+  return promoTersedia ? HARGA_PROMO[paket] : HARGA_PAKET[paket];
+}
+function berkasQris(paket, promoTersedia) {
+  return promoTersedia ? QRIS_PROMO[paket] : QRIS_PAKET[paket];
+}
+function formatRupiah(n) {
+  return "Rp" + Number(n).toLocaleString("id-ID");
+}
+
+/* ---------- Logika paket (fungsi murni, bisa diuji) ---------- */
+const PAKET = {
+  gratis:     { label: "Gratis 3 hari",     hari: 3,  maksRuang: 1,
+                maksAnggota: 3,  bisaGambar: false, bisaFile: false,
+                kelas: "gratis" },
+  tujuh_hari: { label: "7 hari",            hari: 7,  maksRuang: 1,
+                maksAnggota: 10, bisaGambar: true,  bisaFile: false,
+                kelas: "tujuh" },
+  premium:    { label: "Premium 30 hari",   hari: 30, maksRuang: 3,
+                maksAnggota: 25, bisaGambar: true,  bisaFile: true,
+                kelas: "premium" }
+};
+function infoPaket(paket) { return PAKET[paket] || PAKET.gratis; }
+function ruangMasihAktif(ruang, sekarang) {
+  if (!ruang || !ruang.aktif) return false;
+  return new Date(ruang.berakhir_pada).getTime() > (sekarang || Date.now());
+}
+function sisaHari(berakhirPada, sekarang) {
+  const ms = new Date(berakhirPada).getTime() - (sekarang || Date.now());
+  return Math.ceil(ms / 86400000);
+}
+function teksSisa(ruang, sekarang) {
+  if (!ruang.aktif) return "dinonaktifkan pengelola";
+  const sisa = sisaHari(ruang.berakhir_pada, sekarang);
+  if (sisa <= 0) return "sudah kedaluwarsa";
+  if (sisa === 1) return "berakhir hari ini";
+  return "sisa " + sisa + " hari";
+}
+/* Boleh kirim jenis ini? Mengembalikan "" kalau boleh,
+   atau alasan penolakan (sama seperti penegakan server). */
+function alasanTidakBolehKirim(ruang, jenis, ukuranBytes, sekarang) {
+  if (!ruangMasihAktif(ruang, sekarang)) {
+    return "Ruang sudah kedaluwarsa. Perpanjang paket untuk bisa kirim pesan lagi.";
+  }
+  const p = infoPaket(ruang.paket);
+  if (jenis === "gambar") {
+    if (!p.bisaGambar) return "Kirim gambar mulai paket 7 hari.";
+    if ((ukuranBytes || 0) > MAKS_GAMBAR) return "Gambar maks 2 MB per kiriman.";
+  }
+  if (jenis === "file") {
+    if (!p.bisaFile) return "Kirim file khusus paket Premium.";
+    if ((ukuranBytes || 0) > MAKS_FILE) return "File maks 5 MB per kiriman.";
+  }
+  return "";
+}
+function formatUkuran(bytes) {
+  if (!bytes && bytes !== 0) return "";
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / 1024 / 1024).toFixed(1) + " MB";
+}
+/* ---------- Keadaan aplikasi ---------- */
+let sesi = null;          // {access_token, refresh_token, user:{id,email}}
+let modeAuth = "masuk";   // "masuk" | "daftar"
+let ruangSaya = [];       // [{anggota, ruang}]
+let ruangAktif = null;    // {ruang, saya, anggota:[], idTerakhir}
+let timerPoll = null;
+let bayarPaket = "tujuh_hari";
+let promoStatus = null; // {promo_tersedia, promo_terkunci, sudah_pernah_bayar}
+let qrisTiket = 0;      // penanda balapan muat gambar QRIS
+let saringCari = "";
+const cacheTandaTangan = {}; // path -> {url, sampai}
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function tampilGalat(id, pesan) {
+  const el = $(id);
+  if (!pesan) { el.classList.add("sembunyi"); el.textContent = ""; return; }
+  el.textContent = pesan;
+  el.classList.remove("sembunyi");
+}
+function pesanGalatServer(data, status) {
+  if (data && (data.message || data.msg || data.error_description)) {
+    return data.message || data.msg || data.error_description;
+  }
+  return "Permintaan gagal (kode " + status + "). Coba lagi ya.";
+}
+
+/* ---------- Panggilan Supabase ---------- */
+async function panggil(path, opsi) {
+  opsi = opsi || {};
+  const header = {
+    "apikey": SUPABASE_KEY,
+    "content-type": "application/json"
+  };
+  if (sesi && sesi.access_token) {
+    header["Authorization"] = "Bearer " + sesi.access_token;
+  }
+  const r = await fetch(SUPABASE_URL + path, {
+    method: opsi.method || "GET",
+    headers: header,
+    body: opsi.body === undefined ? undefined : JSON.stringify(opsi.body)
+  });
+  let data = null;
+  const teks = await r.text();
+  if (teks) { try { data = JSON.parse(teks); } catch (e) { data = teks; } }
+  if (r.status === 401 && sesi && sesi.refresh_token && !opsi.tanpaSegar) {
+    const ok = await segarkanSesi();
+    if (ok) return panggil(path, Object.assign({}, opsi, { tanpaSegar: true }));
+  }
+  if (!r.ok) throw new Error(pesanGalatServer(data, r.status));
+  return data;
+}
+function rpc(nama, body) {
+  return panggil("/rest/v1/rpc/" + nama, { method: "POST", body: body || {} });
+}
+
+function simpanSesi() {
+  if (sesi) localStorage.setItem("grup-muse-sesi", JSON.stringify(sesi));
+  else localStorage.removeItem("grup-muse-sesi");
+}
+function muatSesi() {
+  try { sesi = JSON.parse(localStorage.getItem("grup-muse-sesi") || "null"); }
+  catch (e) { sesi = null; }
+}
+async function segarkanSesi() {
+  try {
+    const d = await panggil("/auth/v1/token?grant_type=refresh_token", {
+      method: "POST", tanpaSegar: true,
+      body: { refresh_token: sesi.refresh_token }
+    });
+    sesi = { access_token: d.access_token, refresh_token: d.refresh_token,
+             user: d.user };
+    simpanSesi();
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ---------- Layar ---------- */
+function tunjukkanLayar(nama) {
+  ["auth", "utama", "ruang", "info", "bayar"].forEach(l =>
+    $("layar-" + l).classList.toggle("sembunyi", nama !== l));
+  const layarPenuh = ["ruang", "info", "bayar"].includes(nama);
+  $("kepala-aplikasi").classList.toggle("sembunyi", layarPenuh);
+  $("bar-cari").classList.add("sembunyi");
+  $("menu-utama").classList.add("sembunyi");
+  $("kepala-akun").classList.toggle("sembunyi", !sesi);
+  if (sesi) $("kepala-email").textContent = sesi.user.email;
+  if (nama !== "ruang") berhentiPoll();
+  window.scrollTo(0, 0);
+}
+function terbaca() {
+  try { return JSON.parse(localStorage.getItem("grup-muse-terbaca") || "{}"); }
+  catch (e) { return {}; }
+}
+function tandaiTerbaca(ruangId, idPesan) {
+  const t = terbaca();
+  t[ruangId] = Math.max(t[ruangId] || 0, idPesan || 0);
+  localStorage.setItem("grup-muse-terbaca", JSON.stringify(t));
+}
+
+async function masukKeUtama() {
+  tunjukkanLayar("utama");
+  await muatRuangSaya();
+  const admin = sesi.user.email === EMAIL_ADMIN;
+  $("menu-admin").classList.toggle("sembunyi", !admin);
+  $("panel-admin").classList.toggle("sembunyi", !admin);
+  if (admin) muatPanelAdmin();
+}
+
+/* ---------- Auth ---------- */
+function aturModeAuth(mode) {
+  modeAuth = mode;
+  $("tab-masuk").classList.toggle("aktif", mode === "masuk");
+  $("tab-daftar").classList.toggle("aktif", mode === "daftar");
+  $("btn-auth").textContent = mode === "masuk" ? "Masuk" : "Daftar & masuk";
+  $("auth-sandi").autocomplete =
+    mode === "masuk" ? "current-password" : "new-password";
+  tampilGalat("auth-galat", "");
+}
+async function kirimAuth(ev) {
+  ev.preventDefault();
+  tampilGalat("auth-galat", "");
+  tampilGalat("auth-sukses", "");
+  const email = $("auth-email").value.trim();
+  const sandi = $("auth-sandi").value;
+  const btn = $("btn-auth");
+  btn.disabled = true;
+  try {
+    const path = modeAuth === "daftar"
+      ? "/auth/v1/signup"
+      : "/auth/v1/token?grant_type=password";
+    const d = await panggil(path, {
+      method: "POST", tanpaSegar: true,
+      body: { email: email, password: sandi }
+    });
+    if (d && d.access_token) {
+      sesi = { access_token: d.access_token,
+               refresh_token: d.refresh_token, user: d.user };
+      simpanSesi();
+      await masukKeUtama();
+    } else {
+      // Konfirmasi email menyala di proyek: akun dibuat, belum masuk.
+      tampilGalat("auth-sukses",
+        "Akun dibuat. Cek email untuk konfirmasi, lalu masuk di sini.");
+      aturModeAuth("masuk");
+    }
+  } catch (e) {
+    tampilGalat("auth-galat", e.message);
+  } finally { btn.disabled = false; }
+}
+async function keluar() {
+  berhentiPoll();
+  try { await panggil("/auth/v1/logout", { method: "POST", body: {} }); }
+  catch (e) { /* sesi lokal tetap dibersihkan */ }
+  sesi = null; ruangSaya = []; ruangAktif = null;
+  simpanSesi();
+  tunjukkanLayar("auth");
+}
+
+/* ---------- Daftar ruang saya ---------- */
+async function muatRuangSaya() {
+  tampilGalat("utama-galat", "");
+  try {
+    const baris = await panggil(
+      "/rest/v1/gm_anggota?select=id,jenis,peran,nama_tampil,ruang_id," +
+      "gm_ruang(id,nama,avatar_teks,pemilik_id,pemilik_email,paket,aktif," +
+      "mulai_pada,berakhir_pada,dibuat_pada)" +
+      "&user_id=eq." + sesi.user.id + "&order=dibuat_pada.asc");
+    ruangSaya = (baris || []).filter(b => b.gm_ruang)
+      .map(b => ({ anggota: b, ruang: b.gm_ruang, terakhir: null, belum: 0 }));
+    if (ruangSaya.length) {
+      try {
+        const ids = ruangSaya.map(r => r.ruang.id).join(",");
+        const pesan = await panggil(
+          "/rest/v1/gm_pesan?select=id,ruang_id,anggota_id,jenis_pesan,isi," +
+          "nama_file,dibuat_pada&ruang_id=in.(" + ids + ")" +
+          "&order=id.desc&limit=300");
+        const t = terbaca();
+        for (const r of ruangSaya) {
+          const milik = (pesan || []).filter(x => x.ruang_id === r.ruang.id);
+          r.terakhir = milik[0] || null;
+          r.belum = milik.filter(x =>
+            x.id > (t[r.ruang.id] || 0) && x.anggota_id !== r.anggota.id).length;
+        }
+        ruangSaya.sort((a, b) =>
+          new Date(b.terakhir ? b.terakhir.dibuat_pada : b.ruang.dibuat_pada) -
+          new Date(a.terakhir ? a.terakhir.dibuat_pada : a.ruang.dibuat_pada));
+      } catch (e) { /* cuplikan gagal tidak menghalangi daftar */ }
+    }
+    gambarDaftarRuang();
+  } catch (e) {
+    $("daftar-ruang").innerHTML = "";
+    tampilGalat("utama-galat",
+      "Gagal memuat ruang: " + e.message +
+      "\n(Kalau tabel wAI belum dibuat di Supabase, " +
+      "pengelola perlu menjalankan SQL-nya dulu.)");
+  }
+}
+function lencanaPaket(ruang) {
+  const p = infoPaket(ruang.paket);
+  if (!ruangMasihAktif(ruang)) {
+    return '<span class="lencana mati">' + esc(p.label) + " · " +
+      esc(teksSisa(ruang)) + "</span>";
+  }
+  return '<span class="lencana ' + p.kelas + '">' + esc(p.label) +
+    "</span> <span class='redup kecil'>" + esc(teksSisa(ruang)) + "</span>";
+}
+function jamSingkat(iso) {
+  const d = new Date(iso), kini = new Date();
+  const jam = d.toLocaleTimeString("id-ID",
+    { hour: "2-digit", minute: "2-digit" }).replace(":", ".");
+  if (d.toDateString() === kini.toDateString()) return jam;
+  const kemarin = new Date(kini); kemarin.setDate(kini.getDate() - 1);
+  if (d.toDateString() === kemarin.toDateString()) return "Kemarin";
+  return d.toLocaleDateString("id-ID",
+    { day: "numeric", month: "numeric", year: "2-digit" });
+}
+function teksCuplikan(r) {
+  const p = r.terakhir;
+  if (!p) return "Belum ada pesan — sapa grupnya 👋";
+  const awalan = p.anggota_id === r.anggota.id ? "✓✓ " : "";
+  if (p.jenis_pesan === "gambar") return awalan + "📷 Foto" + (p.isi ? " · " + p.isi : "");
+  if (p.jenis_pesan === "file") return awalan + "📄 " + (p.nama_file || "File");
+  return awalan + (p.isi || "");
+}
+function gambarDaftarRuang() {
+  const wadah = $("daftar-ruang");
+  const tampil = ruangSaya.filter(r =>
+    r.ruang.nama.toLowerCase().includes(saringCari.toLowerCase()));
+  if (!ruangSaya.length) {
+    wadah.innerHTML = '<div class="kosong">Belum ada grup.<br>' +
+      'Ketuk tombol <b>+</b> untuk buat grup pertamamu ' +
+      '(gratis 3 hari untuk pengguna baru), atau gabung pakai kode ' +
+      'undangan dari menu ⋮.</div>';
+    return;
+  }
+  if (!tampil.length) {
+    wadah.innerHTML = '<div class="kosong">Tidak ada grup bernama itu.</div>';
+    return;
+  }
+  wadah.innerHTML = tampil.map(r => {
+    const i = ruangSaya.indexOf(r);
+    const p = infoPaket(r.ruang.paket);
+    const aktif = ruangMasihAktif(r.ruang);
+    return '<button type="button" class="chat-item" data-buka="' + i + '">' +
+      '<span class="avatar">' + esc(r.ruang.avatar_teks || "💬") + "</span>" +
+      '<span class="tengah">' +
+        '<span class="baris-atas"><span class="nama">' + esc(r.ruang.nama) +
+          '</span><span class="jam' + (r.belum ? " belum" : "") + '">' +
+          esc(jamSingkat(r.terakhir ? r.terakhir.dibuat_pada
+                                     : r.ruang.dibuat_pada)) + "</span></span>" +
+        '<span class="baris-bawah"><span class="cuplikan">' +
+          esc(teksCuplikan(r)) + "</span>" +
+          '<span class="lencana ' + (aktif ? p.kelas : "mati") + '">' +
+            esc(p.label) + (aktif ? "" : " · habis") + "</span>" +
+          (r.belum ? '<span class="badge-belum">' + r.belum + "</span>" : "") +
+        "</span></span></button>";
+  }).join("");
+  wadah.querySelectorAll("[data-buka]").forEach(btn => {
+    btn.addEventListener("click", () =>
+      bukaRuang(ruangSaya[Number(btn.dataset.buka)]));
+  });
+}
+
+/* ---------- Buat & gabung ruang ---------- */
+async function buatRuang(ev) {
+  ev.preventDefault();
+  tampilGalat("utama-galat", "");
+  try {
+    await rpc("gm_buat_ruang", {
+      p_nama: $("buat-nama").value.trim(),
+      p_nama_tampil: $("buat-tampil").value.trim()
+    });
+    $("form-buat").reset();
+    await muatRuangSaya();
+  } catch (e) { tampilGalat("utama-galat", e.message); }
+}
+async function gabungRuang(ev) {
+  ev.preventDefault();
+  tampilGalat("utama-galat", "");
+  try {
+    await rpc("gm_gabung_ruang", {
+      p_kode: $("gabung-kode").value.trim(),
+      p_nama_tampil: $("gabung-tampil").value.trim(),
+      p_jenis: $("gabung-jenis").value
+    });
+    $("form-gabung").reset();
+    await muatRuangSaya();
+  } catch (e) { tampilGalat("utama-galat", e.message); }
+}
+
+/* ---------- Panel pengelola ---------- */
+async function muatPengajuan() {
+  const wadah = $("daftar-pengajuan");
+  try {
+    const baris = await panggil(
+      "/rest/v1/gm_pembayaran?select=id,ruang_id,paket,nominal," +
+      "promo_pembelian_pertama," +
+      "nama_pengirim,bukti_path,status,dibuat_pada,gm_ruang(nama,pemilik_email)" +
+      "&status=eq.menunggu&order=dibuat_pada.asc");
+    if (!baris || !baris.length) {
+      wadah.innerHTML = '<p class="redup">Tidak ada pengajuan menunggu. 🎉</p>';
+      return;
+    }
+    wadah.innerHTML = baris.map(b =>
+      '<div class="admin-item">' +
+        "<b>" + esc(b.gm_ruang ? b.gm_ruang.nama : "(grup)") + "</b> — " +
+        esc(infoPaket(b.paket).label) + " · " +
+        formatRupiah(b.nominal) +
+        (b.promo_pembelian_pertama
+          ? '<span class="lencana-promo">Pembelian pertama -50%</span>'
+          : "") + "<br>" +
+        '<span class="redup kecil">Pengirim: <b>' + esc(b.nama_pengirim) +
+        "</b> · " + esc(b.gm_ruang ? b.gm_ruang.pemilik_email : "") +
+        " · " + esc(new Date(b.dibuat_pada).toLocaleString("id-ID")) +
+        "</span>" +
+        '<div class="baris" style="margin-top:9px">' +
+          '<button type="button" class="btn ringan" data-bukti="' +
+            esc(b.bukti_path) + '">Lihat bukti</button>' +
+          '<button type="button" class="btn" data-setujui="' + b.id +
+            '" style="padding:8px 16px;font-size:13.5px">Setujui &amp; aktifkan</button>' +
+          '<button type="button" class="btn bahaya" data-tolak="' + b.id +
+            '">Tolak</button>' +
+        "</div></div>").join("");
+    wadah.querySelectorAll("[data-bukti]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        try {
+          window.open(await urlTandaTangan(btn.dataset.bukti, "gm-bukti"),
+            "_blank");
+        } catch (e) { tampilGalat("utama-galat", "Gagal membuka bukti: " + e.message); }
+      });
+    });
+    wadah.querySelectorAll("[data-setujui]").forEach(btn => {
+      btn.addEventListener("click", () =>
+        prosesPengajuan("gm_setujui_pembayaran", btn));
+    });
+    wadah.querySelectorAll("[data-tolak]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (confirm("Tolak pengajuan pembayaran ini?"))
+          prosesPengajuan("gm_tolak_pembayaran", btn);
+      });
+    });
+  } catch (e) {
+    wadah.innerHTML = '<p class="redup">Gagal memuat pengajuan: ' +
+      esc(e.message) + "</p>";
+  }
+}
+async function prosesPengajuan(rpcNama, btn) {
+  btn.disabled = true;
+  try {
+    await rpc(rpcNama, {
+      p_pembayaran: btn.dataset.setujui || btn.dataset.tolak });
+    await muatPengajuan(); await muatPanelAdmin(); await muatRuangSaya();
+  } catch (e) { tampilGalat("utama-galat", e.message); btn.disabled = false; }
+}
+async function muatPanelAdmin() {
+  muatPengajuan();
+  try {
+    const baris = await panggil(
+      "/rest/v1/gm_ruang?select=id,nama,avatar_teks,pemilik_email,paket," +
+      "aktif,berakhir_pada,dibuat_pada,gm_anggota(count)" +
+      "&order=dibuat_pada.desc");
+    const wadah = $("daftar-admin");
+    if (!baris || !baris.length) {
+      wadah.innerHTML = '<p class="redup">Belum ada ruang pembeli.</p>';
+      return;
+    }
+    wadah.innerHTML = baris.map(r => {
+      const jumlah = r.gm_anggota && r.gm_anggota[0]
+        ? r.gm_anggota[0].count : "?";
+      return '<div class="admin-item">' +
+        '<div class="baris"><span class="avatar" style="width:38px;height:38px;' +
+          'font-size:17px;border-radius:11px">' + esc(r.avatar_teks || "💬") +
+          '</span><span class="tumbuh"><b>' + esc(r.nama) + "</b><br>" +
+          '<span class="redup kecil">' + esc(r.pemilik_email || "-") +
+          " · " + jumlah + " anggota</span></span></div>" +
+        '<div style="margin:8px 0">' + lencanaPaket(r) +
+          ' <span class="redup kecil">berakhir ' +
+          esc(new Date(r.berakhir_pada).toLocaleDateString("id-ID")) +
+          "</span></div>" +
+        '<div class="baris">' +
+          '<button type="button" class="btn ringan" data-aktif="tujuh_hari" ' +
+            'data-ruang="' + r.id + '">Aktifkan/perpanjang 7 hari</button>' +
+          '<button type="button" class="btn ringan" data-aktif="premium" ' +
+            'data-ruang="' + r.id + '">Premium 30 hari</button>' +
+          (r.aktif
+            ? '<button type="button" class="btn bahaya" data-nonaktif="' +
+              r.id + '">Nonaktifkan</button>' : "") +
+        "</div></div>";
+    }).join("");
+    wadah.querySelectorAll("[data-aktif]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        try {
+          await rpc("gm_aktivasi_paket", {
+            p_ruang: btn.dataset.ruang, p_paket: btn.dataset.aktif });
+          await muatPanelAdmin(); await muatRuangSaya();
+        } catch (e) { tampilGalat("utama-galat", e.message); }
+        btn.disabled = false;
+      });
+    });
+    wadah.querySelectorAll("[data-nonaktif]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("Nonaktifkan ruang ini? Anggota masih bisa membaca, " +
+                     "tapi tidak bisa kirim pesan.")) return;
+        btn.disabled = true;
+        try {
+          await rpc("gm_nonaktifkan_ruang", { p_ruang: btn.dataset.nonaktif });
+          await muatPanelAdmin(); await muatRuangSaya();
+        } catch (e) { tampilGalat("utama-galat", e.message); }
+        btn.disabled = false;
+      });
+    });
+  } catch (e) {
+    $("daftar-admin").innerHTML =
+      '<p class="redup">Gagal memuat: ' + esc(e.message) + "</p>";
+  }
+}
+
+/* ---------- Ruang chat ---------- */
+function sayaPemilik() {
+  return ruangAktif && sesi && ruangAktif.ruang.pemilik_id === sesi.user.id;
+}
+async function bukaRuang(entri) {
+  ruangAktif = { ruang: entri.ruang, saya: entri.anggota,
+                 anggota: [], idTerakhir: 0,
+                 tanggalTerakhir: "", pengirimTerakhir: "" };
+  tunjukkanLayar("ruang");
+  $("menu-ruang").classList.add("sembunyi");
+  $("menu-lampiran").classList.add("sembunyi");
+  $("token-hasil").innerHTML = "";
+  $("kode-tampil").textContent = "";
+  tampilGalat("atur-galat", ""); tampilGalat("atur-sukses", "");
+  tampilGalat("kirim-galat", "");
+  gambarKepalaRuang();
+  $("daftar-pesan").innerHTML = '<p class="redup">Memuat pesan…</p>';
+  await muatAnggota();
+  await muatPesan(true);
+  tandaiTerbaca(ruangAktif.ruang.id, ruangAktif.idTerakhir);
+  mulaiPoll();
+}
+function gambarKepalaRuang() {
+  const r = ruangAktif.ruang;
+  const p = infoPaket(r.paket);
+  const aktif = ruangMasihAktif(r);
+  $("ruang-avatar").textContent = r.avatar_teks || "💬";
+  $("ruang-nama").textContent = r.nama;
+  const namaAnggota = ruangAktif.anggota.map(a => a.nama_tampil);
+  $("ruang-info").textContent = namaAnggota.length
+    ? namaAnggota.slice(0, 4).join(", ") +
+      (namaAnggota.length > 4 ? ", +" + (namaAnggota.length - 4) : "")
+    : p.label + " · " + teksSisa(r);
+  $("atur-nama").value = r.nama;
+  $("atur-avatar").value = r.avatar_teks || "";
+  $("ket-gambar").textContent = p.bisaGambar ? "maks 2 MB" : "🔒 mulai paket 7 hari";
+  $("ket-file").textContent = p.bisaFile ? "maks 5 MB" : "🔒 khusus Premium";
+  $("input-pesan").disabled = !aktif;
+  $("btn-kirim").disabled = !aktif;
+  $("input-pesan").placeholder = aktif ? "Ketik pesan" : "Grup kedaluwarsa";
+  const peringatan = $("ruang-peringatan");
+  const tombolBayar = sayaPemilik()
+    ? ' <button type="button" id="btn-bayar-banner">Perpanjang / Upgrade</button>'
+    : " Minta pemilik grup memperpanjang paketnya.";
+  if (!aktif) {
+    peringatan.innerHTML = "🔒 Paket grup ini " + esc(teksSisa(r)) +
+      ". Pesan lama masih bisa dibaca, tapi tidak bisa kirim pesan baru." +
+      tombolBayar;
+    peringatan.classList.remove("sembunyi");
+  } else if (sisaHari(r.berakhir_pada) <= 1) {
+    peringatan.innerHTML = "⏰ Paket grup ini berakhir hari ini." + tombolBayar;
+    peringatan.classList.remove("sembunyi");
+  } else {
+    peringatan.classList.add("sembunyi");
+    peringatan.innerHTML = "";
+  }
+  const bb = $("btn-bayar-banner");
+  if (bb) bb.addEventListener("click", bukaBayar);
+}
+function gambarInfoGrup() {
+  const r = ruangAktif.ruang;
+  const p = infoPaket(r.paket);
+  $("info-avatar").textContent = r.avatar_teks || "💬";
+  $("info-nama").textContent = r.nama;
+  $("info-sub").textContent = "Grup · " + ruangAktif.anggota.length +
+    " anggota";
+  $("info-paket").innerHTML = lencanaPaket(r) +
+    ' <span class="redup kecil">berakhir ' +
+    esc(new Date(r.berakhir_pada).toLocaleDateString("id-ID",
+      { day: "numeric", month: "long", year: "numeric" })) + "</span>";
+  $("judul-anggota").textContent = ruangAktif.anggota.length +
+    " anggota (maks " + p.maksAnggota + " paket " + p.label + ")";
+  $("btn-upgrade-info").classList.toggle("sembunyi", !sayaPemilik());
+  $("seksi-pemilik").classList.toggle("sembunyi", !sayaPemilik());
+}
+function bukaInfo() {
+  if (!ruangAktif) return;
+  $("menu-ruang").classList.add("sembunyi");
+  gambarInfoGrup();
+  tunjukkanLayar("info");
+}
+
+async function muatAnggota() {
+  try {
+    const baris = await panggil(
+      "/rest/v1/gm_anggota?select=id,user_id,nama_tampil,jenis,peran," +
+      "token_aktif&ruang_id=eq." + ruangAktif.ruang.id +
+      "&order=dibuat_pada.asc");
+    ruangAktif.anggota = baris || [];
+    gambarKepalaRuang();
+    gambarInfoGrup();
+    const p = infoPaket(ruangAktif.ruang.paket);
+    $("daftar-anggota").innerHTML =
+      '<p class="redup kecil">' + ruangAktif.anggota.length + " dari maks " +
+      p.maksAnggota + " anggota</p>" +
+      ruangAktif.anggota.map(a =>
+        '<div class="anggota-item">' +
+          '<span class="avatar">' + (a.jenis === "muse" ? "🤖" : "🙂") +
+            "</span>" +
+          '<span class="tumbuh"><span class="nama">' + esc(a.nama_tampil) +
+            "</span><br>" +
+          '<span class="lencana jenis">' +
+            (a.jenis === "muse" ? "Muse" : "Manusia") + "</span>" +
+          (a.peran === "pemilik"
+            ? '<span class="lencana tujuh">Pemilik</span>' : "") +
+          (a.jenis === "muse"
+            ? '<span class="redup kecil">token: ' +
+              (a.token_aktif ? "aktif" : "belum ada") + "</span>" : "") +
+          "</span>" +
+          (sayaPemilik() && a.jenis === "muse"
+            ? '<span class="aksi">' +
+              '<button type="button" class="btn ringan" data-token="' + a.id +
+                '">' + (a.token_aktif ? "Buat token baru" : "Buat token") +
+                "</button>" +
+              (a.token_aktif
+                ? '<button type="button" class="btn bahaya" data-cabut="' +
+                  a.id + '">Cabut</button>' : "") +
+              "</span>" : "") +
+        "</div>").join("");
+    $("daftar-anggota").querySelectorAll("[data-token]").forEach(btn => {
+      btn.addEventListener("click", () => buatToken(btn.dataset.token));
+    });
+    $("daftar-anggota").querySelectorAll("[data-cabut]").forEach(btn => {
+      btn.addEventListener("click", () => cabutToken(btn.dataset.cabut));
+    });
+  } catch (e) {
+    $("daftar-anggota").innerHTML =
+      '<p class="redup">Gagal memuat anggota: ' + esc(e.message) + "</p>";
+  }
+}
+function namaAnggota(id) {
+  const a = ruangAktif.anggota.find(x => x.id === id);
+  return a ? a : { nama_tampil: "Anggota", jenis: "manusia" };
+}
+async function urlTandaTangan(path, bucket) {
+  bucket = bucket || "gm-lampiran";
+  const kunci = bucket + "/" + path;
+  const cache = cacheTandaTangan[kunci];
+  if (cache && cache.sampai > Date.now()) return cache.url;
+  const d = await panggil(
+    "/storage/v1/object/sign/" + bucket + "/" +
+    path.split("/").map(encodeURIComponent).join("/"),
+    { method: "POST", body: { expiresIn: 3600 } });
+  const url = SUPABASE_URL + "/storage/v1" + d.signedURL;
+  cacheTandaTangan[kunci] = { url: url, sampai: Date.now() + 50 * 60000 };
+  return url;
+}
+const WARNA_NAMA = ["#e91e63", "#9c27b0", "#3f51b5", "#009688",
+  "#ff5722", "#795548", "#607d8b", "#c2185b"];
+function warnaNama(nama) {
+  let h = 0;
+  for (const c of String(nama)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return WARNA_NAMA[h % WARNA_NAMA.length];
+}
+function labelTanggal(d) {
+  const kini = new Date();
+  if (d.toDateString() === kini.toDateString()) return "Hari ini";
+  const kemarin = new Date(kini); kemarin.setDate(kini.getDate() - 1);
+  if (d.toDateString() === kemarin.toDateString()) return "Kemarin";
+  return d.toLocaleDateString("id-ID",
+    { day: "numeric", month: "long", year: "numeric" });
+}
+function gambarPesan(p) {
+  const pengirim = namaAnggota(p.anggota_id);
+  const milikSaya = ruangAktif.saya && p.anggota_id === ruangAktif.saya.id;
+  const tgl = new Date(p.dibuat_pada);
+  const kunciTgl = tgl.toDateString();
+  let html = "";
+  if (kunciTgl !== ruangAktif.tanggalTerakhir) {
+    ruangAktif.tanggalTerakhir = kunciTgl;
+    ruangAktif.pengirimTerakhir = "";
+    html += '<div class="pemisah-tanggal">' + esc(labelTanggal(tgl)) + "</div>";
+  }
+  const grupBaru = ruangAktif.pengirimTerakhir !== p.anggota_id;
+  ruangAktif.pengirimTerakhir = p.anggota_id;
+  const jam = tgl.toLocaleTimeString("id-ID",
+    { hour: "2-digit", minute: "2-digit" }).replace(":", ".");
+  let isi = "";
+  if (p.jenis_pesan === "gambar" && p.lampiran_path) {
+    isi = '<img alt="Gambar dari ' + esc(pengirim.nama_tampil) +
+      '" data-lampiran="' + esc(p.lampiran_path) + '">';
+  } else if (p.jenis_pesan === "file" && p.lampiran_path) {
+    isi = '<a class="berkas" href="#" data-unduh="' + esc(p.lampiran_path) +
+      '">📄 ' + esc(p.nama_file || "file") + "</a>" +
+      ' <span class="kecil">(' + esc(formatUkuran(p.ukuran_bytes)) + ")</span>";
+  }
+  if (p.isi) isi += (isi ? "<br>" : "") + esc(p.isi);
+  const kepala = (!milikSaya && grupBaru)
+    ? '<div class="pengirim" style="color:' + warnaNama(pengirim.nama_tampil) +
+      '">' + esc(pengirim.nama_tampil) +
+      (pengirim.jenis === "muse"
+        ? ' <span class="lencana jenis">Muse</span>' : "") + "</div>"
+    : "";
+  html += '<div class="pesan' + (milikSaya ? " saya" : "") +
+    (grupBaru ? " grup-baru" : "") + '">' +
+    '<div class="gelembung">' + kepala + isi +
+    '<span class="meta">' + esc(jam) +
+    (milikSaya ? '<span class="centang">✓✓</span>' : "") +
+    "</span></div></div>";
+  return html;
+}
+async function pasangLampiran(wadah) {
+  const gambar = wadah.querySelectorAll("img[data-lampiran]");
+  for (const img of gambar) {
+    try { img.src = await urlTandaTangan(img.dataset.lampiran); }
+    catch (e) { img.alt = "Gambar gagal dimuat"; }
+  }
+  wadah.querySelectorAll("a[data-unduh]").forEach(a => {
+    a.addEventListener("click", async ev => {
+      ev.preventDefault();
+      try { window.open(await urlTandaTangan(a.dataset.unduh), "_blank"); }
+      catch (e) { tampilGalat("kirim-galat", "Gagal membuka file: " + e.message); }
+    });
+  });
+}
+async function muatPesan(awal) {
+  if (!ruangAktif) return;
+  try {
+    let path;
+    if (awal) {
+      path = "/rest/v1/gm_pesan?select=*&ruang_id=eq." + ruangAktif.ruang.id +
+        "&order=id.desc&limit=100";
+    } else {
+      path = "/rest/v1/gm_pesan?select=*&ruang_id=eq." + ruangAktif.ruang.id +
+        "&id=gt." + ruangAktif.idTerakhir + "&order=id.asc&limit=100";
+    }
+    const baris = await panggil(path);
+    if (!baris || !baris.length) {
+      if (awal) $("daftar-pesan").innerHTML =
+        '<div class="pemisah-tanggal">Hari ini</div>' +
+        '<p class="redup" style="text-align:center">Belum ada pesan. ' +
+        "Sapa dulu grupnya 👋</p>";
+      return;
+    }
+    const urut = awal ? baris.slice().reverse() : baris;
+    const wadah = $("daftar-pesan");
+    if (awal) {
+      wadah.innerHTML = "";
+      ruangAktif.tanggalTerakhir = "";
+      ruangAktif.pengirimTerakhir = "";
+    }
+    const dekatBawah = wadah.scrollHeight - wadah.scrollTop -
+      wadah.clientHeight < 160;
+    const potongan = document.createElement("div");
+    potongan.style.display = "contents";
+    potongan.innerHTML = urut.map(gambarPesan).join("");
+    wadah.appendChild(potongan);
+    ruangAktif.idTerakhir = Math.max(ruangAktif.idTerakhir,
+      urut[urut.length - 1].id);
+    await pasangLampiran(potongan);
+    tandaiTerbaca(ruangAktif.ruang.id, ruangAktif.idTerakhir);
+    if (awal || dekatBawah) wadah.scrollTop = wadah.scrollHeight;
+  } catch (e) {
+    if (awal) $("daftar-pesan").innerHTML =
+      '<p class="redup">Gagal memuat pesan: ' + esc(e.message) + "</p>";
+  }
+}
+function mulaiPoll() {
+  berhentiPoll();
+  timerPoll = setInterval(() => {
+    if (!ruangAktif) return;
+    // Hemat: terlihat cek 5 detik, di latar 30 detik,
+    // dan hanya mengambil pesan baru (id > terakhir).
+    const jeda = document.visibilityState === "visible" ? 5000 : 30000;
+    if (!mulaiPoll.terakhir || Date.now() - mulaiPoll.terakhir >= jeda) {
+      mulaiPoll.terakhir = Date.now();
+      muatPesan(false);
+    }
+  }, 1000);
+}
+function berhentiPoll() {
+  if (timerPoll) { clearInterval(timerPoll); timerPoll = null; }
+}
+
+/* ---------- Kirim pesan & lampiran ---------- */
+async function kirimTeks() {
+  const isi = $("input-pesan").value.trim();
+  if (!isi || !ruangAktif) return;
+  const alasan = alasanTidakBolehKirim(ruangAktif.ruang, "teks", 0);
+  if (alasan) { tampilGalat("kirim-galat", alasan); return; }
+  tampilGalat("kirim-galat", "");
+  $("btn-kirim").disabled = true;
+  try {
+    await rpc("gm_kirim_pesan", {
+      p_ruang: ruangAktif.ruang.id, p_jenis: "teks", p_isi: isi });
+    $("input-pesan").value = "";
+    await muatPesan(false);
+  } catch (e) { tampilGalat("kirim-galat", e.message); }
+  $("btn-kirim").disabled = !ruangMasihAktif(ruangAktif.ruang);
+}
+async function kirimLampiran(berkas, jenis) {
+  if (!berkas || !ruangAktif) return;
+  const alasan = alasanTidakBolehKirim(ruangAktif.ruang, jenis, berkas.size);
+  if (alasan) { tampilGalat("kirim-galat", alasan); return; }
+  if (jenis === "gambar" && berkas.type.indexOf("image/") !== 0) {
+    tampilGalat("kirim-galat", "Berkas itu bukan gambar."); return;
+  }
+  tampilGalat("kirim-galat", "");
+  const namaAman = berkas.name.replace(/[^\w.\-]+/g, "_").slice(-80);
+  const path = ruangAktif.ruang.id + "/" + ruangAktif.saya.id + "/" +
+    jenis + "/" + Date.now() + "-" + namaAman;
+  try {
+    const r = await fetch(
+      SUPABASE_URL + "/storage/v1/object/gm-lampiran/" +
+      path.split("/").map(encodeURIComponent).join("/"),
+      { method: "POST",
+        headers: { "apikey": SUPABASE_KEY,
+                   "Authorization": "Bearer " + sesi.access_token,
+                   "content-type": berkas.type || "application/octet-stream",
+                   "x-upsert": "false" },
+        body: berkas });
+    if (!r.ok) {
+      let d = null; try { d = await r.json(); } catch (e) {}
+      throw new Error(pesanGalatServer(d, r.status));
+    }
+    await rpc("gm_kirim_pesan", {
+      p_ruang: ruangAktif.ruang.id, p_jenis: jenis,
+      p_isi: $("input-pesan").value.trim() || null,
+      p_lampiran_path: path, p_nama_file: berkas.name,
+      p_ukuran: berkas.size, p_mime: berkas.type || null });
+    $("input-pesan").value = "";
+    await muatPesan(false);
+  } catch (e) { tampilGalat("kirim-galat", "Gagal kirim: " + e.message); }
+}
+
+/* ---------- Pengaturan pemilik & token ---------- */
+async function lihatKode() {
+  try {
+    const kode = await rpc("gm_kode_undangan",
+      { p_ruang: ruangAktif.ruang.id });
+    $("kode-tampil").innerHTML = "Kode: <b>" + esc(kode) + "</b> " +
+      '<button type="button" class="btn ringan" id="btn-salin-kode">' +
+      "Salin</button>";
+    $("btn-salin-kode").addEventListener("click", () => salinTeks(kode));
+    const btnBagikan = document.createElement("button");
+    btnBagikan.type = "button";
+    btnBagikan.className = "btn ringan";
+    btnBagikan.textContent = "Bagikan";
+    btnBagikan.addEventListener("click", async () => {
+      const teks = "Gabung grup \"" + ruangAktif.ruang.nama +
+        "\" di wAI pakai kode undangan: " + kode;
+      if (navigator.share) {
+        try { await navigator.share({ text: teks }); } catch (e) {}
+      } else { salinTeks(teks); }
+    });
+    $("kode-tampil").appendChild(document.createTextNode(" "));
+    $("kode-tampil").appendChild(btnBagikan);
+  } catch (e) { tampilGalat("atur-galat", e.message); }
+}
+async function tambahAnggotaMuse() {
+  tampilGalat("atur-galat", ""); tampilGalat("atur-sukses", "");
+  try {
+    await rpc("gm_tambah_anggota_muse", {
+      p_ruang: ruangAktif.ruang.id,
+      p_nama_tampil: $("tambah-muse-nama").value.trim() });
+    $("tambah-muse-nama").value = "";
+    tampilGalat("atur-sukses",
+      "Anggota Muse ditambah. Buka daftar Anggota untuk membuat tokennya.");
+    await muatAnggota();
+  } catch (e) { tampilGalat("atur-galat", e.message); }
+}
+async function simpanNamaAvatar() {
+  tampilGalat("atur-galat", ""); tampilGalat("atur-sukses", "");
+  try {
+    const d = await rpc("gm_ganti_nama_avatar", {
+      p_ruang: ruangAktif.ruang.id,
+      p_nama: $("atur-nama").value.trim(),
+      p_avatar: $("atur-avatar").value.trim() });
+    ruangAktif.ruang.nama = d.nama;
+    ruangAktif.ruang.avatar_teks = d.avatar_teks;
+    gambarKepalaRuang(); gambarInfoGrup();
+    tampilGalat("atur-sukses", "Nama/avatar grup disimpan.");
+  } catch (e) { tampilGalat("atur-galat", e.message); }
+}
+function teksPanduanMuse(token, namaMuse) {
+  return "Halo " + namaMuse + "! Kamu sekarang anggota grup \"" +
+    ruangAktif.ruang.nama + "\" di wAI.\n\n" +
+    "TOKEN KAMU (rahasia, jangan dibagikan): " + token + "\n" +
+    "Alamat server: " + SUPABASE_URL + "\n" +
+    "Kunci publik: " + SUPABASE_KEY + "\n\n" +
+    "Cek pesan baru (ganti 0 dengan id pesan terakhir yang sudah kamu baca):\n" +
+    "curl -X POST \"" + SUPABASE_URL + "/rest/v1/rpc/gm_muse_poll\" \\\n" +
+    "  -H \"apikey: " + SUPABASE_KEY + "\" \\\n" +
+    "  -H \"Authorization: Bearer " + SUPABASE_KEY + "\" \\\n" +
+    "  -H \"Content-Type: application/json\" \\\n" +
+    "  -d '{\"p_token\":\"" + token + "\",\"p_setelah_id\":0}'\n\n" +
+    "Kirim pesan:\n" +
+    "curl -X POST \"" + SUPABASE_URL + "/rest/v1/rpc/gm_muse_kirim\" \\\n" +
+    "  -H \"apikey: " + SUPABASE_KEY + "\" \\\n" +
+    "  -H \"Authorization: Bearer " + SUPABASE_KEY + "\" \\\n" +
+    "  -H \"Content-Type: application/json\" \\\n" +
+    "  -d '{\"p_token\":\"" + token + "\",\"p_isi\":\"Halo semua!\"}'\n\n" +
+    "Saran: cek tiap 5 menit biar hemat. Simpan id pesan terakhir, " +
+    "jangan balas pesanmu sendiri, dan bersikap sopan di grup.";
+}
+async function buatToken(anggotaId) {
+  const anggota = namaAnggota(anggotaId);
+  try {
+    const token = await rpc("gm_buat_token_muse", { p_anggota: anggotaId });
+    bukaInfo();
+    $("token-hasil").scrollIntoView({ behavior: "smooth" });
+    $("token-hasil").innerHTML =
+      '<div class="peringatan" style="margin-top:12px">Token untuk <b>' +
+      esc(anggota.nama_tampil) + "</b> — tampil sekali ini saja. " +
+      "Salin sekarang dan kirimkan ke Muse tersebut. Token lama " +
+      "(kalau ada) sudah tidak berlaku.</div>" +
+      '<div class="token-kotak" id="token-teks">' + esc(token) + "</div>" +
+      '<div class="baris" style="margin-top:10px">' +
+        '<button type="button" class="btn ringan" id="btn-salin-token">' +
+          "Salin token</button>" +
+        '<button type="button" class="btn ringan" id="btn-salin-panduan">' +
+          "Salin panduan lengkap untuk Muse</button>" +
+      "</div>";
+    $("btn-salin-token").addEventListener("click", () => salinTeks(token));
+    $("btn-salin-panduan").addEventListener("click", () =>
+      salinTeks(teksPanduanMuse(token, anggota.nama_tampil)));
+    await muatAnggota();
+  } catch (e) { tampilGalat("atur-galat", e.message); }
+}
+async function cabutToken(anggotaId) {
+  const anggota = namaAnggota(anggotaId);
+  if (!confirm("Cabut token " + anggota.nama_tampil +
+               "? Muse itu tidak bisa lagi membaca/mengirim ke grup.")) return;
+  try {
+    await rpc("gm_cabut_token_muse", { p_anggota: anggotaId });
+    $("token-hasil").innerHTML = "";
+    await muatAnggota();
+  } catch (e) { tampilGalat("atur-galat", e.message); }
+}
+async function salinTeks(teks) {
+  try {
+    await navigator.clipboard.writeText(teks);
+    tampilGalat("atur-sukses", "Tersalin ✔");
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = teks; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove();
+    tampilGalat("atur-sukses", "Tersalin ✔");
+  }
+}
+
+/* ---------- Pembayaran QRIS ---------- */
+async function bukaBayar() {
+  if (!ruangAktif) return;
+  if (!sayaPemilik()) {
+    tampilGalat("kirim-galat",
+      "Hanya pemilik grup yang bisa perpanjang/upgrade paket.");
+    return;
+  }
+  $("menu-ruang").classList.add("sembunyi");
+  $("bayar-nama-grup").textContent = "Grup: " + ruangAktif.ruang.nama +
+    " (" + infoPaket(ruangAktif.ruang.paket).label + " · " +
+    teksSisa(ruangAktif.ruang) + ")";
+  tampilGalat("bayar-galat", ""); tampilGalat("bayar-sukses", "");
+  pilihPaketBayar(bayarPaket);
+  tunjukkanLayar("bayar");
+  // Status promo ditentukan server dari riwayat pembayaran akun ini.
+  try {
+    promoStatus = await rpc("gm_status_promo", {});
+  } catch (e) { promoStatus = null; }
+  renderPromoBayar();
+  pilihPaketBayar(bayarPaket);
+}
+function promoTersedia() {
+  return !!(promoStatus && promoStatus.promo_tersedia);
+}
+function renderHargaPaket(id, paket) {
+  const el = $(id);
+  if (promoTersedia()) {
+    el.innerHTML = '<span class="harga-coret">' +
+      formatRupiah(HARGA_PAKET[paket]) + '</span>' +
+      '<span class="harga-diskon">' +
+      formatRupiah(HARGA_PROMO[paket]) + "</span>";
+  } else {
+    el.textContent = formatRupiah(HARGA_PAKET[paket]);
+  }
+}
+function renderPromoBayar() {
+  renderHargaPaket("harga-tujuh", "tujuh_hari");
+  renderHargaPaket("harga-premium", "premium");
+  const banner = $("promo-banner");
+  if (promoTersedia()) {
+    banner.innerHTML = '<span class="lencana-promo" ' +
+      'style="margin-left:0">Promo pengguna baru -50%</span><br>' +
+      "Pembelian berbayar pertamamu setengah harga. " +
+      "Berlaku 1x untuk pembelian pertama, pilih salah satu paket.";
+    banner.classList.remove("sembunyi");
+  } else if (promoStatus && promoStatus.promo_terkunci) {
+    banner.textContent = "Diskon pembelian pertama sedang dipakai " +
+      "pengajuan pembayaranmu yang menunggu persetujuan pengelola. " +
+      "Tunggu pengajuan itu diproses dulu ya.";
+    banner.classList.remove("sembunyi");
+  } else {
+    banner.classList.add("sembunyi");
+    banner.textContent = "";
+  }
+}
+function pilihPaketBayar(paket) {
+  bayarPaket = paket;
+  $("pilih-tujuh").classList.toggle("terpilih", paket === "tujuh_hari");
+  $("pilih-premium").classList.toggle("terpilih", paket === "premium");
+  const promo = promoTersedia();
+  const harga = hargaUntuk(paket, promo);
+  const berkas = berkasQris(paket, promo);
+  const tiket = ++qrisTiket;
+  const gambar = $("qris-gambar");
+  const belum = $("qris-belum");
+  const btn = $("btn-bayar");
+  gambar.classList.add("sembunyi");
+  belum.classList.add("sembunyi");
+  btn.disabled = true;
+  btn.textContent = "Memuat QRIS…";
+  const uji = new Image();
+  uji.onload = () => {
+    if (tiket !== qrisTiket) return;
+    gambar.src = berkas;
+    gambar.classList.remove("sembunyi");
+    btn.disabled = false;
+    btn.textContent = "Kirim konfirmasi " + infoPaket(paket).label +
+      " (" + formatRupiah(harga) + ")";
+  };
+  uji.onerror = () => {
+    if (tiket !== qrisTiket) return;
+    // Jangan tampilkan QR nominal normal untuk harga diskon:
+    // nominalnya akan salah. Tunggu gambar QR promo dari pengelola.
+    gambar.removeAttribute("src");
+    belum.textContent = promo
+      ? "QRIS promo " + formatRupiah(harga) + " sedang disiapkan " +
+        "pengelola. Coba lagi nanti ya, jangan bayar pakai QR harga " +
+        "normal untuk promo ini."
+      : "QRIS pembayaran sedang disiapkan pengelola. " +
+        "Coba lagi nanti ya.";
+    belum.classList.remove("sembunyi");
+    btn.disabled = true;
+    btn.textContent = promo
+      ? "QR promo sedang disiapkan"
+      : "QRIS sedang disiapkan";
+  };
+  uji.src = berkas;
+  $("qris-keterangan").textContent = "QRIS " + infoPaket(paket).label +
+    (promo ? " (promo pembelian pertama -50%)" : "") + " — " +
+    formatRupiah(harga) +
+    ". Periksa nama merchant & nominal sebelum membayar.";
+}
+async function kirimPembayaran(ev) {
+  ev.preventDefault();
+  if (!ruangAktif) return;
+  tampilGalat("bayar-galat", ""); tampilGalat("bayar-sukses", "");
+  const nama = $("bayar-nama").value.trim();
+  const berkas = $("bayar-bukti").files[0];
+  if (!nama) { tampilGalat("bayar-galat", "Isi nama pengirim dulu ya."); return; }
+  if (!berkas) { tampilGalat("bayar-galat", "Lampirkan screenshot bukti bayar."); return; }
+  if (berkas.type.indexOf("image/") !== 0) {
+    tampilGalat("bayar-galat", "Bukti bayar harus berupa gambar/screenshot.");
+    return;
+  }
+  if (berkas.size > MAKS_BUKTI) {
+    tampilGalat("bayar-galat",
+      "Screenshot maks 2 MB. Kecilkan dulu gambarnya ya.");
+    return;
+  }
+  const btn = $("btn-bayar");
+  btn.disabled = true;
+  const namaAman = berkas.name.replace(/[^\w.\-]+/g, "_").slice(-80);
+  const path = ruangAktif.ruang.id + "/" + sesi.user.id + "/" +
+    Date.now() + "-" + namaAman;
+  try {
+    const r = await fetch(
+      SUPABASE_URL + "/storage/v1/object/gm-bukti/" +
+      path.split("/").map(encodeURIComponent).join("/"),
+      { method: "POST",
+        headers: { "apikey": SUPABASE_KEY,
+                   "Authorization": "Bearer " + sesi.access_token,
+                   "content-type": berkas.type || "image/jpeg",
+                   "x-upsert": "false" },
+        body: berkas });
+    if (!r.ok) {
+      let d = null; try { d = await r.json(); } catch (e) {}
+      throw new Error(pesanGalatServer(d, r.status));
+    }
+    await rpc("gm_ajukan_pembayaran", {
+      p_ruang: ruangAktif.ruang.id, p_paket: bayarPaket,
+      p_nama_pengirim: nama, p_bukti_path: path });
+    $("form-bayar").reset();
+    tampilGalat("bayar-sukses",
+      "Konfirmasi terkirim ✔ Pengelola akan memeriksa bukti bayarmu " +
+      "dan mengaktifkan paket " + infoPaket(bayarPaket).label +
+      ". Kalau sudah aktif, masa paket grup ini bertambah otomatis.");
+  } catch (e) {
+    tampilGalat("bayar-galat", "Gagal mengirim konfirmasi: " + e.message);
+  } finally { btn.disabled = false; }
+}
+
+/* ---------- Pemasangan kejadian ---------- */
+function mulai() {
+  muatSesi();
+  $("tab-masuk").addEventListener("click", () => aturModeAuth("masuk"));
+  $("tab-daftar").addEventListener("click", () => aturModeAuth("daftar"));
+  $("form-auth").addEventListener("submit", kirimAuth);
+  $("btn-keluar").addEventListener("click", keluar);
+  $("form-buat").addEventListener("submit", buatRuang);
+  $("form-gabung").addEventListener("submit", gabungRuang);
+  // Menu utama + cari + FAB
+  $("btn-menu-utama").addEventListener("click", ev => {
+    ev.stopPropagation();
+    $("menu-utama").classList.toggle("sembunyi");
+  });
+  document.addEventListener("click", ev => {
+    if (!$("menu-utama").contains(ev.target))
+      $("menu-utama").classList.add("sembunyi");
+    if (!$("menu-ruang").contains(ev.target) &&
+        ev.target.id !== "btn-menu-ruang")
+      $("menu-ruang").classList.add("sembunyi");
+    if (!$("menu-lampiran").contains(ev.target) &&
+        ev.target.id !== "btn-lampiran")
+      $("menu-lampiran").classList.add("sembunyi");
+  });
+  const tunjukkanKartu = id => {
+    $("menu-utama").classList.add("sembunyi");
+    ["kartu-buat", "kartu-gabung"].forEach(k =>
+      $(k).classList.toggle("sembunyi", k !== id));
+    $(id).scrollIntoView({ behavior: "smooth" });
+  };
+  $("menu-buat").addEventListener("click", () => tunjukkanKartu("kartu-buat"));
+  $("btn-fab").addEventListener("click", () => tunjukkanKartu("kartu-buat"));
+  $("menu-gabung").addEventListener("click", () => tunjukkanKartu("kartu-gabung"));
+  $("menu-admin").addEventListener("click", () => {
+    $("menu-utama").classList.add("sembunyi");
+    $("panel-admin").scrollIntoView({ behavior: "smooth" });
+    muatPanelAdmin();
+  });
+  $("btn-cari").addEventListener("click", () => {
+    const bar = $("bar-cari");
+    bar.classList.toggle("sembunyi");
+    if (!bar.classList.contains("sembunyi")) $("input-cari").focus();
+    else { saringCari = ""; $("input-cari").value = ""; gambarDaftarRuang(); }
+  });
+  $("input-cari").addEventListener("input", ev => {
+    saringCari = ev.target.value;
+    gambarDaftarRuang();
+  });
+  // Ruang chat
+  $("btn-kembali").addEventListener("click", async () => {
+    berhentiPoll(); ruangAktif = null;
+    tunjukkanLayar("utama");
+    await muatRuangSaya();
+    if (sesi && sesi.user.email === EMAIL_ADMIN) muatPanelAdmin();
+  });
+  $("btn-info-grup").addEventListener("click", bukaInfo);
+  $("ruang-avatar").addEventListener("click", bukaInfo);
+  $("btn-menu-ruang").addEventListener("click", ev => {
+    ev.stopPropagation();
+    $("menu-ruang").classList.toggle("sembunyi");
+  });
+  $("menu-info").addEventListener("click", bukaInfo);
+  $("menu-anggota").addEventListener("click", () => {
+    bukaInfo();
+    $("seksi-anggota").scrollIntoView({ behavior: "smooth" });
+  });
+  $("menu-upgrade").addEventListener("click", bukaBayar);
+  $("btn-kembali-info").addEventListener("click", () => {
+    tunjukkanLayar("ruang");
+    mulaiPoll();
+    const wadah = $("daftar-pesan");
+    wadah.scrollTop = wadah.scrollHeight;
+  });
+  $("btn-upgrade-info").addEventListener("click", bukaBayar);
+  $("btn-kode").addEventListener("click", lihatKode);
+  $("btn-tambah-muse").addEventListener("click", tambahAnggotaMuse);
+  $("btn-simpan-atur").addEventListener("click", simpanNamaAvatar);
+  $("btn-kirim").addEventListener("click", kirimTeks);
+  $("input-pesan").addEventListener("keydown", ev => {
+    if (ev.key === "Enter" && !ev.shiftKey) {
+      ev.preventDefault(); kirimTeks();
+    }
+  });
+  $("btn-lampiran").addEventListener("click", ev => {
+    ev.stopPropagation();
+    $("menu-lampiran").classList.toggle("sembunyi");
+  });
+  $("btn-gambar").addEventListener("click", () => {
+    $("menu-lampiran").classList.add("sembunyi");
+    const alasan = alasanTidakBolehKirim(ruangAktif.ruang, "gambar", 0);
+    if (alasan) {
+      tampilGalat("kirim-galat", alasan);
+      if (sayaPemilik()) bukaBayar();
+      return;
+    }
+    $("input-gambar").click();
+  });
+  $("btn-file").addEventListener("click", () => {
+    $("menu-lampiran").classList.add("sembunyi");
+    const alasan = alasanTidakBolehKirim(ruangAktif.ruang, "file", 0);
+    if (alasan) {
+      tampilGalat("kirim-galat", alasan);
+      if (sayaPemilik()) bukaBayar();
+      return;
+    }
+    $("input-file").click();
+  });
+  $("input-gambar").addEventListener("change", ev => {
+    kirimLampiran(ev.target.files[0], "gambar"); ev.target.value = "";
+  });
+  $("input-file").addEventListener("change", ev => {
+    kirimLampiran(ev.target.files[0], "file"); ev.target.value = "";
+  });
+  // Pembayaran
+  $("pilih-tujuh").addEventListener("click", () => pilihPaketBayar("tujuh_hari"));
+  $("pilih-premium").addEventListener("click", () => pilihPaketBayar("premium"));
+  $("form-bayar").addEventListener("submit", kirimPembayaran);
+  $("btn-kembali-bayar").addEventListener("click", () => {
+    if (ruangAktif) { tunjukkanLayar("ruang"); mulaiPoll(); }
+    else tunjukkanLayar("utama");
+  });
+  if (sesi && sesi.access_token) masukKeUtama();
+  else tunjukkanLayar("auth");
+}
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mulai);
+  } else { mulai(); }
+}
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { PAKET, infoPaket, ruangMasihAktif, sisaHari,
+    teksSisa, alasanTidakBolehKirim, formatUkuran,
+    MAKS_GAMBAR, MAKS_FILE, MAKS_BUKTI, HARGA_PAKET };
+}
+</script>
+</body>
+</html>
