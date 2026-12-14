@@ -881,7 +881,7 @@ function segarkanAkun(){
  if(sudahLogin()){
   status.innerHTML='✅ Masuk sebagai <b>'+esc(emailAkun())+'</b>'
    +(adalahPengelola()?'<br>👑 Ini akun pengelola PartKu. Menu Pengelola muncul di bawah.':'<br>Kamu bisa pasang iklan dan mengelola Iklan Saya.');
-  keluar.style.display='block';form.style.display='none';document.getElementById('btn-lupa').style.display='none';
+  keluar.style.display='block';form.style.display='none';document.getElementById('btn-lupa').style.display='block';
  }else{
   status.textContent='Belum masuk. Daftar baru kalau belum punya akun, atau Masuk kalau sudah punya.';
   keluar.style.display='none';form.style.display='block';document.getElementById('btn-lupa').style.display='block';
@@ -942,7 +942,7 @@ document.getElementById('btn-daftar').onclick=function(){
  }).then(function(){btn.disabled=false;btn.textContent='Daftar Baru';});
 };
 document.getElementById('btn-lupa').onclick=function(){
- var email=document.getElementById('a-email').value.trim().toLowerCase();
+ var email=document.getElementById('a-email').value.trim().toLowerCase()||emailAkun();
  if(!email||email.indexOf('@')<1){pesanAkun('Isi email akunmu dulu di kolom Email di atas, sesudah itu pencet Lupa Password lagi.',false);document.getElementById('a-email').focus();return;}
  var btn=this;btn.disabled=true;btn.textContent='Mengirim link reset...';
  authFetch('recover?redirect_to='+encodeURIComponent('https://orangdesa142.github.io/partku/'),{email:email})
