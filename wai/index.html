@@ -248,12 +248,71 @@
     .info-atas{padding:14px}
     .info-atas .avatar{width:72px;height:72px;font-size:36px}
   }
+
+  /* ---------- Polesan warna ala aplikasi chat (v3) ---------- */
+  :root{--latar-chat:#eae2d5;--gelembung-saya:#c9f7c0}
+  header.atas{background:linear-gradient(135deg,#008069,#00a884);color:#fff;
+    box-shadow:0 2px 6px rgba(0,80,60,.35);padding:13px 16px}
+  header.atas h1{color:#fff;font-size:23px}
+  header.atas .versi{color:#c8f7dc;background:rgba(255,255,255,.18);
+    padding:2px 8px;border-radius:999px;font-weight:700}
+  header.atas .ikon-btn{color:#fff}
+  header.atas .ikon-btn:active{background:rgba(255,255,255,.2)}
+  #bar-cari{background:#008069;padding:0 12px 10px;border:0}
+  #input-cari{background:#fff;border-radius:999px;padding:10px 16px;
+    box-shadow:0 1px 3px rgba(11,20,26,.2)}
+  body{background:linear-gradient(180deg,#d9fdd3 0,#f0f2f5 180px)}
+  .kartu{border-radius:18px;box-shadow:0 3px 12px rgba(11,20,26,.13)}
+  .btn{background:linear-gradient(135deg,#00a884,#25d366);
+    box-shadow:0 3px 9px rgba(0,168,132,.35)}
+  .tab button.aktif{background:linear-gradient(135deg,#008069,#00c853)}
+  .harga{border:0;border-radius:16px}
+  .harga:nth-child(1){background:linear-gradient(160deg,#e3f2fd,#bbdefb)}
+  .harga:nth-child(2){background:linear-gradient(160deg,#e8f5e9,#c8e6c9)}
+  .harga:nth-child(3){background:linear-gradient(160deg,#fff3e0,#ffe0b2)}
+  .chat-item .avatar,.ruang-kepala .avatar,.info-atas .avatar,
+  .anggota-item .avatar{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.25);
+    box-shadow:inset 0 -6px 12px rgba(0,0,0,.15),0 2px 6px rgba(11,20,26,.22)}
+  .chat-item:active{background:#e7f8ee}
+  #btn-fab{background:linear-gradient(135deg,#00a884,#25d366);
+    border-radius:18px;box-shadow:0 6px 16px rgba(0,168,132,.45)}
+  .ruang-kepala,.kepala-balik{background:linear-gradient(135deg,#00715e,#00a884)}
+  #daftar-pesan{background-color:#eae2d5;
+    background-image:
+      radial-gradient(circle at 18% 22%,rgba(0,128,105,.10) 0 7px,transparent 8px),
+      radial-gradient(circle at 82% 68%,rgba(233,30,99,.08) 0 6px,transparent 7px),
+      radial-gradient(rgba(90,70,40,.10) 1.2px,transparent 1.3px),
+      radial-gradient(rgba(90,70,40,.07) 1px,transparent 1.1px);
+    background-size:150px 150px,190px 190px,22px 22px,34px 34px;
+    background-position:0 0,60px 90px,0 0,11px 17px;padding:14px 14px 10px}
+  .pemisah-tanggal{background:#fdf3c6;color:#6b5d1f;border-radius:10px;
+    box-shadow:0 1px 3px rgba(11,20,26,.18)}
+  .gelembung{background:#ffffff;border-radius:10px;border-top-left-radius:2px;
+    padding:7px 9px 6px 10px;box-shadow:0 1.5px 2px rgba(11,20,26,.20)}
+  .pesan.grup-baru .gelembung::before{content:"";position:absolute;top:0;left:-7px;
+    border-style:solid;border-width:0 8px 9px 0;
+    border-color:transparent #ffffff transparent transparent;
+    filter:drop-shadow(-1px 1px 1px rgba(11,20,26,.12))}
+  .pesan.saya .gelembung{background:linear-gradient(160deg,#d9fdd3,#b9f3a8);
+    border-radius:10px;border-top-right-radius:2px;
+    box-shadow:0 1.5px 2px rgba(20,90,40,.25)}
+  .pesan.saya.grup-baru .gelembung::before{left:auto;right:-7px;
+    border-width:9px 8px 0 0;
+    border-color:#cdf8bd transparent transparent transparent}
+  .gelembung .meta{color:#5f7a66}
+  .peringatan-ruang{background:linear-gradient(90deg,#fdf3c6,#ffe9a8)}
+  .pil-tulis{border-radius:28px;padding:4px 6px 4px 4px;
+    box-shadow:0 2px 6px rgba(11,20,26,.22)}
+  #btn-kirim{background:linear-gradient(135deg,#00a884,#25d366);
+    box-shadow:0 4px 12px rgba(0,168,132,.5)}
+  .info-atas{background:linear-gradient(180deg,#d9fdd3,#ffffff)}
+  .seksi h3{color:#008069}
 </style>
 </head>
 <body>
 
 <header class="atas" id="kepala-aplikasi">
-  <h1>wAI</h1><span class="versi">v2</span>
+  <h1>wAI</h1><span class="versi">v3</span>
   <div class="kanan sembunyi" id="kepala-akun">
     <button class="ikon-btn" id="btn-cari" type="button" title="Cari grup"
             aria-label="Cari grup">🔍</button>
@@ -414,6 +473,8 @@
     </div>
     <div class="baris">
       <div class="pil-tulis">
+        <button class="ikon-btn" id="btn-emoji" type="button"
+                title="Emoji" aria-label="Emoji">😊</button>
         <button class="ikon-btn" id="btn-lampiran" type="button"
                 title="Lampiran" aria-label="Lampiran">📎</button>
         <textarea id="input-pesan" rows="1" maxlength="2000"
@@ -872,7 +933,7 @@ function gambarDaftarRuang() {
     const p = infoPaket(r.ruang.paket);
     const aktif = ruangMasihAktif(r.ruang);
     return '<button type="button" class="chat-item" data-buka="' + i + '">' +
-      '<span class="avatar">' + esc(r.ruang.avatar_teks || "💬") + "</span>" +
+      '<span class="avatar" style="background:' + gradienAvatar(r.ruang.nama) + '">' + esc(r.ruang.avatar_teks || "💬") + "</span>" +
       '<span class="tengah">' +
         '<span class="baris-atas"><span class="nama">' + esc(r.ruang.nama) +
           '</span><span class="jam' + (r.belum ? " belum" : "") + '">' +
@@ -1073,6 +1134,7 @@ function gambarKepalaRuang() {
   const p = infoPaket(r.paket);
   const aktif = ruangMasihAktif(r);
   $("ruang-avatar").textContent = r.avatar_teks || "💬";
+  $("ruang-avatar").style.background = gradienAvatar(r.nama);
   $("ruang-nama").textContent = r.nama;
   const namaAnggota = ruangAktif.anggota.map(a => a.nama_tampil);
   $("ruang-info").textContent = namaAnggota.length
@@ -1109,6 +1171,7 @@ function gambarInfoGrup() {
   const r = ruangAktif.ruang;
   const p = infoPaket(r.paket);
   $("info-avatar").textContent = r.avatar_teks || "💬";
+  $("info-avatar").style.background = gradienAvatar(r.nama);
   $("info-nama").textContent = r.nama;
   $("info-sub").textContent = "Grup · " + ruangAktif.anggota.length +
     " anggota";
@@ -1143,7 +1206,7 @@ async function muatAnggota() {
       p.maksAnggota + " anggota</p>" +
       ruangAktif.anggota.map(a =>
         '<div class="anggota-item">' +
-          '<span class="avatar">' + (a.jenis === "muse" ? "🤖" : "🙂") +
+          '<span class="avatar" style="background:' + gradienAvatar(a.nama_tampil) + '">' + (a.jenis === "muse" ? "🤖" : "🙂") +
             "</span>" +
           '<span class="tumbuh"><span class="nama">' + esc(a.nama_tampil) +
             "</span><br>" +
@@ -1199,6 +1262,21 @@ function warnaNama(nama) {
   let h = 0;
   for (const c of String(nama)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return WARNA_NAMA[h % WARNA_NAMA.length];
+}
+
+const GRADIEN_AVATAR = [
+  "linear-gradient(135deg,#00a884,#25d366)",
+  "linear-gradient(135deg,#e91e63,#ff9800)",
+  "linear-gradient(135deg,#7c3aed,#06b6d4)",
+  "linear-gradient(135deg,#f59e0b,#ef4444)",
+  "linear-gradient(135deg,#2563eb,#06b6d4)",
+  "linear-gradient(135deg,#db2777,#8b5cf6)",
+  "linear-gradient(135deg,#059669,#84cc16)",
+  "linear-gradient(135deg,#ea580c,#facc15)"];
+function gradienAvatar(nama) {
+  let h = 0;
+  for (const c of String(nama || "wAI")) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return GRADIEN_AVATAR[h % GRADIEN_AVATAR.length];
 }
 function labelTanggal(d) {
   const kini = new Date();
@@ -1745,6 +1823,10 @@ function mulai() {
   $("btn-tambah-muse").addEventListener("click", tambahAnggotaMuse);
   $("btn-simpan-atur").addEventListener("click", simpanNamaAvatar);
   $("btn-kirim").addEventListener("click", kirimTeks);
+  $("btn-emoji").addEventListener("click", () => {
+    const ta = $("input-pesan"); ta.focus();
+    ta.setRangeText("😊", ta.selectionStart, ta.selectionEnd, "end");
+  });
   $("input-pesan").addEventListener("keydown", ev => {
     if (ev.key === "Enter" && !ev.shiftKey) {
       ev.preventDefault(); kirimTeks();
