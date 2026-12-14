@@ -72,6 +72,14 @@
   .btn.unduh{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;width:100%;margin-top:10px}
   .btn.unduh:disabled{background:#e5e7eb;color:#9ca3af;cursor:not-allowed}
   .unduh-terkunci{background:#fff7ed;border:1.5px dashed #f59e0b;border-radius:12px;padding:12px;margin-top:10px}
+  .progres-unduh{margin-top:12px;background:#fff7ed;border:1px solid #fed7aa;
+    border-radius:12px;padding:12px}
+  .progres-unduh .bar{height:14px;background:#fde68a;border-radius:999px;
+    overflow:hidden;margin:8px 0 6px}
+  .progres-unduh .isi{height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,#f59e0b,#ec4899);transition:width .2s}
+  .progres-unduh .teks{display:flex;justify-content:space-between;
+    font-size:13px;font-weight:700;color:#9a3412}
   .baris{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .tab{display:flex;background:#f0f2f5;border-radius:999px;padding:4px;gap:4px;margin-top:12px}
   .tab button{flex:1;padding:9px;border-radius:999px;font-weight:600;color:var(--redup)}
@@ -345,7 +353,7 @@
 <body>
 
 <header class="atas" id="kepala-aplikasi">
-  <h1>wAI</h1><span class="versi">v7</span>
+  <h1>wAI</h1><span class="versi">v8</span>
   <div class="kanan sembunyi" id="kepala-akun">
     <button class="ikon-btn" id="btn-cari" type="button" title="Cari grup"
             aria-label="Cari grup">🔍</button>
@@ -1341,7 +1349,13 @@ function gambarUnduh() {
     '<p class="sukses" style="margin:10px 0 0">💎 Premium aktif — ' +
     'download aplikasi terbuka buat kamu.</p>' +
     '<button class="btn unduh" id="btn-unduh-app" type="button">' +
-    '⬇️ Download Aplikasi wAI (APK)</button>' +
+    '⬇️ Download Aplikasi wAI (APK · 6,3 MB)</button>' +
+    '<div class="progres-unduh sembunyi" id="progres-unduh">' +
+    '<div class="teks"><span id="progres-persen">0%</span>' +
+    '<span id="progres-mb">0,0 / 6,3 MB</span></div>' +
+    '<div class="bar"><div class="isi" id="progres-isi"></div></div>' +
+    '<div class="redup kecil">Jangan tutup halaman ini sampai ' +
+    'unduhan selesai ya.</div></div>' +
     '<button class="btn ringan lebar" id="btn-unduh-ikon" type="button" ' +
     'style="margin-top:10px">⬇️ Download Ikon Aplikasi (PNG)</button>' +
     '<p class="redup kecil">Sesudah terunduh, pencet file wai.apk ' +
@@ -1371,6 +1385,18 @@ function simpanBlob(blob, nama) {
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
+const UKURAN_APK = 6312426; /* 6,3 MB */
+function formatMB(byte) {
+  return (byte / 1000000).toFixed(1).replace(".", ",") + " MB";
+}
+function gambarProgres(terunduh, total) {
+  const persen = total ? Math.min(100, Math.round(terunduh / total * 100)) : 0;
+  $("progres-unduh").classList.remove("sembunyi");
+  $("progres-isi").style.width = persen + "%";
+  $("progres-persen").textContent = persen + "%";
+  $("progres-mb").textContent =
+    formatMB(terunduh).replace(" MB", "") + " / " + formatMB(total);
+}
 async function unduhAplikasi() {
   tampilGalat("unduh-galat", "");
   tampilGalat("unduh-sukses", "");
@@ -1379,6 +1405,39 @@ async function unduhAplikasi() {
   btn.textContent = "Menyiapkan unduhan…";
   try {
     await cekPremiumServer();
+  } catch (e) {
+    tampilGalat("unduh-galat", "Belum bisa unduh: " + e.message);
+    btn.disabled = false;
+    btn.textContent = "⬇️ Download Aplikasi wAI (APK · 6,3 MB)";
+    return;
+  }
+  btn.textContent = "Mengunduh… 0%";
+  gambarProgres(0, UKURAN_APK);
+  try {
+    const r = await fetch("https://orangdesa142.github.io/wai/wai.apk");
+    if (!r.ok || !r.body) throw new Error("server menjawab " + r.status);
+    const total = Number(r.headers.get("content-length")) || UKURAN_APK;
+    const pembaca = r.body.getReader();
+    const potongan = [];
+    let terunduh = 0;
+    for (;;) {
+      const { done, value } = await pembaca.read();
+      if (done) break;
+      potongan.push(value);
+      terunduh += value.length;
+      gambarProgres(terunduh, total);
+      btn.textContent = "Mengunduh… " +
+        Math.min(100, Math.round(terunduh / total * 100)) + "%";
+    }
+    gambarProgres(total, total);
+    simpanBlob(new Blob(potongan,
+      { type: "application/vnd.android.package-archive" }), "wai.apk");
+    tampilGalat("unduh-sukses",
+      "Unduhan selesai 100% (" + formatMB(total) + "). Pencet file " +
+      "wai.apk buat memasang aplikasinya ya 💎");
+  } catch (e) {
+    /* Fallback jujur: unduh langsung tanpa bar progres. */
+    $("progres-unduh").classList.add("sembunyi");
     const a = document.createElement("a");
     a.href = "https://orangdesa142.github.io/wai/wai.apk";
     a.download = "wai.apk";
@@ -1386,13 +1445,12 @@ async function unduhAplikasi() {
     a.click();
     a.remove();
     tampilGalat("unduh-sukses",
-      "Aplikasi wAI (wai.apk) mulai terunduh. Sesudah selesai, " +
-      "pencet file-nya buat memasang ya 💎");
-  } catch (e) {
-    tampilGalat("unduh-galat", "Belum bisa unduh: " + e.message);
+      "Progresnya tidak bisa ditampilkan di browser ini (" + e.message +
+      "), jadi unduhan dijalankan langsung. Cek bilah unduhan " +
+      "browser buat melihat kemajuannya ya.");
   }
   btn.disabled = false;
-  btn.textContent = "⬇️ Download Aplikasi wAI (APK)";
+  btn.textContent = "⬇️ Download Aplikasi wAI (APK · 6,3 MB)";
 }
 async function unduhIkon() {
   tampilGalat("unduh-galat", "");
