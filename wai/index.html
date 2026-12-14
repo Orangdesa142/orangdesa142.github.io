@@ -307,12 +307,36 @@
     box-shadow:0 4px 12px rgba(0,168,132,.5)}
   .info-atas{background:linear-gradient(180deg,#d9fdd3,#ffffff)}
   .seksi h3{color:#008069}
+
+  /* ---------- Menu titik tiga terisi & berwarna (v4) ---------- */
+  /* Menu menempel di kepala hijau (tulisan putih): paksa warna gelap,
+     kalau tidak tulisan menu putih di atas putih = kotak kosong. */
+  .menu-turun{color:var(--teks);min-width:252px;
+    max-width:calc(100vw - 20px);border-radius:16px;padding:6px;
+    box-shadow:0 8px 28px rgba(11,20,26,.35);overflow:hidden}
+  .menu-turun .menu-kepala{margin:-6px -6px 6px;padding:12px 16px 10px;
+    background:linear-gradient(135deg,#00715e,#00a884);color:#fff}
+  .menu-turun .menu-kepala .judul{font-weight:700;font-size:16px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .menu-turun .menu-kepala .sub{font-size:12.5px;color:#d1f4e0;margin-top:1px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .menu-turun button{display:flex;align-items:center;gap:12px;width:100%;
+    text-align:left;padding:10px 12px;font-size:15px;font-weight:600;
+    color:var(--teks);border-radius:11px}
+  .menu-turun button:active{background:#e7f8ee}
+  .menu-turun button .lingkaran{width:38px;height:38px;border-radius:50%;
+    color:#fff;display:grid;place-items:center;font-size:18px;flex:0 0 auto;
+    box-shadow:0 2px 6px rgba(11,20,26,.25)}
+  .menu-turun button .ket{display:block;font-size:12px;font-weight:400;
+    color:var(--redup);margin-top:1px}
+  .menu-turun .email-menu{padding:4px 12px 8px}
+  #menu-lampiran{color:var(--teks)}
 </style>
 </head>
 <body>
 
 <header class="atas" id="kepala-aplikasi">
-  <h1>wAI</h1><span class="versi">v3</span>
+  <h1>wAI</h1><span class="versi">v4</span>
   <div class="kanan sembunyi" id="kepala-akun">
     <button class="ikon-btn" id="btn-cari" type="button" title="Cari grup"
             aria-label="Cari grup">🔍</button>
@@ -321,10 +345,22 @@
   </div>
   <div class="menu-turun sembunyi" id="menu-utama">
     <div class="email-menu" id="kepala-email"></div>
-    <button type="button" id="menu-buat">Grup baru</button>
-    <button type="button" id="menu-gabung">Gabung grup pakai kode</button>
-    <button type="button" id="menu-admin" class="sembunyi">Panel pengelola</button>
-    <button type="button" id="btn-keluar">Keluar</button>
+    <button type="button" id="menu-buat">
+      <span class="lingkaran" style="background:linear-gradient(135deg,#00a884,#25d366)">👥</span>
+      <span>Grup baru<span class="ket">Gratis 3 hari untuk pengguna baru</span></span>
+    </button>
+    <button type="button" id="menu-gabung">
+      <span class="lingkaran" style="background:linear-gradient(135deg,#2196f3,#03a9f4)">🔗</span>
+      <span>Gabung grup pakai kode<span class="ket">Punya kode undangan dari teman</span></span>
+    </button>
+    <button type="button" id="menu-admin" class="sembunyi">
+      <span class="lingkaran" style="background:linear-gradient(135deg,#f59e0b,#ec4899)">🛡️</span>
+      <span>Panel pengelola</span>
+    </button>
+    <button type="button" id="btn-keluar">
+      <span class="lingkaran" style="background:linear-gradient(135deg,#e53935,#ff7043)">🚪</span>
+      <span>Keluar</span>
+    </button>
   </div>
 </header>
 <div id="bar-cari" class="sembunyi">
@@ -450,9 +486,30 @@
     <button class="ikon-btn" id="btn-menu-ruang" type="button"
             aria-label="Menu grup">⋮</button>
     <div class="menu-turun sembunyi" id="menu-ruang" style="top:54px">
-      <button type="button" id="menu-info">Info grup</button>
-      <button type="button" id="menu-anggota">Anggota grup</button>
-      <button type="button" id="menu-upgrade">Perpanjang / Upgrade paket</button>
+      <div class="menu-kepala">
+        <div class="judul" id="menu-ruang-nama">Grup</div>
+        <div class="sub" id="menu-ruang-sub"></div>
+      </div>
+      <button type="button" id="menu-info">
+        <span class="lingkaran" style="background:linear-gradient(135deg,#00a884,#25d366)">👥</span>
+        <span>Info grup<span class="ket">Nama, paket &amp; masa aktif</span></span>
+      </button>
+      <button type="button" id="menu-anggota">
+        <span class="lingkaran" style="background:linear-gradient(135deg,#2196f3,#03a9f4)">🧑‍🤝‍🧑</span>
+        <span>Anggota grup<span class="ket" id="menu-anggota-ket">Lihat siapa saja di grup</span></span>
+      </button>
+      <button type="button" id="menu-kode">
+        <span class="lingkaran" style="background:linear-gradient(135deg,#e91e63,#ff5722)">🔗</span>
+        <span>Kode undangan<span class="ket">Undang teman &amp; Muse mereka</span></span>
+      </button>
+      <button type="button" id="menu-token">
+        <span class="lingkaran" style="background:linear-gradient(135deg,#7c3aed,#ab47bc)">🤖</span>
+        <span>Token Muse<span class="ket">Sambungkan Muse ke grup ini</span></span>
+      </button>
+      <button type="button" id="menu-upgrade">
+        <span class="lingkaran" style="background:linear-gradient(135deg,#f59e0b,#ec4899)">💎</span>
+        <span>Perpanjang / Upgrade<span class="ket">Paket 7 hari &amp; Premium</span></span>
+      </button>
     </div>
   </div>
 
@@ -1143,6 +1200,16 @@ function gambarKepalaRuang() {
     : p.label + " · " + teksSisa(r);
   $("atur-nama").value = r.nama;
   $("atur-avatar").value = r.avatar_teks || "";
+  // Kepala + isi menu titik tiga ruang (jangan sampai kosong).
+  $("menu-ruang-nama").textContent = r.nama;
+  $("menu-ruang-sub").textContent = p.label + " · " + teksSisa(r) +
+    (ruangAktif.anggota.length
+      ? " · " + ruangAktif.anggota.length + " anggota" : "");
+  $("menu-anggota-ket").textContent = ruangAktif.anggota.length
+    ? ruangAktif.anggota.length + " dari maks " + p.maksAnggota + " anggota"
+    : "Lihat siapa saja di grup";
+  ["menu-kode", "menu-token", "menu-upgrade"].forEach(id =>
+    $(id).classList.toggle("sembunyi", !sayaPemilik()));
   $("ket-gambar").textContent = p.bisaGambar ? "maks 2 MB" : "🔒 mulai paket 7 hari";
   $("ket-file").textContent = p.bisaFile ? "maks 5 MB" : "🔒 khusus Premium";
   $("input-pesan").disabled = !aktif;
@@ -1808,6 +1875,15 @@ function mulai() {
   });
   $("menu-info").addEventListener("click", bukaInfo);
   $("menu-anggota").addEventListener("click", () => {
+    bukaInfo();
+    $("seksi-anggota").scrollIntoView({ behavior: "smooth" });
+  });
+  $("menu-kode").addEventListener("click", () => {
+    bukaInfo();
+    $("seksi-pemilik").scrollIntoView({ behavior: "smooth" });
+    lihatKode();
+  });
+  $("menu-token").addEventListener("click", () => {
     bukaInfo();
     $("seksi-anggota").scrollIntoView({ behavior: "smooth" });
   });
