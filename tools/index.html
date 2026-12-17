@@ -42,7 +42,10 @@ footer{text-align:center;font-size:12px;color:#6b7280;padding:16px}
 .premium ul{margin:8px 0;padding-left:20px;font-size:14px;line-height:1.7}
 .harga{font-size:22px;font-weight:900;color:#b45309;margin:6px 0}
 .langkah{font-size:14px;line-height:1.7;padding-left:20px;margin:8px 0}
-.placeholder{background:#fffbeb;border:1.5px dashed #f59e0b;border-radius:10px;padding:12px;font-size:14px;text-align:center;font-weight:700;color:#92400e}
+.qris-kotak{background:#fff;border:1.5px solid #f59e0b;border-radius:12px;padding:14px;text-align:center;margin-top:12px}
+.qris-kotak img{width:min(300px,100%);height:auto;display:block;margin:0 auto;background:#fff}
+.qris-nama{font-size:17px;font-weight:800;margin:0 0 8px}
+.qris-ket{font-size:14px;line-height:1.6;color:#374151;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -152,7 +155,11 @@ footer{text-align:center;font-size:12px;color:#6b7280;padding:16px}
 <li data-t="premiumLangkah3">You will receive a Premium license key after your payment is checked.</li>
 <li data-t="premiumLangkah4">Paste the key in the box below and press Activate. Premium stays active on this device.</li>
 </ol>
-<div class="placeholder" data-t="premiumPlaceholder">[QRIS CODE &amp; CONTACT TO BE FILLED IN HERE]</div>
+<div class="qris-kotak">
+<p class="qris-nama">Lylimart.id, Sewa</p>
+<img src="qris.png" alt="QRIS Lylimart.id, Sewa" width="720" height="720" loading="lazy">
+<p class="qris-ket" data-t="premiumQrisKet">Scan this QRIS code, pay Rp19.000, then send your payment proof to the admin contact to receive your Premium key.</p>
+</div>
 <label data-t="premiumKeyLabel">Already have a key? Paste it here</label>
 <input type="text" id="keyInput" data-tp="premiumKeyPlaceholder" placeholder="Paste your Premium key here" autocomplete="off">
 <button class="tombol" id="keyBtn" onclick="aktifkanKey()" data-t="premiumKeyBtn">Activate Premium</button>
@@ -227,10 +234,10 @@ premiumManfaat3:'Split PDF and compress PDF stay free for everyone',
 premiumHarga:'Rp19.000 — one-time payment, yours forever on this device',
 premiumCaraH:'How to buy Premium',
 premiumLangkah1:'Pay Rp19.000 via QRIS (scan the QRIS code below).',
-premiumLangkah2:'Send your payment proof to the contact below.',
+premiumLangkah2:'Send your payment proof to the admin contact.',
 premiumLangkah3:'You will receive a Premium license key after your payment is checked.',
 premiumLangkah4:'Paste the key in the box below and press Activate. Premium stays active on this device.',
-premiumPlaceholder:'[QRIS CODE & CONTACT TO BE FILLED IN HERE]',
+premiumQrisKet:'Scan this QRIS code, pay Rp19.000, then send your payment proof to the admin contact to receive your Premium key.',
 premiumKeyLabel:'Already have a key? Paste it here',
 premiumKeyPlaceholder:'Paste your Premium key here',
 premiumKeyBtn:'Activate Premium',
@@ -309,10 +316,10 @@ premiumManfaat3:'Pisah PDF dan kompres PDF tetap gratis untuk semua orang',
 premiumHarga:'Rp19.000 — sekali bayar, berlaku selamanya di perangkat ini',
 premiumCaraH:'Cara membeli Premium',
 premiumLangkah1:'Bayar Rp19.000 lewat QRIS (pindai kode QRIS di bawah).',
-premiumLangkah2:'Kirim bukti pembayaran ke kontak di bawah.',
+premiumLangkah2:'Kirim bukti pembayaran ke kontak admin.',
 premiumLangkah3:'Kamu akan menerima key lisensi Premium setelah pembayaran dicek.',
 premiumLangkah4:'Tempel key-nya di kotak di bawah lalu tekan Aktifkan. Premium tetap aktif di perangkat ini.',
-premiumPlaceholder:'[KODE QRIS & KONTAK DIISI DI SINI]',
+premiumQrisKet:'Pindai kode QRIS ini, bayar Rp19.000, lalu kirim bukti pembayaran ke kontak admin untuk menerima key Premium kamu.',
 premiumKeyLabel:'Sudah punya key? Tempel di sini',
 premiumKeyPlaceholder:'Tempel key Premium kamu di sini',
 premiumKeyBtn:'Aktifkan Premium',
