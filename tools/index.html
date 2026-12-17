@@ -1,14 +1,17 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kompres Foto Pas Foto &lt; 200KB Gratis + Gabung, Pisah, Kompres PDF Gratis</title>
-<meta name="description" content="Kompres foto pas foto di bawah 200KB untuk CPNS dan lamaran kerja, gabung PDF, pisah PDF, dan kompres PDF gratis. Semua diproses langsung di HP kamu, tanpa upload, tanpa daftar.">
+<title>Compress Passport Photo &lt; 200KB Free + Merge, Split, Compress PDF Free | Kompres Foto Pas Foto &amp; PDF Gratis</title>
+<meta name="description" content="Compress passport photo under 200KB, merge PDF, split PDF and compress PDF free, processed on your phone with no upload. Kompres foto pas foto di bawah 200KB untuk CPNS dan lamaran, gabung, pisah, dan kompres PDF gratis tanpa upload.">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f4f6fb;color:#1c2433}
-header{background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;padding:18px 14px;text-align:center}
+header{background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;padding:18px 14px;text-align:center;position:relative}
 header h1{font-size:20px;margin:0 0 6px}header p{margin:0;font-size:13px;opacity:.92}
+.bahasa{position:absolute;top:10px;right:10px;display:flex;border:1.5px solid rgba(255,255,255,.8);border-radius:9px;overflow:hidden}
+.bahasa button{padding:7px 12px;font-size:13px;font-weight:800;border:0;background:transparent;color:#fff;cursor:pointer}
+.bahasa button.aktif{background:#fff;color:#6d28d9}
 main{max-width:760px;margin:0 auto;padding:12px}
 .tabs{display:flex;gap:8px;margin:6px 0 12px}
 .tabs button{flex:1;padding:14px 6px;font-size:15px;font-weight:700;border:2px solid #6d28d9;background:#fff;color:#6d28d9;border-radius:12px;cursor:pointer}
@@ -37,104 +40,251 @@ footer{text-align:center;font-size:12px;color:#6b7280;padding:16px}
 </head>
 <body>
 <header>
-<h1>Tools Gratis: Foto &amp; PDF</h1>
-<p>Kompres pas foto &lt; 200KB • Gabung PDF • Pisah PDF • Kompres PDF<br>Semua diproses di HP kamu sendiri, file tidak di-upload ke mana pun.</p>
+<div class="bahasa" role="group" aria-label="Language / Bahasa">
+<button id="langEn" class="aktif" onclick="setLang('en')">EN</button>
+<button id="langId" onclick="setLang('id')">ID</button>
+</div>
+<h1 data-t="judul">Free Tools: Photo &amp; PDF</h1>
+<p data-t="subjudul">Compress passport photo &lt; 200KB • Merge PDF • Split PDF • Compress PDF. Everything is processed on your own phone, files are never uploaded anywhere.</p>
 </header>
 <main>
 <div class="tabs">
-<button id="tabFoto" class="aktif" onclick="pilihTab('foto')">📷 Kompres Foto</button>
-<button id="tabPdf" onclick="pilihTab('pdf')">📄 Alat PDF</button>
+<button id="tabFoto" class="aktif" onclick="pilihTab('foto')" data-t="tabFoto">📷 Compress Photo</button>
+<button id="tabPdf" onclick="pilihTab('pdf')" data-t="tabPdf">📄 PDF Tools</button>
 </div>
 
 <section id="panelFoto" class="kartu">
-<h2>Kompres Foto Pas Foto &lt; 200KB Gratis</h2>
-<label>1. Pilih foto dari HP kamu</label>
+<h2 data-t="fotoH2">Compress Passport Photo &lt; 200KB Free</h2>
+<label data-t="fotoLabel1">1. Choose a photo from your phone</label>
 <input type="file" id="fotoInput" accept="image/*">
-<label>2. Target ukuran maksimal</label>
+<label data-t="fotoLabel2">2. Maximum target size</label>
 <select id="fotoTarget">
-<option value="100">Di bawah 100 KB</option>
-<option value="200" selected>Di bawah 200 KB (CPNS / lamaran)</option>
-<option value="300">Di bawah 300 KB</option>
-<option value="500">Di bawah 500 KB</option>
+<option value="100" data-t="target100">Under 100 KB</option>
+<option value="200" selected data-t="target200">Under 200 KB (job / exam application)</option>
+<option value="300" data-t="target300">Under 300 KB</option>
+<option value="500" data-t="target500">Under 500 KB</option>
 </select>
-<button class="tombol" id="fotoBtn" onclick="kompresFoto()">3. Kompres Foto Sekarang</button>
+<button class="tombol" id="fotoBtn" onclick="kompresFoto()" data-t="fotoBtn">3. Compress Photo Now</button>
 <div class="info" id="fotoInfo"></div>
 <div class="pratinjau" id="fotoPratinjau"></div>
 <div id="fotoUnduh"></div>
-<div class="panduan">
-<h3>Cara kompres foto pas foto di bawah 200KB</h3>
-<p>Banyak pendaftaran online seperti CPNS, PPPK, dan lamaran kerja meminta pas foto berukuran di bawah 200KB, padahal foto dari HP biasanya 2–5 MB. Dengan alat ini kamu cukup memilih foto, memilih target ukuran, lalu menekan tombol kompres. Foto akan dikecilkan otomatis sampai di bawah target dengan kualitas sebaik mungkin, lalu bisa langsung diunduh sebagai JPG.</p>
-<p>Semua proses berjalan di browser HP kamu sendiri. Foto tidak dikirim ke server mana pun, jadi aman dan tidak boros kuota. Alat ini gratis tanpa daftar dan tanpa batas jumlah foto.</p>
+<div class="panduan" id="panduanFoto">
+<h3 data-t="panduanFotoH">How to compress a passport photo under 200KB</h3>
+<p data-t="panduanFoto1">Many online applications, such as civil service exams (CPNS/PPPK) and job applications, ask for a passport photo under 200KB, while a phone photo is usually 2–5 MB. With this tool you just choose the photo, pick a target size, and press the compress button. The photo is shrunk automatically to below the target at the best possible quality, then you can download it right away as a JPG.</p>
+<p data-t="panduanFoto2">Everything runs in your phone browser. The photo is never sent to any server, so it is safe and does not waste your data quota. This tool is free, with no sign-up and no limit on the number of photos.</p>
 </div>
 </section>
 
 <section id="panelPdf" class="kartu sembunyi">
-<h2>Gabung PDF, Pisah PDF &amp; Kompres PDF Gratis</h2>
+<h2 data-t="pdfH2">Merge PDF, Split PDF &amp; Compress PDF Free</h2>
 <div class="subtabs">
-<button id="subGabung" class="aktif" onclick="pilihSub('gabung')">Gabung PDF</button>
-<button id="subPisah" onclick="pilihSub('pisah')">Pisah PDF</button>
-<button id="subKompres" onclick="pilihSub('kompres')">Kompres PDF</button>
+<button id="subGabung" class="aktif" onclick="pilihSub('gabung')" data-t="subGabung">Merge PDF</button>
+<button id="subPisah" onclick="pilihSub('pisah')" data-t="subPisah">Split PDF</button>
+<button id="subKompres" onclick="pilihSub('kompres')" data-t="subKompres">Compress PDF</button>
 </div>
 
 <div id="pdfGabung">
-<label>1. Pilih beberapa file PDF (boleh lebih dari satu)</label>
+<label data-t="gabungLabel">1. Choose several PDF files (more than one)</label>
 <input type="file" id="gabungInput" accept="application/pdf" multiple>
-<button class="tombol" onclick="gabungPdf()">2. Gabung Jadi Satu PDF</button>
+<button class="tombol" onclick="gabungPdf()" data-t="gabungBtn">2. Merge Into One PDF</button>
 <div class="info" id="gabungInfo"></div>
 <div id="gabungUnduh"></div>
 </div>
 
 <div id="pdfPisah" class="sembunyi">
-<label>1. Pilih satu file PDF</label>
+<label data-t="pisahLabel1">1. Choose one PDF file</label>
 <input type="file" id="pisahInput" accept="application/pdf">
-<label>2. Halaman yang diambil (contoh: 1-3,5) — kosongkan untuk memisah semua halaman</label>
-<input type="text" id="pisahRentang" placeholder="Contoh: 1-3,5">
-<button class="tombol" onclick="pisahPdf()">3. Pisah PDF Sekarang</button>
+<label data-t="pisahLabel2">2. Pages to take (example: 1-3,5) — leave empty to split every page</label>
+<input type="text" id="pisahRentang" data-tp="pisahPlaceholder" placeholder="Example: 1-3,5">
+<button class="tombol" onclick="pisahPdf()" data-t="pisahBtn">3. Split PDF Now</button>
 <div class="info" id="pisahInfo"></div>
 <div class="daftar" id="pisahUnduh"></div>
 </div>
 
 <div id="pdfKompres" class="sembunyi">
-<label>1. Pilih file PDF yang mau dikecilkan</label>
+<label data-t="kompresLabel">1. Choose the PDF file to shrink</label>
 <input type="file" id="kompresInput" accept="application/pdf">
-<button class="tombol" onclick="kompresPdf()">2. Kompres PDF Sekarang</button>
+<button class="tombol" onclick="kompresPdf()" data-t="kompresBtn">2. Compress PDF Now</button>
 <div class="info" id="kompresInfo"></div>
 <div id="kompresUnduh"></div>
 </div>
 
-<div class="panduan">
-<h3>Cara gabung, pisah, dan kompres PDF gratis</h3>
-<p>Untuk menggabungkan PDF, pilih beberapa file PDF sekaligus lalu tekan tombol gabung; halaman-halamannya akan disatukan berurutan menjadi satu file. Untuk memisahkan PDF, pilih satu file lalu isi halaman yang mau diambil, misalnya 1-3,5, atau kosongkan agar setiap halaman menjadi file sendiri. Untuk mengompres PDF, pilih file lalu tekan tombol kompres dan unduh hasilnya.</p>
-<p>Semua alat PDF ini berjalan langsung di browser HP kamu, file tidak di-upload ke server, jadi dokumen pribadi tetap aman dan kuota hemat. Perlu diketahui, kompres PDF di browser sifatnya ringan: PDF yang isinya teks biasanya mengecil, tetapi PDF yang penuh foto mungkin hanya mengecil sedikit karena fotonya sudah terkompres dari sananya.</p>
+<div class="panduan" id="panduanGabung">
+<h3 data-t="panduanGabungH">How to merge PDF files for free</h3>
+<p data-t="panduanGabung1">To merge PDFs, choose several PDF files at once, then press the merge button. Their pages are combined in order into a single file, ready to download. The order follows the order of the files you selected, so pick them in the sequence you want.</p>
+<p data-t="panduanGabung2">Merging runs directly in your phone browser. Your files are never uploaded to a server, so private documents stay safe and your data quota is saved. It is free, with no sign-up.</p>
+</div>
+
+<div class="panduan sembunyi" id="panduanPisah">
+<h3 data-t="panduanPisahH">How to split a PDF for free</h3>
+<p data-t="panduanPisah1">To split a PDF, choose one PDF file, then type the pages you want to take, for example 1-3,5 to get pages 1, 2, 3 and 5 in one new file. Leave the box empty if you want every page separated into its own file, then download them one by one.</p>
+<p data-t="panduanPisah2">Splitting runs directly in your phone browser. Your file is never uploaded to a server, so private documents stay safe and your data quota is saved. It is free, with no sign-up.</p>
+</div>
+
+<div class="panduan sembunyi" id="panduanKompres">
+<h3 data-t="panduanKompresH">How to compress a PDF for free</h3>
+<p data-t="panduanKompres1">To compress a PDF, choose the file, then press the compress button and download the result. The tool optimizes the PDF structure and removes metadata to make the file smaller.</p>
+<p data-t="panduanKompres2">Please note, PDF compression in the browser is light: text-based PDFs usually shrink, but a PDF full of photos may only shrink a little because the photos inside are already compressed. Everything runs in your phone browser, files are never uploaded, and it is free with no sign-up.</p>
 </div>
 </section>
 </main>
-<footer>Tools gratis • Diproses di perangkat kamu • Tanpa daftar</footer>
+<footer data-t="footer">Free tools • Processed on your device • No sign-up</footer>
 
 <script>
+var TEKS={
+en:{
+judul:'Free Tools: Photo & PDF',
+subjudul:'Compress passport photo < 200KB • Merge PDF • Split PDF • Compress PDF. Everything is processed on your own phone, files are never uploaded anywhere.',
+tabFoto:'📷 Compress Photo',tabPdf:'📄 PDF Tools',
+fotoH2:'Compress Passport Photo < 200KB Free',
+fotoLabel1:'1. Choose a photo from your phone',
+fotoLabel2:'2. Maximum target size',
+target100:'Under 100 KB',target200:'Under 200 KB (job / exam application)',target300:'Under 300 KB',target500:'Under 500 KB',
+fotoBtn:'3. Compress Photo Now',
+panduanFotoH:'How to compress a passport photo under 200KB',
+panduanFoto1:'Many online applications, such as civil service exams (CPNS/PPPK) and job applications, ask for a passport photo under 200KB, while a phone photo is usually 2–5 MB. With this tool you just choose the photo, pick a target size, and press the compress button. The photo is shrunk automatically to below the target at the best possible quality, then you can download it right away as a JPG.',
+panduanFoto2:'Everything runs in your phone browser. The photo is never sent to any server, so it is safe and does not waste your data quota. This tool is free, with no sign-up and no limit on the number of photos.',
+pdfH2:'Merge PDF, Split PDF & Compress PDF Free',
+subGabung:'Merge PDF',subPisah:'Split PDF',subKompres:'Compress PDF',
+gabungLabel:'1. Choose several PDF files (more than one)',
+gabungBtn:'2. Merge Into One PDF',
+pisahLabel1:'1. Choose one PDF file',
+pisahLabel2:'2. Pages to take (example: 1-3,5) — leave empty to split every page',
+pisahPlaceholder:'Example: 1-3,5',
+pisahBtn:'3. Split PDF Now',
+kompresLabel:'1. Choose the PDF file to shrink',
+kompresBtn:'2. Compress PDF Now',
+panduanGabungH:'How to merge PDF files for free',
+panduanGabung1:'To merge PDFs, choose several PDF files at once, then press the merge button. Their pages are combined in order into a single file, ready to download. The order follows the order of the files you selected, so pick them in the sequence you want.',
+panduanGabung2:'Merging runs directly in your phone browser. Your files are never uploaded to a server, so private documents stay safe and your data quota is saved. It is free, with no sign-up.',
+panduanPisahH:'How to split a PDF for free',
+panduanPisah1:'To split a PDF, choose one PDF file, then type the pages you want to take, for example 1-3,5 to get pages 1, 2, 3 and 5 in one new file. Leave the box empty if you want every page separated into its own file, then download them one by one.',
+panduanPisah2:'Splitting runs directly in your phone browser. Your file is never uploaded to a server, so private documents stay safe and your data quota is saved. It is free, with no sign-up.',
+panduanKompresH:'How to compress a PDF for free',
+panduanKompres1:'To compress a PDF, choose the file, then press the compress button and download the result. The tool optimizes the PDF structure and removes metadata to make the file smaller.',
+panduanKompres2:'Please note, PDF compression in the browser is light: text-based PDFs usually shrink, but a PDF full of photos may only shrink a little because the photos inside are already compressed. Everything runs in your phone browser, files are never uploaded, and it is free with no sign-up.',
+footer:'Free tools • Processed on your device • No sign-up',
+pilihFotoDulu:'Please choose a photo first.',
+mengompresFoto:'Compressing photo…',
+fotoGagalTarget:'The photo could not be shrunk to that target, try a larger target.',
+asli:'Original',hasil:'Result',
+unduhFoto:'⬇ Download Compressed Photo ({ukuran})',
+fotoSelesai:'Done! Photo size: {dari} → {ke} (under {target} KB).',
+gagal:'Failed: {pesan}',
+pustakaGagal:'The PDF library failed to load, check your connection and try again.',
+gabungMinimal:'Please choose at least 2 PDF files first.',
+menggabungkan:'Merging…',
+unduhGabungan:'⬇ Download Merged PDF ({ukuran})',
+gabungSelesai:'Done! {file} files, {halaman} pages in total, size {ukuran}.',
+pilihPdfDulu:'Please choose a PDF file first.',
+memisahkan:'Splitting…',
+rentangInvalid:'Invalid page range. This PDF has {total} pages.',
+unduhPilihan:'⬇ Download Selected Pages ({halaman} pages, {ukuran})',
+pisahSelesaiPilihan:'Done! Took {ambil} of {total} pages.',
+halamanKe:'⬇ Page {n} ({ukuran})',
+pisahSelesaiSemua:'Done! The PDF was split into {total} files, download them one by one below.',
+mengompresPdf:'Compressing PDF…',
+unduhKompres:'⬇ Download Compressed PDF ({ukuran})',
+kompresSelesai:'Done! PDF size: {dari} → {ke} (saved {persen}%).',
+kompresPadat:'This PDF is already compact, the compressed result is not smaller than the original ({ukuran}). This is normal for a PDF full of photos, because the photos are already compressed.'
+},
+id:{
+judul:'Tools Gratis: Foto & PDF',
+subjudul:'Kompres pas foto < 200KB • Gabung PDF • Pisah PDF • Kompres PDF. Semua diproses di HP kamu sendiri, file tidak di-upload ke mana pun.',
+tabFoto:'📷 Kompres Foto',tabPdf:'📄 Alat PDF',
+fotoH2:'Kompres Foto Pas Foto < 200KB Gratis',
+fotoLabel1:'1. Pilih foto dari HP kamu',
+fotoLabel2:'2. Target ukuran maksimal',
+target100:'Di bawah 100 KB',target200:'Di bawah 200 KB (CPNS / lamaran)',target300:'Di bawah 300 KB',target500:'Di bawah 500 KB',
+fotoBtn:'3. Kompres Foto Sekarang',
+panduanFotoH:'Cara kompres foto pas foto di bawah 200KB',
+panduanFoto1:'Banyak pendaftaran online seperti CPNS, PPPK, dan lamaran kerja meminta pas foto berukuran di bawah 200KB, padahal foto dari HP biasanya 2–5 MB. Dengan alat ini kamu cukup memilih foto, memilih target ukuran, lalu menekan tombol kompres. Foto akan dikecilkan otomatis sampai di bawah target dengan kualitas sebaik mungkin, lalu bisa langsung diunduh sebagai JPG.',
+panduanFoto2:'Semua proses berjalan di browser HP kamu sendiri. Foto tidak dikirim ke server mana pun, jadi aman dan tidak boros kuota. Alat ini gratis tanpa daftar dan tanpa batas jumlah foto.',
+pdfH2:'Gabung PDF, Pisah PDF & Kompres PDF Gratis',
+subGabung:'Gabung PDF',subPisah:'Pisah PDF',subKompres:'Kompres PDF',
+gabungLabel:'1. Pilih beberapa file PDF (boleh lebih dari satu)',
+gabungBtn:'2. Gabung Jadi Satu PDF',
+pisahLabel1:'1. Pilih satu file PDF',
+pisahLabel2:'2. Halaman yang diambil (contoh: 1-3,5) — kosongkan untuk memisah semua halaman',
+pisahPlaceholder:'Contoh: 1-3,5',
+pisahBtn:'3. Pisah PDF Sekarang',
+kompresLabel:'1. Pilih file PDF yang mau dikecilkan',
+kompresBtn:'2. Kompres PDF Sekarang',
+panduanGabungH:'Cara menggabungkan PDF gratis',
+panduanGabung1:'Untuk menggabungkan PDF, pilih beberapa file PDF sekaligus lalu tekan tombol gabung. Halaman-halamannya akan disatukan berurutan menjadi satu file yang siap diunduh. Urutannya mengikuti urutan file yang kamu pilih, jadi pilihlah sesuai urutan yang kamu mau.',
+panduanGabung2:'Proses gabung berjalan langsung di browser HP kamu. File tidak di-upload ke server, jadi dokumen pribadi tetap aman dan kuota hemat. Gratis, tanpa daftar.',
+panduanPisahH:'Cara memisahkan PDF gratis',
+panduanPisah1:'Untuk memisahkan PDF, pilih satu file PDF lalu isi halaman yang mau diambil, misalnya 1-3,5 untuk mengambil halaman 1, 2, 3, dan 5 menjadi satu file baru. Kosongkan kotaknya kalau setiap halaman mau dijadikan file sendiri-sendiri, lalu unduh satu-satu.',
+panduanPisah2:'Proses pisah berjalan langsung di browser HP kamu. File tidak di-upload ke server, jadi dokumen pribadi tetap aman dan kuota hemat. Gratis, tanpa daftar.',
+panduanKompresH:'Cara mengompres PDF gratis',
+panduanKompres1:'Untuk mengompres PDF, pilih file-nya lalu tekan tombol kompres dan unduh hasilnya. Alat ini merapikan struktur PDF dan menghapus metadata supaya ukuran file mengecil.',
+panduanKompres2:'Perlu diketahui, kompres PDF di browser sifatnya ringan: PDF yang isinya teks biasanya mengecil, tetapi PDF yang penuh foto mungkin hanya mengecil sedikit karena fotonya sudah terkompres dari sananya. Semua berjalan di browser HP kamu, file tidak di-upload, gratis tanpa daftar.',
+footer:'Tools gratis • Diproses di perangkat kamu • Tanpa daftar',
+pilihFotoDulu:'Pilih fotonya dulu ya.',
+mengompresFoto:'Sedang mengompres foto…',
+fotoGagalTarget:'Foto tidak bisa dikecilkan sampai target, coba target yang lebih besar.',
+asli:'Asli',hasil:'Hasil',
+unduhFoto:'⬇ Unduh Foto Hasil Kompres ({ukuran})',
+fotoSelesai:'Selesai! Ukuran foto: {dari} → {ke} (di bawah {target} KB).',
+gagal:'Gagal: {pesan}',
+pustakaGagal:'Pustaka PDF gagal dimuat, periksa koneksi lalu coba lagi.',
+gabungMinimal:'Pilih minimal 2 file PDF dulu ya.',
+menggabungkan:'Sedang menggabungkan…',
+unduhGabungan:'⬇ Unduh PDF Gabungan ({ukuran})',
+gabungSelesai:'Selesai! {file} file, total {halaman} halaman, ukuran {ukuran}.',
+pilihPdfDulu:'Pilih file PDF-nya dulu ya.',
+memisahkan:'Sedang memisahkan…',
+rentangInvalid:'Rentang halaman tidak valid. PDF ini punya {total} halaman.',
+unduhPilihan:'⬇ Unduh Halaman Pilihan ({halaman} halaman, {ukuran})',
+pisahSelesaiPilihan:'Selesai! Diambil {ambil} dari {total} halaman.',
+halamanKe:'⬇ Halaman {n} ({ukuran})',
+pisahSelesaiSemua:'Selesai! PDF dipisah jadi {total} file, unduh satu-satu di bawah.',
+mengompresPdf:'Sedang mengompres PDF…',
+unduhKompres:'⬇ Unduh PDF Terkompres ({ukuran})',
+kompresSelesai:'Selesai! Ukuran PDF: {dari} → {ke} (hemat {persen}%).',
+kompresPadat:'PDF ini sudah padat, hasil kompres tidak lebih kecil dari aslinya ({ukuran}). Ini wajar untuk PDF yang penuh foto, karena fotonya sudah terkompres.'
+}};
+var bahasa='en';
+try{var tersimpan=localStorage.getItem('tools-bahasa');if(tersimpan==='id'||tersimpan==='en')bahasa=tersimpan}catch(e){}
+function t(kunci,isi){
+  var s=(TEKS[bahasa]&&TEKS[bahasa][kunci])||TEKS.en[kunci]||kunci;
+  if(isi)for(var k in isi)s=s.split('{'+k+'}').join(isi[k]);
+  return s;
+}
+function setLang(l){
+  bahasa=(l==='id')?'id':'en';
+  try{localStorage.setItem('tools-bahasa',bahasa)}catch(e){}
+  document.documentElement.lang=bahasa;
+  document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=t(e.getAttribute('data-t'))});
+  document.querySelectorAll('[data-tp]').forEach(function(e){e.placeholder=t(e.getAttribute('data-tp'))});
+  $('langEn').classList.toggle('aktif',bahasa==='en');
+  $('langId').classList.toggle('aktif',bahasa==='id');
+}
 function $(id){return document.getElementById(id)}
 function kb(n){return n>=1048576?(n/1048576).toFixed(2)+' MB':Math.round(n/1024)+' KB'}
 function tampilInfo(id,teks,galat){var e=$(id);e.style.display='block';e.textContent=teks;e.className='info'+(galat?' galat':'')}
 function tautanUnduh(blob,nama,teks){var a=document.createElement('a');a.className='unduh';a.href=URL.createObjectURL(blob);a.download=nama;a.textContent=teks;return a}
-function pilihTab(t){
-  $('panelFoto').classList.toggle('sembunyi',t!=='foto');
-  $('panelPdf').classList.toggle('sembunyi',t!=='pdf');
-  $('tabFoto').classList.toggle('aktif',t==='foto');
-  $('tabPdf').classList.toggle('aktif',t==='pdf');
-  if(t==='pdf')muatPdfLib();
+function pilihTab(tab){
+  $('panelFoto').classList.toggle('sembunyi',tab!=='foto');
+  $('panelPdf').classList.toggle('sembunyi',tab!=='pdf');
+  $('tabFoto').classList.toggle('aktif',tab==='foto');
+  $('tabPdf').classList.toggle('aktif',tab==='pdf');
+  if(tab==='pdf')muatPdfLib();
 }
 function pilihSub(s){
   ['gabung','pisah','kompres'].forEach(function(x){
-    $('pdf'+x[0].toUpperCase()+x.slice(1)).classList.toggle('sembunyi',x!==s);
-    $('sub'+x[0].toUpperCase()+x.slice(1)).classList.toggle('aktif',x===s);
+    var nama=x[0].toUpperCase()+x.slice(1);
+    $('pdf'+nama).classList.toggle('sembunyi',x!==s);
+    $('sub'+nama).classList.toggle('aktif',x===s);
+    $('panduan'+nama).classList.toggle('sembunyi',x!==s);
   });
 }
 /* ---------- Alat A: kompres foto ---------- */
 async function kompresFoto(){
   var f=$('fotoInput').files[0];
-  if(!f){tampilInfo('fotoInfo','Pilih fotonya dulu ya.',true);return}
+  if(!f){tampilInfo('fotoInfo',t('pilihFotoDulu'),true);return}
   var target=parseInt($('fotoTarget').value,10)*1024;
-  $('fotoBtn').disabled=true;tampilInfo('fotoInfo','Sedang mengompres…');
+  $('fotoBtn').disabled=true;tampilInfo('fotoInfo',t('mengompresFoto'));
   try{
     var bmp=await createImageBitmap(f);
     var skala=Math.min(1,1600/Math.max(bmp.width,bmp.height));
@@ -152,19 +302,19 @@ async function kompresFoto(){
       if(terbaik){hasil=terbaik;break}
       skala*=0.8;
     }
-    if(!hasil)throw new Error('Foto tidak bisa dikecilkan sampai target, coba target yang lebih besar.');
+    if(!hasil)throw new Error(t('fotoGagalTarget'));
     $('fotoPratinjau').innerHTML='';
     var fig1=document.createElement('figure');
-    fig1.innerHTML='<img alt="Foto asli"><figcaption>Asli: '+kb(f.size)+'</figcaption>';
+    fig1.innerHTML='<img alt=""><figcaption>'+t('asli')+': '+kb(f.size)+'</figcaption>';
     fig1.querySelector('img').src=URL.createObjectURL(f);
     var fig2=document.createElement('figure');
-    fig2.innerHTML='<img alt="Foto hasil kompres"><figcaption>Hasil: '+kb(hasil.size)+'</figcaption>';
+    fig2.innerHTML='<img alt=""><figcaption>'+t('hasil')+': '+kb(hasil.size)+'</figcaption>';
     fig2.querySelector('img').src=URL.createObjectURL(hasil);
     $('fotoPratinjau').append(fig1,fig2);
     $('fotoUnduh').innerHTML='';
-    $('fotoUnduh').appendChild(tautanUnduh(hasil,'pas-foto-'+Math.round(target/1024)+'kb.jpg','⬇ Unduh Foto Hasil Kompres ('+kb(hasil.size)+')'));
-    tampilInfo('fotoInfo','Selesai! Ukuran foto: '+kb(f.size)+' → '+kb(hasil.size)+' (di bawah '+Math.round(target/1024)+' KB).');
-  }catch(e){tampilInfo('fotoInfo','Gagal: '+e.message,true)}
+    $('fotoUnduh').appendChild(tautanUnduh(hasil,'pas-foto-'+Math.round(target/1024)+'kb.jpg',t('unduhFoto',{ukuran:kb(hasil.size)})));
+    tampilInfo('fotoInfo',t('fotoSelesai',{dari:kb(f.size),ke:kb(hasil.size),target:Math.round(target/1024)}));
+  }catch(e){tampilInfo('fotoInfo',t('gagal',{pesan:e.message}),true)}
   $('fotoBtn').disabled=false;
 }
 /* ---------- Alat B: PDF (pustaka dimuat hanya saat tab PDF dibuka) ---------- */
@@ -174,15 +324,15 @@ function muatPdfLib(){
   pdfLibSiap=new Promise(function(resolve,reject){
     var s=document.createElement('script');
     s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
-    s.onload=resolve;s.onerror=function(){reject(new Error('Pustaka PDF gagal dimuat, periksa koneksi lalu coba lagi.'))};
+    s.onload=resolve;s.onerror=function(){pdfLibSiap=null;reject(new Error(t('pustakaGagal')))};
     document.head.appendChild(s);
   });
   return pdfLibSiap;
 }
 async function gabungPdf(){
   var files=[].slice.call($('gabungInput').files);
-  if(files.length<2){tampilInfo('gabungInfo','Pilih minimal 2 file PDF dulu ya.',true);return}
-  tampilInfo('gabungInfo','Sedang menggabungkan…');
+  if(files.length<2){tampilInfo('gabungInfo',t('gabungMinimal'),true);return}
+  tampilInfo('gabungInfo',t('menggabungkan'));
   try{
     await muatPdfLib();
     var out=await PDFLib.PDFDocument.create();var total=0;
@@ -193,9 +343,9 @@ async function gabungPdf(){
     }
     var bytes=await out.save();
     $('gabungUnduh').innerHTML='';
-    $('gabungUnduh').appendChild(tautanUnduh(new Blob([bytes],{type:'application/pdf'}),'gabungan.pdf','⬇ Unduh PDF Gabungan ('+kb(bytes.length)+')'));
-    tampilInfo('gabungInfo','Selesai! '+files.length+' file, total '+total+' halaman, ukuran '+kb(bytes.length)+'.');
-  }catch(e){tampilInfo('gabungInfo','Gagal: '+e.message,true)}
+    $('gabungUnduh').appendChild(tautanUnduh(new Blob([bytes],{type:'application/pdf'}),'gabungan.pdf',t('unduhGabungan',{ukuran:kb(bytes.length)})));
+    tampilInfo('gabungInfo',t('gabungSelesai',{file:files.length,halaman:total,ukuran:kb(bytes.length)}));
+  }catch(e){tampilInfo('gabungInfo',t('gagal',{pesan:e.message}),true)}
 }
 function parseRentang(teks,total){
   var hasil=[];
@@ -209,8 +359,8 @@ function parseRentang(teks,total){
 }
 async function pisahPdf(){
   var f=$('pisahInput').files[0];
-  if(!f){tampilInfo('pisahInfo','Pilih file PDF-nya dulu ya.',true);return}
-  tampilInfo('pisahInfo','Sedang memisahkan…');
+  if(!f){tampilInfo('pisahInfo',t('pilihPdfDulu'),true);return}
+  tampilInfo('pisahInfo',t('memisahkan'));
   try{
     await muatPdfLib();
     var doc=await PDFLib.PDFDocument.load(await f.arrayBuffer());
@@ -219,13 +369,13 @@ async function pisahPdf(){
     $('pisahUnduh').innerHTML='';
     if(rentang){
       var idx=parseRentang(rentang,total);
-      if(!idx.length)throw new Error('Rentang halaman tidak valid. PDF ini punya '+total+' halaman.');
+      if(!idx.length)throw new Error(t('rentangInvalid',{total:total}));
       var out=await PDFLib.PDFDocument.create();
       var pages=await out.copyPages(doc,idx);
       pages.forEach(function(p){out.addPage(p)});
       var bytes=await out.save();
-      $('pisahUnduh').appendChild(tautanUnduh(new Blob([bytes],{type:'application/pdf'}),'halaman-pilihan.pdf','⬇ Unduh Halaman Pilihan ('+idx.length+' halaman, '+kb(bytes.length)+')'));
-      tampilInfo('pisahInfo','Selesai! Diambil '+idx.length+' dari '+total+' halaman.');
+      $('pisahUnduh').appendChild(tautanUnduh(new Blob([bytes],{type:'application/pdf'}),'halaman-pilihan.pdf',t('unduhPilihan',{halaman:idx.length,ukuran:kb(bytes.length)})));
+      tampilInfo('pisahInfo',t('pisahSelesaiPilihan',{ambil:idx.length,total:total}));
     }else{
       for(var i=0;i<total;i++){
         var satu=await PDFLib.PDFDocument.create();
@@ -234,17 +384,17 @@ async function pisahPdf(){
         var a=document.createElement('a');
         a.href=URL.createObjectURL(new Blob([b],{type:'application/pdf'}));
         a.download='halaman-'+(i+1)+'.pdf';
-        a.textContent='⬇ Halaman '+(i+1)+' ('+kb(b.length)+')';
+        a.textContent=t('halamanKe',{n:i+1,ukuran:kb(b.length)});
         $('pisahUnduh').appendChild(a);
       }
-      tampilInfo('pisahInfo','Selesai! PDF dipisah jadi '+total+' file, unduh satu-satu di bawah.');
+      tampilInfo('pisahInfo',t('pisahSelesaiSemua',{total:total}));
     }
-  }catch(e){tampilInfo('pisahInfo','Gagal: '+e.message,true)}
+  }catch(e){tampilInfo('pisahInfo',t('gagal',{pesan:e.message}),true)}
 }
 async function kompresPdf(){
   var f=$('kompresInput').files[0];
-  if(!f){tampilInfo('kompresInfo','Pilih file PDF-nya dulu ya.',true);return}
-  tampilInfo('kompresInfo','Sedang mengompres…');
+  if(!f){tampilInfo('kompresInfo',t('pilihPdfDulu'),true);return}
+  tampilInfo('kompresInfo',t('mengompresPdf'));
   try{
     await muatPdfLib();
     var doc=await PDFLib.PDFDocument.load(await f.arrayBuffer());
@@ -252,13 +402,14 @@ async function kompresPdf(){
     var bytes=await doc.save({useObjectStreams:true});
     $('kompresUnduh').innerHTML='';
     if(bytes.length<f.size){
-      $('kompresUnduh').appendChild(tautanUnduh(new Blob([bytes],{type:'application/pdf'}),'terkompres.pdf','⬇ Unduh PDF Terkompres ('+kb(bytes.length)+')'));
-      tampilInfo('kompresInfo','Selesai! Ukuran PDF: '+kb(f.size)+' → '+kb(bytes.length)+' (hemat '+Math.round((1-bytes.length/f.size)*100)+'%).');
+      $('kompresUnduh').appendChild(tautanUnduh(new Blob([bytes],{type:'application/pdf'}),'terkompres.pdf',t('unduhKompres',{ukuran:kb(bytes.length)})));
+      tampilInfo('kompresInfo',t('kompresSelesai',{dari:kb(f.size),ke:kb(bytes.length),persen:Math.round((1-bytes.length/f.size)*100)}));
     }else{
-      tampilInfo('kompresInfo','PDF ini sudah padat, hasil kompres tidak lebih kecil dari aslinya ('+kb(f.size)+'). Ini wajar untuk PDF yang penuh foto, karena fotonya sudah terkompres.');
+      tampilInfo('kompresInfo',t('kompresPadat',{ukuran:kb(f.size)}));
     }
-  }catch(e){tampilInfo('kompresInfo','Gagal: '+e.message,true)}
+  }catch(e){tampilInfo('kompresInfo',t('gagal',{pesan:e.message}),true)}
 }
+setLang(bahasa);
 </script>
 </body>
 </html>
