@@ -36,6 +36,13 @@ a.unduh{display:block;text-align:center;padding:14px;margin-top:12px;background:
 .panduan h3{font-size:15px;color:#1c2433;margin:14px 0 4px}
 footer{text-align:center;font-size:12px;color:#6b7280;padding:16px}
 .sembunyi{display:none}
+.lencana{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.22);font-size:12px;font-weight:800}
+.premium{border:2px solid #f59e0b}
+.premium h2{color:#b45309}
+.premium ul{margin:8px 0;padding-left:20px;font-size:14px;line-height:1.7}
+.harga{font-size:22px;font-weight:900;color:#b45309;margin:6px 0}
+.langkah{font-size:14px;line-height:1.7;padding-left:20px;margin:8px 0}
+.placeholder{background:#fffbeb;border:1.5px dashed #f59e0b;border-radius:10px;padding:12px;font-size:14px;text-align:center;font-weight:700;color:#92400e}
 </style>
 </head>
 <body>
@@ -46,6 +53,7 @@ footer{text-align:center;font-size:12px;color:#6b7280;padding:16px}
 </div>
 <h1 data-t="judul">Free Tools: Photo &amp; PDF</h1>
 <p data-t="subjudul">Compress passport photo &lt; 200KB • Merge PDF • Split PDF • Compress PDF. Everything is processed on your own phone, files are never uploaded anywhere.</p>
+<span class="lencana" id="lencanaPremium" data-t="lencanaGratis">Free version</span>
 </header>
 <main>
 <div class="tabs">
@@ -56,7 +64,7 @@ footer{text-align:center;font-size:12px;color:#6b7280;padding:16px}
 <section id="panelFoto" class="kartu">
 <h2 data-t="fotoH2">Compress Passport Photo &lt; 200KB Free</h2>
 <label data-t="fotoLabel1">1. Choose a photo from your phone</label>
-<input type="file" id="fotoInput" accept="image/*">
+<input type="file" id="fotoInput" accept="image/*" multiple>
 <label data-t="fotoLabel2">2. Maximum target size</label>
 <select id="fotoTarget">
 <option value="100" data-t="target100">Under 100 KB</option>
@@ -127,6 +135,29 @@ footer{text-align:center;font-size:12px;color:#6b7280;padding:16px}
 <p data-t="panduanKompres2">Please note, PDF compression in the browser is light: text-based PDFs usually shrink, but a PDF full of photos may only shrink a little because the photos inside are already compressed. Everything runs in your phone browser, files are never uploaded, and it is free with no sign-up.</p>
 </div>
 </section>
+
+<section id="panelPremium" class="kartu premium">
+<h2 data-t="premiumH2">⭐ Premium — Remove the Limits</h2>
+<p data-t="premiumIntro">The free version merges up to 3 PDF files and compresses photos one by one. Premium removes those limits:</p>
+<ul>
+<li data-t="premiumManfaat1">Merge PDF with no limit on the number of files</li>
+<li data-t="premiumManfaat2">Compress many photos at once (batch) to the same target size</li>
+<li data-t="premiumManfaat3">Split PDF and compress PDF stay free for everyone</li>
+</ul>
+<div class="harga" data-t="premiumHarga">Rp19.000 — one-time payment, yours forever on this device</div>
+<h3 data-t="premiumCaraH">How to buy Premium</h3>
+<ol class="langkah">
+<li data-t="premiumLangkah1">Pay Rp19.000 via QRIS (scan the QRIS code below).</li>
+<li data-t="premiumLangkah2">Send your payment proof to the contact below.</li>
+<li data-t="premiumLangkah3">You will receive a Premium license key after your payment is checked.</li>
+<li data-t="premiumLangkah4">Paste the key in the box below and press Activate. Premium stays active on this device.</li>
+</ol>
+<div class="placeholder" data-t="premiumPlaceholder">[QRIS CODE &amp; CONTACT TO BE FILLED IN HERE]</div>
+<label data-t="premiumKeyLabel">Already have a key? Paste it here</label>
+<input type="text" id="keyInput" data-tp="premiumKeyPlaceholder" placeholder="Paste your Premium key here" autocomplete="off">
+<button class="tombol" id="keyBtn" onclick="aktifkanKey()" data-t="premiumKeyBtn">Activate Premium</button>
+<div class="info" id="premiumInfo"></div>
+</section>
 </main>
 <footer data-t="footer">Free tools • Processed on your device • No sign-up</footer>
 
@@ -137,16 +168,16 @@ judul:'Free Tools: Photo & PDF',
 subjudul:'Compress passport photo < 200KB • Merge PDF • Split PDF • Compress PDF. Everything is processed on your own phone, files are never uploaded anywhere.',
 tabFoto:'📷 Compress Photo',tabPdf:'📄 PDF Tools',
 fotoH2:'Compress Passport Photo < 200KB Free',
-fotoLabel1:'1. Choose a photo from your phone',
+fotoLabel1:'1. Choose a photo from your phone (Premium: many photos at once)',
 fotoLabel2:'2. Maximum target size',
 target100:'Under 100 KB',target200:'Under 200 KB (job / exam application)',target300:'Under 300 KB',target500:'Under 500 KB',
 fotoBtn:'3. Compress Photo Now',
 panduanFotoH:'How to compress a passport photo under 200KB',
 panduanFoto1:'Many online applications, such as civil service exams (CPNS/PPPK) and job applications, ask for a passport photo under 200KB, while a phone photo is usually 2–5 MB. With this tool you just choose the photo, pick a target size, and press the compress button. The photo is shrunk automatically to below the target at the best possible quality, then you can download it right away as a JPG.',
-panduanFoto2:'Everything runs in your phone browser. The photo is never sent to any server, so it is safe and does not waste your data quota. This tool is free, with no sign-up and no limit on the number of photos.',
+panduanFoto2:'Everything runs in your phone browser. The photo is never sent to any server, so it is safe and does not waste your data quota. It is free with no sign-up, one photo at a time; Premium compresses many photos at once.',
 pdfH2:'Merge PDF, Split PDF & Compress PDF Free',
 subGabung:'Merge PDF',subPisah:'Split PDF',subKompres:'Compress PDF',
-gabungLabel:'1. Choose several PDF files (more than one)',
+gabungLabel:'1. Choose several PDF files (free: up to 3 files, Premium: unlimited)',
 gabungBtn:'2. Merge Into One PDF',
 pisahLabel1:'1. Choose one PDF file',
 pisahLabel2:'2. Pages to take (example: 1-3,5) — leave empty to split every page',
@@ -156,7 +187,7 @@ kompresLabel:'1. Choose the PDF file to shrink',
 kompresBtn:'2. Compress PDF Now',
 panduanGabungH:'How to merge PDF files for free',
 panduanGabung1:'To merge PDFs, choose several PDF files at once, then press the merge button. Their pages are combined in order into a single file, ready to download. The order follows the order of the files you selected, so pick them in the sequence you want.',
-panduanGabung2:'Merging runs directly in your phone browser. Your files are never uploaded to a server, so private documents stay safe and your data quota is saved. It is free, with no sign-up.',
+panduanGabung2:'Merging runs directly in your phone browser. Your files are never uploaded to a server, so private documents stay safe and your data quota is saved. It is free with no sign-up for up to 3 files at once; Premium merges with no file limit.',
 panduanPisahH:'How to split a PDF for free',
 panduanPisah1:'To split a PDF, choose one PDF file, then type the pages you want to take, for example 1-3,5 to get pages 1, 2, 3 and 5 in one new file. Leave the box empty if you want every page separated into its own file, then download them one by one.',
 panduanPisah2:'Splitting runs directly in your phone browser. Your file is never uploaded to a server, so private documents stay safe and your data quota is saved. It is free, with no sign-up.',
@@ -186,23 +217,49 @@ pisahSelesaiSemua:'Done! The PDF was split into {total} files, download them one
 mengompresPdf:'Compressing PDF…',
 unduhKompres:'⬇ Download Compressed PDF ({ukuran})',
 kompresSelesai:'Done! PDF size: {dari} → {ke} (saved {persen}%).',
-kompresPadat:'This PDF is already compact, the compressed result is not smaller than the original ({ukuran}). This is normal for a PDF full of photos, because the photos are already compressed.'
+kompresPadat:'This PDF is already compact, the compressed result is not smaller than the original ({ukuran}). This is normal for a PDF full of photos, because the photos are already compressed.',
+lencanaGratis:'Free version',lencanaPremium:'⭐ Premium active',
+premiumH2:'⭐ Premium — Remove the Limits',
+premiumIntro:'The free version merges up to 3 PDF files and compresses photos one by one. Premium removes those limits:',
+premiumManfaat1:'Merge PDF with no limit on the number of files',
+premiumManfaat2:'Compress many photos at once (batch) to the same target size',
+premiumManfaat3:'Split PDF and compress PDF stay free for everyone',
+premiumHarga:'Rp19.000 — one-time payment, yours forever on this device',
+premiumCaraH:'How to buy Premium',
+premiumLangkah1:'Pay Rp19.000 via QRIS (scan the QRIS code below).',
+premiumLangkah2:'Send your payment proof to the contact below.',
+premiumLangkah3:'You will receive a Premium license key after your payment is checked.',
+premiumLangkah4:'Paste the key in the box below and press Activate. Premium stays active on this device.',
+premiumPlaceholder:'[QRIS CODE & CONTACT TO BE FILLED IN HERE]',
+premiumKeyLabel:'Already have a key? Paste it here',
+premiumKeyPlaceholder:'Paste your Premium key here',
+premiumKeyBtn:'Activate Premium',
+keyKosong:'Please paste your Premium key first.',
+keyMemeriksa:'Checking key…',
+keyBerhasil:'⭐ Premium is now active on this device. Thank you!',
+keySalah:'That key is not valid. Please check the key you received and try again.',
+keySudahAktif:'⭐ Premium is already active on this device.',
+gabungBatasGratis:'The free version merges up to 3 PDF files at once. You chose {file} files. Premium (Rp19.000 once) removes this limit — see the Premium section below.',
+fotoBatasGratis:'The free version compresses one photo at a time, so only the first photo was processed. Premium (Rp19.000 once) compresses many photos at once.',
+fotoBatchSelesai:'Done! {sukses} of {total} photos compressed under {target} KB. Download them one by one or all together as a ZIP.',
+unduhZip:'⬇ Download All Photos as ZIP ({ukuran})',
+unduhFotoKe:'⬇ Photo {n}: {nama} ({ukuran})'
 },
 id:{
 judul:'Tools Gratis: Foto & PDF',
 subjudul:'Kompres pas foto < 200KB • Gabung PDF • Pisah PDF • Kompres PDF. Semua diproses di HP kamu sendiri, file tidak di-upload ke mana pun.',
 tabFoto:'📷 Kompres Foto',tabPdf:'📄 Alat PDF',
 fotoH2:'Kompres Foto Pas Foto < 200KB Gratis',
-fotoLabel1:'1. Pilih foto dari HP kamu',
+fotoLabel1:'1. Pilih foto dari HP kamu (Premium: banyak foto sekaligus)',
 fotoLabel2:'2. Target ukuran maksimal',
 target100:'Di bawah 100 KB',target200:'Di bawah 200 KB (CPNS / lamaran)',target300:'Di bawah 300 KB',target500:'Di bawah 500 KB',
 fotoBtn:'3. Kompres Foto Sekarang',
 panduanFotoH:'Cara kompres foto pas foto di bawah 200KB',
 panduanFoto1:'Banyak pendaftaran online seperti CPNS, PPPK, dan lamaran kerja meminta pas foto berukuran di bawah 200KB, padahal foto dari HP biasanya 2–5 MB. Dengan alat ini kamu cukup memilih foto, memilih target ukuran, lalu menekan tombol kompres. Foto akan dikecilkan otomatis sampai di bawah target dengan kualitas sebaik mungkin, lalu bisa langsung diunduh sebagai JPG.',
-panduanFoto2:'Semua proses berjalan di browser HP kamu sendiri. Foto tidak dikirim ke server mana pun, jadi aman dan tidak boros kuota. Alat ini gratis tanpa daftar dan tanpa batas jumlah foto.',
+panduanFoto2:'Semua proses berjalan di browser HP kamu sendiri. Foto tidak dikirim ke server mana pun, jadi aman dan tidak boros kuota. Gratis tanpa daftar, satu foto sekali proses; Premium bisa mengompres banyak foto sekaligus.',
 pdfH2:'Gabung PDF, Pisah PDF & Kompres PDF Gratis',
 subGabung:'Gabung PDF',subPisah:'Pisah PDF',subKompres:'Kompres PDF',
-gabungLabel:'1. Pilih beberapa file PDF (boleh lebih dari satu)',
+gabungLabel:'1. Pilih beberapa file PDF (gratis: maksimal 3 file, Premium: tanpa batas)',
 gabungBtn:'2. Gabung Jadi Satu PDF',
 pisahLabel1:'1. Pilih satu file PDF',
 pisahLabel2:'2. Halaman yang diambil (contoh: 1-3,5) — kosongkan untuk memisah semua halaman',
@@ -212,7 +269,7 @@ kompresLabel:'1. Pilih file PDF yang mau dikecilkan',
 kompresBtn:'2. Kompres PDF Sekarang',
 panduanGabungH:'Cara menggabungkan PDF gratis',
 panduanGabung1:'Untuk menggabungkan PDF, pilih beberapa file PDF sekaligus lalu tekan tombol gabung. Halaman-halamannya akan disatukan berurutan menjadi satu file yang siap diunduh. Urutannya mengikuti urutan file yang kamu pilih, jadi pilihlah sesuai urutan yang kamu mau.',
-panduanGabung2:'Proses gabung berjalan langsung di browser HP kamu. File tidak di-upload ke server, jadi dokumen pribadi tetap aman dan kuota hemat. Gratis, tanpa daftar.',
+panduanGabung2:'Proses gabung berjalan langsung di browser HP kamu. File tidak di-upload ke server, jadi dokumen pribadi tetap aman dan kuota hemat. Gratis tanpa daftar untuk maksimal 3 file sekaligus; Premium menggabungkan tanpa batas file.',
 panduanPisahH:'Cara memisahkan PDF gratis',
 panduanPisah1:'Untuk memisahkan PDF, pilih satu file PDF lalu isi halaman yang mau diambil, misalnya 1-3,5 untuk mengambil halaman 1, 2, 3, dan 5 menjadi satu file baru. Kosongkan kotaknya kalau setiap halaman mau dijadikan file sendiri-sendiri, lalu unduh satu-satu.',
 panduanPisah2:'Proses pisah berjalan langsung di browser HP kamu. File tidak di-upload ke server, jadi dokumen pribadi tetap aman dan kuota hemat. Gratis, tanpa daftar.',
@@ -242,7 +299,33 @@ pisahSelesaiSemua:'Selesai! PDF dipisah jadi {total} file, unduh satu-satu di ba
 mengompresPdf:'Sedang mengompres PDF…',
 unduhKompres:'⬇ Unduh PDF Terkompres ({ukuran})',
 kompresSelesai:'Selesai! Ukuran PDF: {dari} → {ke} (hemat {persen}%).',
-kompresPadat:'PDF ini sudah padat, hasil kompres tidak lebih kecil dari aslinya ({ukuran}). Ini wajar untuk PDF yang penuh foto, karena fotonya sudah terkompres.'
+kompresPadat:'PDF ini sudah padat, hasil kompres tidak lebih kecil dari aslinya ({ukuran}). Ini wajar untuk PDF yang penuh foto, karena fotonya sudah terkompres.',
+lencanaGratis:'Versi gratis',lencanaPremium:'⭐ Premium aktif',
+premiumH2:'⭐ Premium — Hilangkan Batasannya',
+premiumIntro:'Versi gratis menggabungkan maksimal 3 file PDF dan mengompres foto satu per satu. Premium menghilangkan batasan itu:',
+premiumManfaat1:'Gabung PDF tanpa batas jumlah file',
+premiumManfaat2:'Kompres banyak foto sekaligus (batch) dengan target ukuran yang sama',
+premiumManfaat3:'Pisah PDF dan kompres PDF tetap gratis untuk semua orang',
+premiumHarga:'Rp19.000 — sekali bayar, berlaku selamanya di perangkat ini',
+premiumCaraH:'Cara membeli Premium',
+premiumLangkah1:'Bayar Rp19.000 lewat QRIS (pindai kode QRIS di bawah).',
+premiumLangkah2:'Kirim bukti pembayaran ke kontak di bawah.',
+premiumLangkah3:'Kamu akan menerima key lisensi Premium setelah pembayaran dicek.',
+premiumLangkah4:'Tempel key-nya di kotak di bawah lalu tekan Aktifkan. Premium tetap aktif di perangkat ini.',
+premiumPlaceholder:'[KODE QRIS & KONTAK DIISI DI SINI]',
+premiumKeyLabel:'Sudah punya key? Tempel di sini',
+premiumKeyPlaceholder:'Tempel key Premium kamu di sini',
+premiumKeyBtn:'Aktifkan Premium',
+keyKosong:'Tempel key Premium kamu dulu ya.',
+keyMemeriksa:'Sedang memeriksa key…',
+keyBerhasil:'⭐ Premium sekarang aktif di perangkat ini. Terima kasih!',
+keySalah:'Key itu tidak valid. Periksa lagi key yang kamu terima lalu coba lagi.',
+keySudahAktif:'⭐ Premium sudah aktif di perangkat ini.',
+gabungBatasGratis:'Versi gratis menggabungkan maksimal 3 file PDF sekaligus. Kamu memilih {file} file. Premium (Rp19.000 sekali bayar) menghilangkan batas ini — lihat bagian Premium di bawah.',
+fotoBatasGratis:'Versi gratis mengompres satu foto sekali proses, jadi hanya foto pertama yang diproses. Premium (Rp19.000 sekali bayar) mengompres banyak foto sekaligus.',
+fotoBatchSelesai:'Selesai! {sukses} dari {total} foto terkompres di bawah {target} KB. Unduh satu-satu atau semuanya sekaligus sebagai ZIP.',
+unduhZip:'⬇ Unduh Semua Foto sebagai ZIP ({ukuran})',
+unduhFotoKe:'⬇ Foto {n}: {nama} ({ukuran})'
 }};
 var bahasa='en';
 try{var tersimpan=localStorage.getItem('tools-bahasa');if(tersimpan==='id'||tersimpan==='en')bahasa=tersimpan}catch(e){}
@@ -259,6 +342,7 @@ function setLang(l){
   document.querySelectorAll('[data-tp]').forEach(function(e){e.placeholder=t(e.getAttribute('data-tp'))});
   $('langEn').classList.toggle('aktif',bahasa==='en');
   $('langId').classList.toggle('aktif',bahasa==='id');
+  perbaruiLencana();
 }
 function $(id){return document.getElementById(id)}
 function kb(n){return n>=1048576?(n/1048576).toFixed(2)+' MB':Math.round(n/1024)+' KB'}
@@ -279,31 +363,122 @@ function pilihSub(s){
     $('panduan'+nama).classList.toggle('sembunyi',x!==s);
   });
 }
+/* ---------- Premium: key lisensi bertanda tangan digital ---------- */
+var KUNCI_PUBLIK={kty:'EC',crv:'P-256',x:'Xjs1kFi9duXVpyyVieZDWeEg4Ejn-4wKkL-YNBrjDjw',y:'JqH3mbFTDYY0dqPkx5I6XodAanOQQ4NYe_bAA9pb-wM'};
+var premium=false;
+function perbaruiLencana(){
+  var e=$('lencanaPremium');if(!e)return;
+  e.textContent=t(premium?'lencanaPremium':'lencanaGratis');
+}
+function b64urlKeBytes(s){
+  s=s.replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length%4)s+='=';
+  var bin=atob(s),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return bytes;
+}
+async function verifikasiKey(key){
+  try{
+    var bagian=String(key||'').trim().split('.');
+    if(bagian.length!==2)return false;
+    var payload=b64urlKeBytes(bagian[0]);
+    var isi=JSON.parse(new TextDecoder().decode(payload));
+    if(!isi||isi.p!==1)return false;
+    var kunci=await crypto.subtle.importKey('jwk',KUNCI_PUBLIK,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+    return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},kunci,b64urlKeBytes(bagian[1]),payload);
+  }catch(e){return false}
+}
+async function aktifkanKey(){
+  var key=$('keyInput').value.trim();
+  if(!key){tampilInfo('premiumInfo',t('keyKosong'),true);return}
+  tampilInfo('premiumInfo',t('keyMemeriksa'));
+  if(await verifikasiKey(key)){
+    premium=true;
+    try{localStorage.setItem('tools-premium-key',key)}catch(e){}
+    perbaruiLencana();
+    tampilInfo('premiumInfo',t('keyBerhasil'));
+  }else{
+    tampilInfo('premiumInfo',t('keySalah'),true);
+  }
+}
+async function muatPremium(){
+  var key=null;
+  try{key=localStorage.getItem('tools-premium-key')}catch(e){}
+  if(key&&await verifikasiKey(key)){
+    premium=true;perbaruiLencana();
+    tampilInfo('premiumInfo',t('keySudahAktif'));
+  }
+}
 /* ---------- Alat A: kompres foto ---------- */
+async function kompresSatuFoto(f,target){
+  var bmp=await createImageBitmap(f);
+  var skala=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  for(var putaran=0;putaran<12;putaran++){
+    var w=Math.max(1,Math.round(bmp.width*skala)),h=Math.max(1,Math.round(bmp.height*skala));
+    var c=document.createElement('canvas');c.width=w;c.height=h;
+    var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(bmp,0,0,w,h);
+    var lo=0.25,hi=0.95,terbaik=null;
+    for(var i=0;i<8;i++){
+      var q=(lo+hi)/2;
+      var blob=await new Promise(function(r){c.toBlob(r,'image/jpeg',q)});
+      if(blob&&blob.size<=target){terbaik=blob;lo=q}else{hi=q}
+    }
+    if(terbaik)return terbaik;
+    skala*=0.8;
+  }
+  throw new Error(t('fotoGagalTarget'));
+}
+var tabelCrc=null;
+function crc32(bytes){
+  if(!tabelCrc){tabelCrc=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);tabelCrc[n]=c>>>0}}
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++)crc=tabelCrc[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+async function buatZip(daftar){
+  var potongan=[],pusat=[],offset=0;
+  var enc=new TextEncoder();
+  for(var i=0;i<daftar.length;i++){
+    var nama=enc.encode(daftar[i].nama);
+    var data=new Uint8Array(await daftar[i].blob.arrayBuffer());
+    var crc=crc32(data);
+    var lokal=new DataView(new ArrayBuffer(30));
+    lokal.setUint32(0,0x04034b50,true);lokal.setUint16(4,20,true);
+    lokal.setUint32(14,crc,true);lokal.setUint32(18,data.length,true);lokal.setUint32(22,data.length,true);
+    lokal.setUint16(26,nama.length,true);
+    potongan.push(new Uint8Array(lokal.buffer),nama,data);
+    var tengah=new DataView(new ArrayBuffer(46));
+    tengah.setUint32(0,0x02014b50,true);tengah.setUint16(4,20,true);tengah.setUint16(6,20,true);
+    tengah.setUint32(16,crc,true);tengah.setUint32(20,data.length,true);tengah.setUint32(24,data.length,true);
+    tengah.setUint16(28,nama.length,true);tengah.setUint32(42,offset,true);
+    pusat.push(new Uint8Array(tengah.buffer),nama);
+    offset+=30+nama.length+data.length;
+  }
+  var ukuranPusat=pusat.reduce(function(s,p){return s+p.length},0);
+  var akhir=new DataView(new ArrayBuffer(22));
+  akhir.setUint32(0,0x06054b50,true);
+  akhir.setUint16(8,daftar.length,true);akhir.setUint16(10,daftar.length,true);
+  akhir.setUint32(12,ukuranPusat,true);akhir.setUint32(16,offset,true);
+  return new Blob(potongan.concat(pusat,[new Uint8Array(akhir.buffer)]),{type:'application/zip'});
+}
 async function kompresFoto(){
-  var f=$('fotoInput').files[0];
-  if(!f){tampilInfo('fotoInfo',t('pilihFotoDulu'),true);return}
+  var files=[].slice.call($('fotoInput').files);
+  if(!files.length){tampilInfo('fotoInfo',t('pilihFotoDulu'),true);return}
   var target=parseInt($('fotoTarget').value,10)*1024;
+  var dibatasi=false;
+  if(files.length>1&&!premium){files=files.slice(0,1);dibatasi=true}
   $('fotoBtn').disabled=true;tampilInfo('fotoInfo',t('mengompresFoto'));
   try{
-    var bmp=await createImageBitmap(f);
-    var skala=Math.min(1,1600/Math.max(bmp.width,bmp.height));
-    var hasil=null;
-    for(var putaran=0;putaran<12;putaran++){
-      var w=Math.max(1,Math.round(bmp.width*skala)),h=Math.max(1,Math.round(bmp.height*skala));
-      var c=document.createElement('canvas');c.width=w;c.height=h;
-      var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(bmp,0,0,w,h);
-      var lo=0.25,hi=0.95,terbaik=null;
-      for(var i=0;i<8;i++){
-        var q=(lo+hi)/2;
-        var blob=await new Promise(function(r){c.toBlob(r,'image/jpeg',q)});
-        if(blob.size<=target){terbaik=blob;lo=q}else{hi=q}
-      }
-      if(terbaik){hasil=terbaik;break}
-      skala*=0.8;
+    var hasilDaftar=[];
+    for(var i=0;i<files.length;i++){
+      try{
+        var blob=await kompresSatuFoto(files[i],target);
+        hasilDaftar.push({nama:'foto-'+(i+1)+'-'+Math.round(target/1024)+'kb.jpg',blob:blob,asal:files[i]});
+      }catch(e){/* foto gagal dilewati, dihitung di laporan */}
     }
-    if(!hasil)throw new Error(t('fotoGagalTarget'));
+    if(!hasilDaftar.length)throw new Error(t('fotoGagalTarget'));
     $('fotoPratinjau').innerHTML='';
+    var f=files[0],hasil=hasilDaftar[0].blob;
     var fig1=document.createElement('figure');
     fig1.innerHTML='<img alt=""><figcaption>'+t('asli')+': '+kb(f.size)+'</figcaption>';
     fig1.querySelector('img').src=URL.createObjectURL(f);
@@ -312,8 +487,22 @@ async function kompresFoto(){
     fig2.querySelector('img').src=URL.createObjectURL(hasil);
     $('fotoPratinjau').append(fig1,fig2);
     $('fotoUnduh').innerHTML='';
-    $('fotoUnduh').appendChild(tautanUnduh(hasil,'pas-foto-'+Math.round(target/1024)+'kb.jpg',t('unduhFoto',{ukuran:kb(hasil.size)})));
-    tampilInfo('fotoInfo',t('fotoSelesai',{dari:kb(f.size),ke:kb(hasil.size),target:Math.round(target/1024)}));
+    if(hasilDaftar.length===1){
+      $('fotoUnduh').className='';
+      $('fotoUnduh').appendChild(tautanUnduh(hasil,'pas-foto-'+Math.round(target/1024)+'kb.jpg',t('unduhFoto',{ukuran:kb(hasil.size)})));
+      tampilInfo('fotoInfo',t('fotoSelesai',{dari:kb(f.size),ke:kb(hasil.size),target:Math.round(target/1024)})+(dibatasi?'\n'+t('fotoBatasGratis'):''));
+    }else{
+      $('fotoUnduh').className='daftar';
+      hasilDaftar.forEach(function(h,idx){
+        var a=document.createElement('a');
+        a.href=URL.createObjectURL(h.blob);a.download=h.nama;
+        a.textContent=t('unduhFotoKe',{n:idx+1,nama:h.asal.name||h.nama,ukuran:kb(h.blob.size)});
+        $('fotoUnduh').appendChild(a);
+      });
+      var zip=await buatZip(hasilDaftar);
+      $('fotoUnduh').appendChild(tautanUnduh(zip,'foto-terkompres.zip',t('unduhZip',{ukuran:kb(zip.size)})));
+      tampilInfo('fotoInfo',t('fotoBatchSelesai',{sukses:hasilDaftar.length,total:files.length,target:Math.round(target/1024)}));
+    }
   }catch(e){tampilInfo('fotoInfo',t('gagal',{pesan:e.message}),true)}
   $('fotoBtn').disabled=false;
 }
@@ -332,6 +521,11 @@ function muatPdfLib(){
 async function gabungPdf(){
   var files=[].slice.call($('gabungInput').files);
   if(files.length<2){tampilInfo('gabungInfo',t('gabungMinimal'),true);return}
+  if(files.length>3&&!premium){
+    tampilInfo('gabungInfo',t('gabungBatasGratis',{file:files.length}),true);
+    var pp=$('panelPremium');if(pp&&pp.scrollIntoView)pp.scrollIntoView({behavior:'smooth'});
+    return;
+  }
   tampilInfo('gabungInfo',t('menggabungkan'));
   try{
     await muatPdfLib();
@@ -410,6 +604,7 @@ async function kompresPdf(){
   }catch(e){tampilInfo('kompresInfo',t('gagal',{pesan:e.message}),true)}
 }
 setLang(bahasa);
+muatPremium();
 </script>
 </body>
 </html>
