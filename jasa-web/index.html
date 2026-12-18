@@ -95,6 +95,18 @@ details p{margin:0 0 16px;color:#43584f}
 .penutup h2{font-size:clamp(30px,4.6vw,46px)}
 .penutup .tombol{font-size:18px;padding:17px 32px;margin-top:10px}
 .penutup .email{display:block;margin-top:14px;font-weight:700;word-break:break-all}
+.formulir{max-width:680px;margin:34px auto 0;text-align:left;background:var(--kertas);border:1px solid var(--garis);border-radius:26px;padding:28px;box-shadow:0 18px 40px -24px rgba(23,53,46,.35)}
+.formulir label{display:block;font-weight:800;font-size:15px;margin:0 0 6px}
+.formulir .kolom{margin-bottom:17px}
+.formulir .dua{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.formulir input,.formulir textarea{width:100%;font:inherit;font-size:16px;color:var(--tinta);background:#fff;border:2px solid var(--garis);border-radius:14px;padding:12px 14px}
+.formulir input:focus,.formulir textarea:focus{outline:none;border-color:var(--hijau2)}
+.formulir textarea{min-height:104px;resize:vertical}
+.formulir small{display:block;color:var(--lembut);font-size:13px;margin-top:5px;line-height:1.5}
+.formulir button{width:100%;border:0;cursor:pointer;font:inherit;margin-top:4px}
+.formulir .privasi{color:var(--lembut);font-size:13.5px;text-align:center;margin:14px 0 0}
+.terkirim{display:none;max-width:680px;margin:26px auto 0;background:#e3f0e6;border:1px solid #b9d8c2;color:var(--hijau);font-weight:700;border-radius:18px;padding:16px 20px}
+@media(max-width:560px){.formulir{padding:22px 18px}.formulir .dua{grid-template-columns:1fr}}
 footer{background:var(--tinta);color:#a9beb4;padding:28px 0;font-size:14px;text-align:center}
 footer a{color:#f3c48a}
 @media(max-width:820px){
@@ -110,7 +122,7 @@ footer a{color:#f3c48a}
 <header><div class="bungkus nav">
 <a class="logo" href="#">🌸 Web<span>Usaha</span> Kita</a>
 <nav><a href="#cara">Cara kerja</a><a href="#kerja">Contoh kerja</a><a href="#harga">Harga</a>
-<a class="tombol kecil" href="mailto:felyxstore519@gmail.com?subject=Minta%20demo%20website%20usaha">Minta demo</a></nav>
+<a class="tombol kecil" href="#formulir">Minta demo</a></nav>
 </div></header>
 
 <div class="hero"><div class="bungkus">
@@ -119,7 +131,7 @@ footer a{color:#f3c48a}
 <h1>Usaha kecil Anda, <em>tampil rapi</em> di HP <span class="coret">pembeli.</span></h1>
 <p class="besar">Kami buatkan dulu contoh websitenya pakai <b>nama usaha Anda</b> — menu atau produk, harga, jam buka, lokasi, dan tombol WhatsApp. Gratis dilihat. Kalau tidak cocok, tidak usah bayar apa-apa.</p>
 <div class="aksi">
-<a class="tombol" href="mailto:felyxstore519@gmail.com?subject=Minta%20demo%20website%20usaha&body=Nama%20usaha%3A%0AJenis%20usaha%3A%0AKota%3A%0A">Minta demo gratis</a>
+<a class="tombol" href="#formulir">Minta demo gratis</a>
 <a class="tombol garis" href="#kerja">Lihat contoh kerja</a>
 </div>
 <div class="janji"><span>Tanpa DP</span><span>Sekali bayar</span><span>Ringan di HP</span><span>Tidak ada tagihan siluman</span></div>
@@ -137,7 +149,7 @@ footer a{color:#f3c48a}
 <section id="cara"><div class="bungkus">
 <div class="judul"><h2>Caranya gampang, tiga langkah</h2><p>Anda tidak perlu paham komputer. Cukup kirim nama usaha dan foto seadanya dari HP.</p></div>
 <div class="langkah">
-<div class="kartu"><div class="nomor">1</div><h3>Cerita usahanya</h3><p>Kirim nama usaha, jenis usaha, kota, dan foto menu atau produk bila ada. Lewat email saja, seadanya.</p></div>
+<div class="kartu"><div class="nomor">1</div><h3>Cerita usahanya</h3><p>Isi formulir singkat di bawah: nama usaha, jenis usaha, dan kota. Foto menu atau produk bisa menyusul.</p></div>
 <div class="kartu"><div class="nomor">2</div><h3>Lihat demonya</h3><p>Kami buatkan demo satu halaman pakai nama usaha Anda. Anda buka di HP, nilai sendiri. Gratis, tanpa DP.</p></div>
 <div class="kartu"><div class="nomor">3</div><h3>Cocok, baru bayar</h3><p>Isi dan harga kita sepakati di awal, lalu website diselesaikan dan dinaikkan online. Tidak cocok? Selesai, tidak ada utang.</p></div>
 </div>
@@ -190,11 +202,34 @@ footer a{color:#f3c48a}
 <details><summary>Usaha saya bukan warung, bisa?</summary><p>Bisa. Katering, laundry, bengkel, toko, jasa rumahan, salon, kontrakan — selama pembeli perlu lihat isi, harga, dan cara menghubungi Anda.</p></details>
 </div></section>
 
-<section class="penutup"><div class="bungkus">
+<section class="penutup" id="formulir"><div class="bungkus">
 <h2>Mau lihat nama usaha Anda<br>jadi website dulu? 🌸</h2>
-<p style="color:var(--lembut);max-width:32em;margin:0 auto">Kirim nama usaha dan jenis usahanya. Demonya kami buatkan, Anda yang memutuskan.</p>
-<a class="tombol" href="mailto:felyxstore519@gmail.com?subject=Minta%20demo%20website%20usaha&body=Nama%20usaha%3A%0AJenis%20usaha%3A%0AKota%3A%0A">✉️ Minta demo gratis</a>
-<a class="email" href="mailto:felyxstore519@gmail.com">felyxstore519@gmail.com</a>
+<p style="color:var(--lembut);max-width:32em;margin:0 auto">Isi formulir singkat ini. Demonya kami buatkan, Anda yang memutuskan. Gratis, tanpa DP.</p>
+<p class="terkirim" id="terkirim">Terima kasih! Permintaan demo Anda sudah terkirim. Kami balas lewat kontak yang Anda tulis. 🌸</p>
+<form class="formulir" action="https://formsubmit.co/felyxstore519@gmail.com" method="POST">
+<input type="hidden" name="_subject" value="Permintaan demo website usaha — jasa-web">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_next" value="https://orangdesa142.github.io/jasa-web/?terkirim=1#formulir">
+<input type="hidden" name="_url" value="https://orangdesa142.github.io/jasa-web/">
+<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="kolom"><label for="f-nama">Nama usaha *</label>
+<input id="f-nama" type="text" name="Nama usaha" required maxlength="100" autocomplete="organization" placeholder="Contoh: Warung Bu Rani"></div>
+<div class="dua">
+<div class="kolom"><label for="f-jenis">Jenis usaha *</label>
+<input id="f-jenis" type="text" name="Jenis usaha" required maxlength="100" placeholder="Warung, laundry, bengkel…"></div>
+<div class="kolom"><label for="f-kota">Kota / daerah *</label>
+<input id="f-kota" type="text" name="Kota" required maxlength="100" placeholder="Contoh: Makassar"></div>
+</div>
+<div class="kolom"><label for="f-kontak">Kontak Anda (WhatsApp atau email) *</label>
+<input id="f-kontak" type="text" name="Kontak" required maxlength="120" autocomplete="tel" placeholder="08xxxxxxxxxx atau nama@email.com">
+<small>Ke sini kami kirim demonya. Pastikan nomor atau emailnya aktif.</small></div>
+<div class="kolom"><label for="f-cerita">Cerita singkat usahanya</label>
+<textarea id="f-cerita" name="Cerita singkat" maxlength="1200" placeholder="Jual apa saja, harga kisaran, jam buka — seadanya saja. Boleh dikosongkan."></textarea></div>
+<button class="tombol" type="submit">Kirim permintaan demo gratis</button>
+<p class="privasi">Data ini hanya kami pakai buat membalas permintaan demo Anda. Tidak ditampilkan ke publik dan tidak dijual ke siapa pun.</p>
+</form>
+<p style="color:var(--lembut);margin:20px 0 0">Lebih suka email? Tetap bisa:</p>
+<a class="email" href="mailto:felyxstore519@gmail.com?subject=Minta%20demo%20website%20usaha&body=Nama%20usaha%3A%0AJenis%20usaha%3A%0AKota%3A%0A">felyxstore519@gmail.com</a>
 </div></section>
 
 <footer><div class="bungkus">🌸 Website usaha kecil — demo dulu, cocok baru bayar · <a href="mailto:felyxstore519@gmail.com">felyxstore519@gmail.com</a></div></footer>
@@ -222,6 +257,7 @@ Object.keys(contoh).forEach(function(nama){
  b.onclick=function(){tampil(nama)};pilih.appendChild(b);
 });
 tampil(Object.keys(contoh)[0]);
+if(new URLSearchParams(location.search).get("terkirim")==="1"){document.getElementById("terkirim").style.display="block";}
 var kata="Warung 🌸 Katering 🌸 Laundry 🌸 Bengkel 🌸 Toko 🌸 Salon 🌸 Jasa rumahan 🌸 Kontrakan 🌸 ";
 document.getElementById("pita").textContent=kata+kata+kata+kata;
 </script>
