@@ -1,0 +1,187 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bengkel Pak Dimas — Contoh Demo Website Usaha</title><meta name="description" content="Contoh demo website Bengkel Pak Dimas: pilih layanan, lihat total, kirim lewat WhatsApp.">
+<script>document.documentElement.classList.add('js')</script>
+<style>:root{--accent:#b96a00;--accent2:#e08a00;--dark:#18222c;--bg:#eef1f4;--soft:#ffffff;--line:#d3dce4;--muted:#55636f;--radius:12px;--head:system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#1e2a26;background:var(--bg);line-height:1.6;padding-bottom:86px}
+.demo{background:#17352e;color:#ffe9b8;text-align:center;font-size:13px;font-weight:700;padding:8px 14px}
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--soft) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .bungkus{display:flex;align-items:center;gap:14px;min-height:56px}
+.logo{font-weight:900;color:var(--dark);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar nav{margin-left:auto;display:flex;gap:16px;font-size:14.5px;font-weight:700}.bar nav a{color:var(--accent);text-decoration:none;white-space:nowrap}
+.hero{position:relative;color:#fff}.hero>img{width:100%;height:min(58vh,500px);object-fit:cover;display:block}
+.hero .lapis{position:absolute;inset:0;background:linear-gradient(rgba(8,18,15,.18),rgba(8,18,15,.06) 32%,rgba(8,18,15,.7) 70%,rgba(8,18,15,.92));text-shadow:0 1px 10px rgba(0,0,0,.55);display:flex;align-items:flex-end}
+.bungkus{max-width:880px;margin:auto;padding:0 20px;width:100%}
+.hero .bungkus{padding-bottom:32px}small.atas{letter-spacing:.14em;text-transform:uppercase;font-weight:800;font-size:12px;color:#ffe3b3;background:rgba(8,22,18,.82);padding:6px 11px;border-radius:999px;display:inline-block;text-shadow:none}
+h1{font-family:var(--head);font-size:clamp(34px,7vw,56px);line-height:1.08;margin:8px 0}
+.hero p{margin:0;max-width:34em;font-size:17px}
+.buka{display:inline-block;background:#178a45;color:#fff;font-weight:800;border-radius:999px;padding:6px 14px;margin-top:15px;font-size:14px}
+section{padding:40px 0 6px;scroll-margin-top:66px}h2{font-family:var(--head);font-size:29px;line-height:1.2;margin:0 0 6px;color:var(--dark)}.sub{color:var(--muted);margin:0 0 20px}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:18px}
+.feat{background:var(--soft);border:1px solid var(--line);border-radius:var(--radius);padding:17px}.feat .ic{font-size:26px}.feat b{display:block;margin:5px 0 2px}.feat span{color:var(--muted);font-size:14.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.item{background:var(--soft);border:1px solid var(--line);border-radius:var(--radius);padding:11px;display:flex;gap:12px;align-items:center}
+.item.pilih{border-color:var(--accent2);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent2) 35%,transparent)}
+.item img{width:78px;height:78px;object-fit:cover;border-radius:12px;flex:none;background:#eee}
+.item .isi{min-width:0;flex:1}.item b{display:block;font-size:16px;line-height:1.3}.item small{color:var(--muted);display:block;font-size:13.5px;line-height:1.4}
+.rp{font-weight:900;color:var(--accent);font-size:15px;margin-top:3px;white-space:nowrap}
+.kontrol{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+button{font:inherit;cursor:pointer}
+.tambah{background:var(--accent);color:#fff;border:0;font-weight:800;font-size:14px;padding:9px 12px;border-radius:999px}
+.qty{display:none;align-items:center;gap:2px;background:var(--dark);color:#fff;border-radius:999px;padding:3px}
+.qty button{width:32px;height:32px;border:0;background:transparent;color:#fff;font-size:19px;font-weight:900}
+.qty b{min-width:20px;text-align:center}
+.item.pilih .qty{display:flex}.item.pilih .tambah{display:none}
+.ringkasan{display:none;background:var(--dark);color:#fff;border-radius:var(--radius);padding:20px;margin-top:18px}
+.ringkasan.ada{display:block}.ringkasan h3{margin:0 0 10px;font-size:19px}
+.baris{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.14);font-size:15px}.baris span:last-child{margin-left:auto;font-weight:800;white-space:nowrap}
+.total{display:flex;font-size:18px;font-weight:900;padding-top:12px}.total span:last-child{margin-left:auto}
+.catatan{color:rgba(255,255,255,.75);font-size:13px;margin:8px 0 0}
+.wa{display:block;width:100%;background:#178a45;color:#fff;text-align:center;font-weight:900;font-size:17px;padding:16px;border:0;border-radius:14px;margin-top:16px}
+.galeri{display:grid;grid-template-columns:2fr 1fr 1fr;grid-auto-rows:130px;gap:10px}
+.galeri img{width:100%;height:100%;object-fit:cover;border-radius:var(--radius);display:block}
+.galeri img:first-child{grid-row:span 2}
+.dua{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+.kartu{background:var(--soft);border:1px solid var(--line);border-radius:var(--radius);padding:19px}
+.peta{border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-bottom:13px}.peta svg{display:block;width:100%;height:auto}
+.arah{display:inline-block;background:var(--dark);color:#fff;border:0;font-weight:800;padding:11px 17px;border-radius:999px}
+.jam div{display:flex;padding:7px 0;border-bottom:1px solid var(--line)}.jam div:last-child{border:0}.jam b{margin-left:auto;white-space:nowrap}
+details{background:var(--soft);border:1px solid var(--line);border-radius:var(--radius);padding:15px 18px;margin:10px 0}
+summary{font-weight:800;cursor:pointer}details p{color:var(--muted);margin:8px 0 2px}
+footer{background:var(--dark);color:rgba(255,255,255,.82);margin-top:44px;padding:32px 20px 40px;text-align:center;font-size:14px}
+footer b{color:#fff;font-size:17px}footer a{color:#ffd9a8;font-weight:800}
+.nempel{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
+.nempel .dalam{max-width:880px;margin:auto}
+.nempel button{width:100%;background:#178a45;color:#fff;border:0;border-radius:16px;padding:15px 18px;font-weight:900;font-size:15.5px;display:flex;gap:10px;align-items:center;justify-content:center;box-shadow:0 12px 28px -10px rgba(23,138,69,.65)}
+.nempel .jml{background:#fff;color:#146c37;border-radius:999px;padding:2px 11px;font-size:14px;display:none;white-space:nowrap}
+.nempel button span:first-of-type{white-space:nowrap}
+dialog{border:0;border-radius:22px;padding:0;max-width:min(440px,92vw);width:100%}
+dialog::backdrop{background:rgba(10,20,16,.55)}
+.modal{padding:22px}.modal h3{margin:0 0 4px;font-size:20px}.modal .sub{font-size:14px;margin-bottom:14px}
+.gelembung{background:#dcf8c6;border-radius:4px 16px 16px 16px;padding:15px 16px;white-space:pre-wrap;font-size:15px;line-height:1.55;color:#17251b}
+.modal .tutup{width:100%;margin-top:16px;background:var(--dark);color:#fff;border:0;padding:13px;border-radius:12px;font-weight:800}
+@media(max-width:640px){.grid,.feats,.dua{grid-template-columns:1fr}.feat{display:grid;grid-template-columns:38px 1fr;column-gap:10px;padding:14px 16px}.feat .ic{grid-row:span 2;font-size:24px}.feat b{margin:0}.hero>img{height:50vh}.galeri{grid-auto-rows:104px}.bar nav{gap:12px;font-size:13.5px}.logo{font-size:14.5px}}
+
+/* --- tab kayak aplikasi (v4) --- */
+.tabbar{display:none}
+html.js .panel{display:none}
+html.js .panel.aktif{display:block;animation:muncul .18s ease}
+@keyframes muncul{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html.js .panel.aktif{animation:none}html{scroll-behavior:auto}}
+html.js body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+html.js body.ada-pil{padding-bottom:calc(164px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--soft) 96%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+html.js .tabbar{display:block}
+.tabbar .dalam{max-width:600px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tab{border:0;background:transparent;color:var(--muted);font-size:12.5px;font-weight:800;padding:7px 2px 6px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;min-height:56px}
+.tab .icontab{font-size:21px;line-height:1.15;position:relative;filter:grayscale(.55);opacity:.72}
+.tab.aktif{color:var(--accent);background:color-mix(in srgb,var(--accent2) 14%,transparent)}
+.tab.aktif .icontab{filter:none;opacity:1;transform:scale(1.08)}
+.tab:focus-visible{outline:3px solid color-mix(in srgb,var(--accent2) 55%,transparent);outline-offset:1px}
+.lencana{display:none;position:absolute;top:-4px;right:-13px;background:#178a45;color:#fff;font-size:11px;font-weight:900;min-width:19px;height:19px;padding:0 5px;border-radius:999px;align-items:center;justify-content:center;border:2px solid var(--soft)}
+.lencana.ada{display:flex}
+.nempel{display:none;background:none;backdrop-filter:none;left:12px;right:12px;padding:0;bottom:calc(78px + env(safe-area-inset-bottom));z-index:39}
+html.js body.ada-pil .nempel{display:block}
+.nempel .dalam{max-width:600px}
+.waatas{margin-left:auto;background:#178a45;color:#fff;border:0;font-weight:900;font-size:13.5px;padding:9px 14px;border-radius:999px;white-space:nowrap}
+.lihatsemua{display:block;width:100%;margin-top:16px;background:transparent;color:var(--accent);border:2px solid var(--accent);font-weight:900;font-size:16px;padding:14px;border-radius:14px}
+.panel>section:first-child{padding-top:28px}
+</style></head><body>
+<div class="demo">🌸 Ini contoh demo — bukan usaha sungguhan. Website Anda nanti pakai nama, foto, dan harga Anda sendiri.</div>
+<header class="bar"><div class="bungkus"><a class="logo" href="#beranda" data-ke="beranda">🔧 Pak Dimas</a><button class="waatas" id="waAtas" type="button">💬 WhatsApp</button></div></header>
+<main>
+<div class="panel aktif" data-panel="beranda" id="beranda">
+<div class="hero" id="atas"><img src="img/bengkel.webp" alt="Motor bebek di bengkel yang rapi"><div class="lapis"><div class="bungkus">
+<small class="atas">Bengkel motor · Contoh demo</small><h1>Bengkel Pak Dimas</h1><p>Servis jujur, sparepart dijelaskan dulu sebelum diganti. Semua merek motor bebek & matik.</p><span class="buka">🟢 Buka hari ini · 08.00–17.00</span>
+</div></div></div>
+
+<section><div class="bungkus"><h2>Kenalan dulu</h2><p class="sub" style="max-width:38em;font-size:16.5px">Bengkel pinggir jalan raya, dikerjakan sendiri. Yang rusak ditunjukkan, yang masih bagus tidak disuruh ganti.</p><div class="feats"><div class="feat"><span class="ic">🔍</span><b>Dijelaskan dulu</b><span>Biaya disepakati sebelum baut dibuka.</span></div><div class="feat"><span class="ic">🧰</span><b>Sparepart lama kembali</b><span>Bekas gantian boleh dibawa pulang.</span></div><div class="feat"><span class="ic">🛡️</span><b>Cek ulang 7 hari</b><span>Servis yang sama bermasalah, cek gratis.</span></div></div></div></section>
+<section><div class="bungkus"><h2>Layanan andalan</h2><p class="sub">Bisa langsung ditambah dari sini. Pilihanmu tidak hilang saat pindah tab.</p><div class="grid"><div class="item" data-i="0"><img src="img/bengkel-ganti-oli.webp" alt="Ganti oli" loading="lazy" width="86" height="86"><span class="isi"><b>Ganti oli</b><small>Oli + jasa, oli lama ditunjukkan</small><div class="rp">Rp55.000 / motor</div></span><span class="kontrol"><button class="tambah" type="button">+ Tambah</button><span class="qty"><button type="button" class="kurang" aria-label="Kurangi Ganti oli">−</button><b>0</b><button type="button" class="naik" aria-label="Tambah Ganti oli">+</button></span></span></div><div class="item" data-i="1"><img src="img/bengkel-servis-ringan.webp" alt="Servis ringan" loading="lazy" width="86" height="86"><span class="isi"><b>Servis ringan</b><small>Cek 12 titik + bersihkan CVT</small><div class="rp">Rp40.000 / motor</div></span><span class="kontrol"><button class="tambah" type="button">+ Tambah</button><span class="qty"><button type="button" class="kurang" aria-label="Kurangi Servis ringan">−</button><b>0</b><button type="button" class="naik" aria-label="Tambah Servis ringan">+</button></span></span></div><div class="item" data-i="2"><img src="img/bengkel-tambal-ban.webp" alt="Tambal ban" loading="lazy" width="86" height="86"><span class="isi"><b>Tambal ban</b><small>Tubles / ban dalam</small><div class="rp">Rp15.000 / ban</div></span><span class="kontrol"><button class="tambah" type="button">+ Tambah</button><span class="qty"><button type="button" class="kurang" aria-label="Kurangi Tambal ban">−</button><b>0</b><button type="button" class="naik" aria-label="Tambah Tambal ban">+</button></span></span></div></div><button class="lihatsemua" type="button" data-ke="menu">Lihat semua layanan →</button></div></section>
+</div>
+
+<div class="panel" data-panel="menu">
+<section id="item"><div class="bungkus"><h2>Layanan & kisaran harga</h2><p class="sub">Pilih keluhannya, lihat kisaran biayanya. Harga contoh — pastinya setelah motor dicek, dan dijelaskan dulu sebelum dikerjakan.</p><div class="grid"><div class="item" data-i="0"><img src="img/bengkel-ganti-oli.webp" alt="Ganti oli" loading="lazy" width="86" height="86"><span class="isi"><b>Ganti oli</b><small>Oli + jasa, oli lama ditunjukkan</small><div class="rp">Rp55.000 / motor</div></span><span class="kontrol"><button class="tambah" type="button">+ Tambah</button><span class="qty"><button type="button" class="kurang" aria-label="Kurangi Ganti oli">−</button><b>0</b><button type="button" class="naik" aria-label="Tambah Ganti oli">+</button></span></span></div><div class="item" data-i="1"><img src="img/bengkel-servis-ringan.webp" alt="Servis ringan" loading="lazy" width="86" height="86"><span class="isi"><b>Servis ringan</b><small>Cek 12 titik + bersihkan CVT</small><div class="rp">Rp40.000 / motor</div></span><span class="kontrol"><button class="tambah" type="button">+ Tambah</button><span class="qty"><button type="button" class="kurang" aria-label="Kurangi Servis ringan">−</button><b>0</b><button type="button" class="naik" aria-label="Tambah Servis ringan">+</button></span></span></div><div class="item" data-i="2"><img src="img/bengkel-tambal-ban.webp" alt="Tambal ban" loading="lazy" width="86" height="86"><span class="isi"><b>Tambal ban</b><small>Tubles / ban dalam</small><div class="rp">Rp15.000 / ban</div></span><span class="kontrol"><button class="tambah" type="button">+ Tambah</button><span class="qty"><button type="button" class="kurang" aria-label="Kurangi Tambal ban">−</button><b>0</b><button type="button" class="naik" aria-label="Tambah Tambal ban">+</button></span></span></div><div class="item" data-i="3"><img src="img/bengkel-aki.webp" alt="Aki &amp; kelistrikan" loading="lazy" width="86" height="86"><span class="isi"><b>Aki & kelistrikan</b><small>Cek tegangan gratis</small><div class="rp">Cek gratis</div></span><span class="kontrol"><button class="tambah" type="button">+ Tambah</button><span class="qty"><button type="button" class="kurang" aria-label="Kurangi Aki &amp; kelistrikan">−</button><b>0</b><button type="button" class="naik" aria-label="Tambah Aki &amp; kelistrikan">+</button></span></span></div><div class="item" data-i="4"><img src="img/bengkel-kampas-rem.webp" alt="Ganti kampas rem" loading="lazy" width="86" height="86"><span class="isi"><b>Ganti kampas rem</b><small>Depan / belakang, jasa saja</small><div class="rp">Rp20.000 / roda</div></span><span class="kontrol"><button class="tambah" type="button">+ Tambah</button><span class="qty"><button type="button" class="kurang" aria-label="Kurangi Ganti kampas rem">−</button><b>0</b><button type="button" class="naik" aria-label="Tambah Ganti kampas rem">+</button></span></span></div><div class="item" data-i="5"><img src="img/bengkel-tune-up.webp" alt="Tune up" loading="lazy" width="86" height="86"><span class="isi"><b>Tune up</b><small>Busi, filter, setel langsam</small><div class="rp">Rp75.000 / motor</div></span><span class="kontrol"><button class="tambah" type="button">+ Tambah</button><span class="qty"><button type="button" class="kurang" aria-label="Kurangi Tune up">−</button><b>0</b><button type="button" class="naik" aria-label="Tambah Tune up">+</button></span></span></div></div>
+<div class="ringkasan" id="ringkasan" aria-live="polite"><h3>Pilihan Anda</h3><div id="daftar"></div><div class="total"><span>Total contoh</span><span id="total">Rp0</span></div><p class="catatan">Belum bayar apa-apa di sini. Ini cuma menyusun pesannya — bayarnya seperti biasa di tempat usaha.</p><button class="wa" id="kirim" type="button">💬 Tanya lewat WhatsApp</button></div>
+</div></section>
+</div>
+
+<div class="panel" data-panel="galeri">
+<section id="galeri"><div class="bungkus"><h2>Galeri</h2><p class="sub">Di website Anda, ini foto usaha dan barang Anda sendiri.</p><div class="galeri"><img src="img/bengkel.webp" alt="Foto Bengkel Pak Dimas" loading="lazy"><img src="img/bengkel-ganti-oli.webp" alt="Foto Bengkel Pak Dimas" loading="lazy"><img src="img/bengkel-servis-ringan.webp" alt="Foto Bengkel Pak Dimas" loading="lazy"><img src="img/bengkel-tambal-ban.webp" alt="Foto Bengkel Pak Dimas" loading="lazy"><img src="img/bengkel-aki.webp" alt="Foto Bengkel Pak Dimas" loading="lazy"></div></div></section>
+</div>
+
+<div class="panel" data-panel="lokasi">
+<section id="lokasi"><div class="bungkus"><h2>Lokasi &amp; jam buka</h2><p class="sub">Alamat contoh — di website Anda, petanya titik usaha Anda beneran.</p><div class="dua">
+<div class="kartu"><div class="peta"><svg viewBox="0 0 400 210" role="img" aria-label="Peta contoh lokasi usaha"><rect width="400" height="210" fill="#e7eee4"/><path d="M0 150 C90 130 150 170 230 145 S360 105 400 118 L400 210 L0 210Z" fill="#d5e5d2"/><path d="M-10 62 H410 M70 -10 V220 M190 -10 C180 60 215 130 200 220 M320 -10 V220 M-10 145 H410" stroke="#ffffff" stroke-width="17" fill="none"/><path d="M-10 62 H410 M-10 145 H410" stroke="#f2c879" stroke-width="3" stroke-dasharray="12 9" fill="none"/><rect x="88" y="78" width="42" height="28" rx="4" fill="#cfd8cf"/><rect x="238" y="20" width="52" height="30" rx="4" fill="#cfd8cf"/><rect x="335" y="82" width="38" height="42" rx="4" fill="#cfd8cf"/><rect x="96" y="164" width="58" height="28" rx="4" fill="#cfd8cf"/><text x="18" y="52" font-size="12" fill="#61736a" font-weight="700">Jl. Contoh</text><text x="330" y="140" font-size="12" fill="#61736a" font-weight="700">Pasar</text><circle cx="202" cy="104" r="26" fill="#d6452c" opacity=".18"/><path d="M202 132 C184 112 180 100 180 88 a22 22 0 1 1 44 0 c0 12-4 24-22 44Z" fill="#d6452c"/><circle cx="202" cy="88" r="9" fill="#fff"/></svg></div><b>📍 Jl. Contoh No. 21, pinggir jalan raya</b><p style="color:var(--muted);margin:4px 0 14px">Sebelum jembatan, sebelah tambal ban lama.</p><button class="arah" id="arah" type="button">🧭 Petunjuk arah</button></div>
+<div class="kartu jam"><b style="display:block;margin-bottom:8px">🕖 Jam buka</b><div><span>Senin–Jumat</span><b>08.00–17.00</b></div><div><span>Sabtu</span><b>08.00–17.00</b></div><div><span>Minggu</span><b>Tutup</b></div><p style="color:var(--muted);font-size:13.5px;margin:12px 0 0">Hari libur bisa berubah — kabari lewat WhatsApp saja.</p></div>
+</div></div></section>
+
+<section id="faq"><div class="bungkus"><h2>Sering ditanyakan</h2><details><summary>Bisa tanya biaya dulu tanpa datang?</summary><p>Bisa. Ceritakan keluhannya lewat WhatsApp, kami kasih kisaran jujurnya.</p></details><details><summary>Bawa oli atau sparepart sendiri boleh?</summary><p>Boleh, bayar jasanya saja.</p></details><details><summary>Berapa lama servis ringan?</summary><p>Kira-kira 45 menit kalau tidak antre. Tanya lewat WhatsApp biar dapat giliran.</p></details></div></section>
+</div>
+</main>
+
+<footer><b>🔧 Bengkel Pak Dimas</b><br>Jl. Contoh No. 21, pinggir jalan raya · 08.00–17.00<br><br>Contoh demo dibuat oleh <a href="../">WebUsaha Kita</a> — demo dulu, cocok baru bayar.</footer>
+
+<div class="nempel"><div class="dalam"><button id="nempel" type="button">💬 <span id="labelNempel">Tanya lewat WhatsApp</span><span class="jml" id="jml"></span></button></div></div>
+
+<nav class="tabbar" aria-label="Bagian halaman"><div class="dalam" role="tablist"><button class="tab aktif" type="button" role="tab" aria-selected="true" data-tab="beranda"><span class="icontab">🏠</span>Beranda</button><button class="tab" type="button" role="tab" aria-selected="false" data-tab="menu"><span class="icontab">🔧<b class="lencana" id="lencana"></b></span>Layanan</button><button class="tab" type="button" role="tab" aria-selected="false" data-tab="galeri"><span class="icontab">🖼️</span>Galeri</button><button class="tab" type="button" role="tab" aria-selected="false" data-tab="lokasi"><span class="icontab">📍</span>Lokasi</button></div></nav>
+
+<dialog id="modal"><div class="modal"><h3 id="judulModal">Contoh pesan WhatsApp</h3><p class="sub" id="subModal">Di website asli, pesan ini langsung terkirim ke WhatsApp pemilik usaha. Di demo ini tidak dikirim ke siapa pun.</p><div class="gelembung" id="pesan"></div><button class="tutup" id="tutup" type="button">Tutup</button></div></dialog>
+
+<script>
+const ITEM=[{"nama": "Ganti oli", "harga": 55000, "unit": "motor"}, {"nama": "Servis ringan", "harga": 40000, "unit": "motor"}, {"nama": "Tambal ban", "harga": 15000, "unit": "ban"}, {"nama": "Aki & kelistrikan", "harga": 0, "unit": "motor"}, {"nama": "Ganti kampas rem", "harga": 20000, "unit": "roda"}, {"nama": "Tune up", "harga": 75000, "unit": "motor"}];
+const qty=ITEM.map(()=>0);
+const rupiah=n=>"Rp"+n.toLocaleString("id-ID");
+const el=id=>document.getElementById(id);
+function pesanWA(){
+ const baris=ITEM.map((x,i)=>qty[i]?`• ${x.nama} — ${qty[i]} ${x.unit}${x.harga?" ("+rupiah(x.harga*qty[i])+")":" (cek gratis)"}`:null).filter(Boolean);
+ if(!baris.length) return "Halo Bengkel Pak Dimas, motor saya mau."+"\nSaya mau tanya dulu.";
+ const total=ITEM.reduce((s,x,i)=>s+x.harga*qty[i],0);
+ return "Halo Bengkel Pak Dimas, motor saya mau:"+"\n"+baris.join("\n")+"\n\nTotal contoh: "+rupiah(total)+"\n"+"Motor: … (merek & tahun)\nKeluhannya: …";
+}
+function segarkan(){
+ let total=0,jumlah=0,isi="";
+ ITEM.forEach((x,i)=>{ if(!qty[i])return; jumlah+=qty[i]; total+=x.harga*qty[i];
+  isi+=`<div class="baris"><span>${x.nama} × ${qty[i]} ${x.unit}</span><span>${x.harga?rupiah(x.harga*qty[i]):"Gratis"}</span></div>`; });
+ el("daftar").innerHTML=isi; el("total").textContent=rupiah(total);
+ el("ringkasan").classList.toggle("ada",jumlah>0);
+ el("jml").style.display=jumlah?"inline-block":"none";
+ el("jml").textContent=jumlah+" · "+rupiah(total);
+ document.body.classList.toggle("ada-pil",jumlah>0);
+ const l=el("lencana"); l.textContent=jumlah; l.classList.toggle("ada",jumlah>0);
+ el("labelNempel").textContent=jumlah?"Tanya lewat WhatsApp":"Tanya lewat WhatsApp";
+}
+document.querySelectorAll(".item").forEach(kartu=>{
+ const i=+kartu.dataset.i;
+ const ubah=n=>{qty[i]=Math.max(0,Math.min(99,n));
+  document.querySelectorAll(`.item[data-i="${i}"]`).forEach(k=>{k.querySelector(".qty b").textContent=qty[i];k.classList.toggle("pilih",qty[i]>0);});
+  segarkan();};
+ kartu.querySelector(".tambah").onclick=()=>ubah(1);
+ kartu.querySelector(".naik").onclick=()=>ubah(qty[i]+1);
+ kartu.querySelector(".kurang").onclick=()=>ubah(qty[i]-1);
+});
+function bukaPesan(){el("judulModal").textContent="Contoh pesan WhatsApp";el("subModal").textContent="Di website asli, pesan ini langsung terkirim ke WhatsApp pemilik usaha. Di demo ini tidak dikirim ke siapa pun.";el("pesan").textContent=pesanWA();el("modal").showModal();}
+el("kirim").onclick=bukaPesan; el("nempel").onclick=bukaPesan; el("waAtas").onclick=bukaPesan;
+el("arah").onclick=()=>{el("judulModal").textContent="Petunjuk arah";el("subModal").textContent="Ini demo, jadi tidak kami arahkan ke alamat palsu.";el("pesan").textContent="Di website asli, tombol ini membuka Google Maps ke titik usaha Anda, lengkap dengan rutenya dari HP pembeli.";el("modal").showModal();};
+el("tutup").onclick=()=>el("modal").close();
+/* tab bawah: satu halaman, pilihan tidak hilang */
+const HASH_MENU="layanan";
+const ALIAS={atas:"beranda",beranda:"beranda",item:"menu",menu:"menu",layanan:"menu",galeri:"galeri",lokasi:"lokasi",faq:"lokasi"};
+let tabAktif=null; const posisi={};
+function dariHash(){return ALIAS[location.hash.slice(1)]||"beranda";}
+function pindah(nama,simpan){
+ if(tabAktif&&tabAktif!==nama) posisi[tabAktif]=scrollY;
+ tabAktif=nama;
+ document.querySelectorAll(".panel").forEach(p=>{const a=p.dataset.panel===nama;p.classList.toggle("aktif",a);p.hidden=!a;});
+ document.querySelectorAll(".tab").forEach(t=>{const a=t.dataset.tab===nama;t.classList.toggle("aktif",a);t.setAttribute("aria-selected",a);});
+ const hash="#"+(nama==="menu"?HASH_MENU:nama);
+ if(simpan&&location.hash!==hash) history.pushState(null,"",hash);
+ requestAnimationFrame(()=>scrollTo(0,posisi[nama]||0));
+}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>pindah(t.dataset.tab,true));
+document.querySelectorAll("[data-ke]").forEach(a=>a.addEventListener("click",e=>{
+ e.preventDefault(); const ke=a.dataset.ke; if(ke==="menu") posisi.menu=0; if(ke==="beranda") posisi.beranda=0; pindah(ke,true);}));
+addEventListener("hashchange",()=>pindah(dariHash(),false));
+addEventListener("popstate",()=>pindah(dariHash(),false));
+pindah(dariHash(),false);
+if(location.hash==="#faq") requestAnimationFrame(()=>el("faq").scrollIntoView());
+segarkan();
+</script></body></html>
