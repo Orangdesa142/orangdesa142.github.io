@@ -7,11 +7,11 @@
 <meta property="og:image" content="https://orangdesa142.github.io/jasa-web/demo/img/warung.webp">
 <link rel="icon" href="img/ikon-dv.svg">
 <style>
-:root{--navy:#0b1b30;--navy2:#122844;--emas:#c79a3e;--emas2:#e3c078;--es:#9fd4ef;--krem:#faf5ea;--kertas:#fffdf7;--tinta:#16283c;--lembut:#5d6b7a;--garis:#e7dcc4}
+:root{--navy:#081627;--navy2:#122c49;--panel:#173653;--emas:#d9b365;--emas2:#f0d48f;--es:#a9dcf5;--krem:#081627;--kertas:#22476f;--tinta:#e3f0fb;--lembut:#bcd6ec;--garis:rgba(240,212,143,.38)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--krem);color:var(--tinta);line-height:1.65;-webkit-text-size-adjust:100%}
 h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.18;margin:0 0 12px}
-img{max-width:100%;display:block}a{color:#8a6a1d}
+img{max-width:100%;display:block}a{color:var(--es)}
 .bungkus{max-width:1080px;margin:auto;padding:0 20px}
 header{position:sticky;top:0;z-index:20;background:rgba(11,27,48,.96);border-bottom:1px solid rgba(227,192,120,.35)}
 .nav{display:flex;align-items:center;gap:11px;padding:8px 20px}
@@ -35,7 +35,7 @@ section{padding:52px 0}
 .judul{max-width:640px;margin-bottom:28px}
 .judul h2{font-size:clamp(26px,5vw,36px)}
 .judul p{color:var(--lembut);margin:0}
-.label{display:inline-block;border:1px solid var(--emas);color:#8a6a1d;font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:5px 13px;border-radius:999px;margin-bottom:14px}
+.label{display:inline-block;border:1px solid var(--emas);color:var(--es);font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:5px 13px;border-radius:999px;margin-bottom:14px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .grid.dua{grid-template-columns:1fr 1fr}
 .kartu{background:var(--kertas);border:1px solid var(--garis);border-radius:20px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;box-shadow:0 14px 30px -22px rgba(11,27,48,.4)}
@@ -43,10 +43,10 @@ section{padding:52px 0}
 .kartu .ket{padding:18px 20px 20px;display:flex;flex-direction:column;gap:5px;flex:1}
 .kartu h3{font-size:21px;margin:0}
 .kartu p{margin:0;color:var(--lembut);font-size:14.5px}
-.jenis{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8a6a1d}
-.harga-baris{margin-top:auto;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.rp{font-weight:800;color:var(--navy)}
-.coba{background:var(--navy);color:#f2dfae;font-weight:800;font-size:14px;padding:9px 16px;border-radius:999px;white-space:nowrap}
+.jenis{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--es)}
+.baris-tombol{margin-top:auto;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+.coba{background:linear-gradient(180deg,#e8cb8a,#c79a3e);color:#221806;font-weight:800;font-size:14px;padding:9px 16px;border-radius:999px;white-space:nowrap}
 .gelap{background:var(--navy);color:#e9eef5}
 .gelap .judul p{color:#aebdd0}
 .gelap .label{color:var(--emas2)}
@@ -54,11 +54,11 @@ section{padding:52px 0}
 .langkah .isi{background:var(--navy2);border:1px solid rgba(227,192,120,.3);border-radius:20px;padding:22px}
 .langkah .no{font-family:Georgia,serif;font-size:30px;color:var(--emas2)}
 .langkah p{color:#c3d0de;font-size:14.5px;margin:0}
-.harga-besar{background:var(--kertas);border:1.5px solid var(--emas);border-radius:24px;padding:28px;box-shadow:0 20px 40px -26px rgba(11,27,48,.45)}
-.harga-besar .rp-besar{font-family:Georgia,serif;font-size:clamp(30px,6vw,42px);color:var(--navy);line-height:1.1}
-.harga-besar ul{margin:16px 0 0;padding:0;list-style:none}
-.harga-besar li{padding:6px 0 6px 26px;position:relative}
-.harga-besar li:before{content:"◆";position:absolute;left:2px;color:var(--emas);font-size:11px;top:11px}
+.kotak-layanan{background:var(--kertas);border:1.5px solid var(--emas);border-radius:24px;padding:28px;box-shadow:0 20px 40px -26px rgba(11,27,48,.45)}
+
+.kotak-layanan ul{margin:16px 0 0;padding:0;list-style:none}
+.kotak-layanan li{padding:6px 0 6px 26px;position:relative}
+.kotak-layanan li:before{content:"◆";position:absolute;left:2px;color:var(--emas);font-size:11px;top:11px}
 .catatan{color:var(--lembut);font-size:14.5px}
 .tentang{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:start}
 .tentang .logo-terang{border:1px solid var(--garis);border-radius:20px;width:100%}
@@ -84,8 +84,17 @@ body.bertab .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:
 .fakta h3{font-size:20px;margin:0 0 6px}.fakta p{margin:0;color:var(--lembut);font-size:14.5px}
 .tabel{background:var(--kertas);border:1px solid var(--garis);border-radius:20px;overflow:hidden}
 .tabel div{display:grid;grid-template-columns:170px 1fr;gap:14px;padding:14px 20px;border-bottom:1px solid var(--garis)}
-.tabel div:last-child{border-bottom:0}.tabel b{color:var(--navy)}.tabel span{color:var(--lembut)}
+.tabel div:last-child{border-bottom:0}.tabel b{color:var(--emas2)}.tabel span{color:var(--lembut)}
 @media(max-width:820px){.fakta{grid-template-columns:1fr}.tabel div{grid-template-columns:1fr;gap:2px}}
+h1,h2,h3{color:var(--emas2)}
+section{background:var(--navy)}
+section.gelap{background:var(--navy)}
+section>.bungkus{background:var(--panel);border:1px solid var(--garis);border-radius:26px;padding:34px 26px}
+.kartu,.fakta .isi,.tabel,.kotak-layanan{box-shadow:0 16px 32px -24px rgba(0,0,0,.7)}
+.langkah .isi{background:var(--kertas)}
+.kontak{background:var(--navy);border:1px solid var(--garis)}
+.tentang .logo-terang{border:1px solid var(--garis)}
+@media(max-width:820px){section{padding:26px 12px}section>.bungkus{padding:28px 18px}}
 </style>
 </head>
 <body>
@@ -119,8 +128,8 @@ body.bertab .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:
 <div class="judul"><span class="label">Prinsip kerja</span><h2>Cara kami bekerja</h2></div>
 <div class="langkah">
 <div class="isi"><div class="no">◆</div><h3>Demo dulu</h3><p>Untuk jasa website, demonya kami buatkan terlebih dahulu. Calon pelanggan melihat dan menilai hasilnya sebelum memutuskan.</p></div>
-<div class="isi"><div class="no">◆</div><h3>Harga di depan</h3><p>Harga dan hal yang belum termasuk kami tuliskan sejak awal, sebelum pekerjaan disepakati.</p></div>
-<div class="isi"><div class="no">◆</div><h3>Tanpa tagihan siluman</h3><p>Tidak ada biaya yang muncul belakangan di luar kesepakatan. Kalau demo tidak cocok, tidak ada kewajiban membayar.</p></div>
+<div class="isi"><div class="no">◆</div><h3>Dijelaskan di awal</h3><p>Isi pekerjaan dan batasannya kami jelaskan sejak awal, sebelum pekerjaan disepakati. Keterangan lengkap tiap layanan ada di halaman produknya.</p></div>
+<div class="isi"><div class="no">◆</div><h3>Apa adanya</h3><p>Kami hanya mencantumkan pekerjaan dan produk yang benar-benar sudah online, tanpa klien atau testimoni karangan.</p></div>
 </div>
 </div></section>
 </div>
@@ -130,9 +139,9 @@ body.bertab .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:
 <div class="judul"><span class="label">Bidang &amp; layanan</span>
 <h2>Bidang yang kami kerjakan</h2></div>
 <div class="fakta">
-<div class="isi"><h3>Website usaha kecil</h3><p>Website untuk warung, laundry, bengkel, toko, salon, dan jasa rumahan. Berisi profil usaha, foto produk atau menu beserta harga, galeri, jam buka, lokasi, dan tombol WhatsApp.</p></div>
+<div class="isi"><h3>Website usaha kecil</h3><p>Website untuk warung, laundry, bengkel, toko, salon, dan jasa rumahan. Berisi profil usaha, foto produk atau menu, galeri, jam buka, lokasi, dan tombol WhatsApp.</p></div>
 <div class="isi"><h3>Tools digital di browser</h3><p>Alat yang berjalan langsung di browser HP pengunjung, seperti kompres foto dan pengolahan PDF, tanpa perlu memasang aplikasi.</p></div>
-<div class="isi"><h3>Platform online</h3><p>Platform dengan akun pengguna, seperti tempat iklan gadget second dan ruang grup online, dengan pembayaran QRIS dan persetujuan pengelola.</p></div>
+<div class="isi"><h3>Platform online</h3><p>Platform dengan akun pengguna, seperti tempat iklan gadget second dan ruang grup online, dengan pemeriksaan dan persetujuan pengelola.</p></div>
 <div class="isi"><h3>Game</h3><p>Game yang dimainkan langsung di browser, termasuk visual novel dua bahasa yang sudah kami terbitkan.</p></div>
 </div>
 </div></section>
@@ -142,32 +151,30 @@ body.bertab .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:
 <h2>Jasa pembuatan website usaha kecil</h2>
 <p>Pelanggan cukup menceritakan usahanya dan mengirim foto dari HP melalui formulir. Demo dibuat memakai nama usaha pelanggan untuk dinilai terlebih dahulu.</p></div>
 <div class="grid dua">
-<div class="harga-besar">
+<div class="kotak-layanan">
 <span class="label" style="margin:0 0 10px">Website usaha</span>
-<div class="rp-besar">Rp300.000–500.000</div>
-<p class="catatan" style="margin:6px 0 0">sekali bayar, tergantung isi. Demo gratis dilihat dulu, tanpa DP.</p>
+<p class="catatan" style="margin:6px 0 0">Demo dibuat dan dinilai terlebih dahulu. Keterangan lengkap layanan ada di halaman produknya.</p>
 <ul>
 <li>Profil usaha dan cerita singkatnya</li>
-<li>Foto produk atau menu, lengkap dengan harga</li>
+<li>Foto produk atau menu usahanya</li>
 <li>Tab Beranda, Menu, Galeri, Lokasi</li>
 <li>Pilihan barang dan total yang menjadi pesan WhatsApp</li>
 <li>Jam buka, lokasi, dan peta</li>
-<li>Ringan dibuka di HP, hosting gratis kami bantu</li>
+<li>Ringan dibuka di HP, kami bantu sampai online</li>
 </ul>
 <p style="margin:20px 0 0"><a class="tombol" href="../jasa-web/">Halaman layanannya</a></p>
 </div>
 <div>
 <h3 style="font-size:22px">Keterangan layanan</h3>
-<p class="catatan"><b>Domain sendiri</b> seperti <i>namatoko.com</i> belum termasuk dalam harga di samping. Biayanya dijelaskan di awal bila pelanggan menginginkannya. Tanpa domain sendiri, website tetap online dan bisa dibagikan.</p>
-<p class="catatan"><b>Batasan layanan:</b> website ini menyusun pesanan menjadi pesan WhatsApp. Ini bukan toko online dengan pembayaran otomatis; pembayaran tetap dilakukan seperti biasa di tempat usaha.</p>
+<p class="catatan"><b>Batasan layanan:</b> website ini menyusun pilihan pembeli menjadi pesan WhatsApp ke pemilik usaha. Ini bukan toko online.</p>
 <p class="catatan"><b>Waktu pengerjaan:</b> permintaan kami periksa tiap malam dan kami balas paling lambat besoknya. Demo selesai 1–2 hari setelah data lengkap.</p>
 <p class="catatan"><b>Contoh pekerjaan:</b> tiga demo di bawah adalah contoh, bukan klien dan bukan usaha sungguhan.</p>
 </div>
 </div>
 <div class="grid" style="margin-top:22px">
-<a class="kartu" href="../jasa-web/demo/warung.html"><img src="../jasa-web/demo/img/warung.webp" alt="Contoh demo Warung Bu Rani" loading="lazy"><div class="ket"><span class="jenis">Contoh demo</span><h3>Warung Bu Rani</h3><p>Menu bergambar dan harga, pilihan porsi, total, dan pesan WhatsApp.</p></div></a>
-<a class="kartu" href="../jasa-web/demo/laundry.html"><img src="../jasa-web/demo/img/laundry.webp" alt="Contoh demo Laundry Bersih Kilat" loading="lazy"><div class="ket"><span class="jenis">Contoh demo</span><h3>Laundry Bersih Kilat</h3><p>Harga per kilo dan satuan, antar jemput, dan jam buka.</p></div></a>
-<a class="kartu" href="../jasa-web/demo/bengkel.html"><img src="../jasa-web/demo/img/bengkel.webp" alt="Contoh demo Bengkel Pak Dimas" loading="lazy"><div class="ket"><span class="jenis">Contoh demo</span><h3>Bengkel Pak Dimas</h3><p>Layanan, kisaran harga, galeri, dan lokasi.</p></div></a>
+<a class="kartu" href="../jasa-web/demo/warung.html"><img src="../jasa-web/demo/img/warung.webp" alt="Contoh demo Warung Bu Rani" loading="lazy"><div class="ket"><span class="jenis">Contoh demo</span><h3>Warung Bu Rani</h3><p>Menu bergambar, pilihan porsi, dan pesan WhatsApp.</p></div></a>
+<a class="kartu" href="../jasa-web/demo/laundry.html"><img src="../jasa-web/demo/img/laundry.webp" alt="Contoh demo Laundry Bersih Kilat" loading="lazy"><div class="ket"><span class="jenis">Contoh demo</span><h3>Laundry Bersih Kilat</h3><p>Layanan per kilo dan satuan, antar jemput, dan jam buka.</p></div></a>
+<a class="kartu" href="../jasa-web/demo/bengkel.html"><img src="../jasa-web/demo/img/bengkel.webp" alt="Contoh demo Bengkel Pak Dimas" loading="lazy"><div class="ket"><span class="jenis">Contoh demo</span><h3>Bengkel Pak Dimas</h3><p>Daftar layanan, galeri, dan lokasi.</p></div></a>
 </div>
 </div></section>
 </div>
@@ -176,13 +183,13 @@ body.bertab .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:
 <section><div class="bungkus">
 <div class="judul"><span class="label">Produk</span>
 <h2>Produk yang sudah online</h2>
-<p>Berikut layanan dan produk D'Villa Digital yang saat ini sudah dapat diakses, beserta harganya.</p></div>
+<p>Berikut layanan dan produk D'Villa Digital yang saat ini sudah dapat diakses. Keterangan lengkapnya ada di halaman masing-masing.</p></div>
 <div class="grid dua">
-<a class="kartu" href="../jasa-web/"><img src="../jasa-web/demo/img/warung.webp" alt="Jasa website UMKM"><div class="ket"><span class="jenis">Layanan</span><h3>Jasa Website UMKM</h3><p>Website usaha kecil bertab: foto barang, harga, galeri, peta, dan pilihan yang menjadi pesan WhatsApp. Demo dibuat terlebih dahulu.</p><div class="harga-baris"><span class="rp">Rp300–500 ribu</span><span class="coba">Lihat →</span></div></div></a>
-<a class="kartu" href="../tools/"><img src="../jasa-web/img/tools.webp" alt="Tools foto dan PDF" loading="lazy"><div class="ket"><span class="jenis">Tools</span><h3>Tools Foto &amp; PDF</h3><p>Kompres pas foto di bawah 200 KB, gabung, pisah, dan kompres PDF. Berjalan di browser pengunjung, dua bahasa.</p><div class="harga-baris"><span class="rp">Gratis · Premium Rp19.000</span><span class="coba">Buka →</span></div></div></a>
-<a class="kartu" href="../partku/"><img src="../jasa-web/img/partku.webp" alt="PartKu" loading="lazy"><div class="ket"><span class="jenis">Platform</span><h3>PartKu</h3><p>Tempat iklan HP, laptop, dan part gadget second. Pembayaran QRIS, iklan diperiksa pengelola sebelum tampil.</p><div class="harga-baris"><span class="rp">Iklan mulai Rp1.000</span><span class="coba">Buka →</span></div></div></a>
-<a class="kartu" href="https://scp6352525.itch.io/sakura-hill-the-first-day-of-spring"><img src="../jasa-web/img/sakura.webp" alt="Sakura Hill" loading="lazy"><div class="ket"><span class="jenis">Game</span><h3>Sakura Hill</h3><p>Visual novel dua bahasa dengan 17 ending, dimainkan langsung di browser.</p><div class="harga-baris"><span class="rp">Gratis</span><span class="coba">Main →</span></div></div></a>
-<a class="kartu" href="../wai/"><img src="../jasa-web/img/wai.webp" alt="wAI" loading="lazy"><div class="ket"><span class="jenis">Platform</span><h3>wAI</h3><p>Ruang grup online dengan akun dan paket berlangganan, persetujuan manual, pembayaran QRIS.</p><div class="harga-baris"><span class="rp">Paket berlangganan</span><span class="coba">Buka →</span></div></div></a>
+<a class="kartu" href="../jasa-web/"><img src="../jasa-web/demo/img/warung.webp" alt="Jasa website UMKM"><div class="ket"><span class="jenis">Layanan</span><h3>Jasa Website UMKM</h3><p>Website usaha kecil bertab: foto barang, galeri, peta, dan pilihan yang menjadi pesan WhatsApp. Demo dibuat terlebih dahulu.</p><div class="baris-tombol"><span></span><span class="coba">Lihat →</span></div></div></a>
+<a class="kartu" href="../tools/"><img src="../jasa-web/img/tools.webp" alt="Tools foto dan PDF" loading="lazy"><div class="ket"><span class="jenis">Tools</span><h3>Tools Foto &amp; PDF</h3><p>Kompres pas foto di bawah 200 KB, gabung, pisah, dan kompres PDF. Berjalan di browser pengunjung, dua bahasa.</p><div class="baris-tombol"><span></span><span class="coba">Buka →</span></div></div></a>
+<a class="kartu" href="../partku/"><img src="../jasa-web/img/partku.webp" alt="PartKu" loading="lazy"><div class="ket"><span class="jenis">Platform</span><h3>PartKu</h3><p>Tempat iklan HP, laptop, dan part gadget second. Iklan diperiksa pengelola sebelum tampil.</p><div class="baris-tombol"><span></span><span class="coba">Buka →</span></div></div></a>
+<a class="kartu" href="https://scp6352525.itch.io/sakura-hill-the-first-day-of-spring"><img src="../jasa-web/img/sakura.webp" alt="Sakura Hill" loading="lazy"><div class="ket"><span class="jenis">Game</span><h3>Sakura Hill</h3><p>Visual novel dua bahasa dengan 17 ending, dimainkan langsung di browser.</p><div class="baris-tombol"><span></span><span class="coba">Main →</span></div></div></a>
+<a class="kartu" href="../wai/"><img src="../jasa-web/img/wai.webp" alt="wAI" loading="lazy"><div class="ket"><span class="jenis">Platform</span><h3>wAI</h3><p>Ruang grup online dengan akun pengguna dan persetujuan pengelola.</p><div class="baris-tombol"><span></span><span class="coba">Buka →</span></div></div></a>
 </div>
 </div></section>
 </div>
@@ -194,9 +201,9 @@ body.bertab .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:
 <div>
 <p>D'Villa Digital adalah usaha digital kecil dari desa di Indonesia yang berfokus pada bidang pembuatan website usaha kecil, tools digital yang jalan di browser, platform online, dan game.</p>
 <p>Kami baru mulai dan seluruh pekerjaan dikerjakan dari HP, tanpa kantor dan tanpa tim besar. Produk yang tercantum di halaman ini adalah produk yang sudah online; kami tidak mencantumkan klien, angka, atau testimoni yang belum ada.</p>
-<p>Untuk jasa website, urutan kerja kami adalah demo terlebih dahulu, harga disepakati di awal, lalu website diselesaikan bila pelanggan cocok. Domain sendiri belum termasuk dalam harga layanan dan selalu kami sampaikan di depan.</p>
+<p>Untuk jasa website, urutan kerja kami adalah demo terlebih dahulu untuk dinilai, lalu website diselesaikan bila pelanggan cocok. Keterangan lengkap tiap layanan dan produk kami tuliskan di halaman masing-masing.</p>
 <p class="catatan">Konten D'Villa Digital di media sosial dibawakan Lyli. Permintaan layanan kami terima melalui formulir dan email.</p>
-<img class="logo-terang" src="img/logo-terang.svg" alt="D'Villa Digital" loading="lazy">
+<img class="logo-terang" src="img/logo-utama-navy.svg" alt="D'Villa Digital" loading="lazy">
 </div>
 <div class="kontak" id="kontak">
 <h3>Kontak</h3>
