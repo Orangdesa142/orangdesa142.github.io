@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>D'Villa Digital — Website Usaha Kecil, Demo Dulu Baru Bayar</title>
-<meta name="description" content="D'Villa Digital, usaha digital kecil dari desa di Indonesia. Jasa website UMKM demo dulu tanpa DP Rp300-500 ribu, tools foto & PDF gratis, PartKu, dan game Sakura Hill.">
-<meta property="og:title" content="D'Villa Digital — Website Usaha Kecil">
-<meta property="og:description" content="Tampilannya boleh mahal, harganya jujur. Demo website usaha Anda kami buatkan dulu, cocok baru bayar.">
+<title>D'Villa Digital — Profil Perusahaan</title>
+<meta name="description" content="D'Villa Digital adalah usaha digital kecil dari desa di Indonesia yang berfokus pada pembuatan website usaha kecil, tools digital di browser, platform online, dan game.">
+<meta property="og:title" content="D'Villa Digital — Profil Perusahaan">
+<meta property="og:description" content="Usaha digital kecil dari desa di Indonesia: website usaha kecil, tools digital, platform online, dan game.">
 <meta property="og:image" content="https://orangdesa142.github.io/jasa-web/demo/img/warung.webp">
 <link rel="icon" href="img/ikon-dv.svg">
 <style>
@@ -78,122 +78,144 @@ body.bertab .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:
 .tabbar button.aktif{background:rgba(227,192,120,.16);color:#f2dfae}
 @media(min-width:760px){body.bertab .tabbar{left:50%;right:auto;transform:translateX(-50%);bottom:16px;width:560px;border:1px solid rgba(227,192,120,.4);border-radius:22px;box-shadow:0 18px 40px -14px rgba(7,18,34,.55)}}
 @media(max-width:820px){.grid,.grid.dua,.langkah,.tentang{grid-template-columns:1fr}section{padding:42px 0}}
-</style></head>
+
+.fakta{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.fakta .isi{background:var(--kertas);border:1px solid var(--garis);border-radius:20px;padding:22px}
+.fakta h3{font-size:20px;margin:0 0 6px}.fakta p{margin:0;color:var(--lembut);font-size:14.5px}
+.tabel{background:var(--kertas);border:1px solid var(--garis);border-radius:20px;overflow:hidden}
+.tabel div{display:grid;grid-template-columns:170px 1fr;gap:14px;padding:14px 20px;border-bottom:1px solid var(--garis)}
+.tabel div:last-child{border-bottom:0}.tabel b{color:var(--navy)}.tabel span{color:var(--lembut)}
+@media(max-width:820px){.fakta{grid-template-columns:1fr}.tabel div{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
 <body>
 <header><div class="bungkus nav">
 <img class="ikon" src="img/ikon-dv.svg" alt="">
-<span><b>D'Villa Digital</b><small>Website Usaha Kecil</small></span>
-<a class="tombol kecil" href="../jasa-web/#formulir">Minta demo</a>
+<span><b>D'Villa Digital</b><small>Profil Perusahaan</small></span>
+<a class="tombol kecil" href="#tentang">Kontak</a>
 </div></header>
 
 <div class="panel" data-panel="beranda">
 <div class="hero">
 <img class="logo-besar" src="img/logo-utama-navy.svg" alt="D'Villa Digital">
-<h1>Tampilannya boleh <em>mahal</em>,<br>harganya tetap jujur.</h1>
-<p>Kami usaha digital kecil dari desa. Layanan utama kami: website buat usaha kecil — demonya kami buatkan dulu pakai nama usaha Anda, gratis dilihat, cocok baru bayar <b>Rp300.000–500.000</b> sekali bayar. Bukan villa, bukan toko perhiasan. 💎</p>
-<div class="aksi">
-<a class="tombol" href="../jasa-web/#formulir">Minta demo gratis</a>
-<a class="tombol garis" href="../jasa-web/">Lihat jasa websitenya</a>
-</div>
-<div class="janji"><span>Demo dulu, tanpa DP</span><span>Sekali bayar</span><span>Tidak ada tagihan siluman</span></div>
+<h1>D'Villa Digital</h1>
+<p>D'Villa Digital adalah usaha digital kecil dari desa di Indonesia yang berfokus pada bidang pembuatan website usaha kecil, tools digital yang jalan di browser, platform online, dan game. Seluruh pekerjaan kami dikerjakan dari HP dan diterbitkan secara online.</p>
 </div>
 
 <section><div class="bungkus">
-<div class="judul"><span class="label">Coba sendiri</span>
-<h2>Tiga demo, kayak pembeli beneran</h2>
-<p>Bukan klien, bukan usaha sungguhan — contoh yang bisa Anda pencet. Pindah tabnya, pilih barangnya, lihat totalnya jadi pesan WhatsApp. Website Anda nanti pakai nama, foto, dan harga Anda sendiri.</p></div>
-<div class="grid">
-<a class="kartu" href="../jasa-web/demo/warung.html"><img src="../jasa-web/demo/img/warung.webp" alt="Demo Warung Bu Rani"><div class="ket"><span class="jenis">Warung makan</span><h3>Warung Bu Rani</h3><p>Menu bergambar dan harga, pilih porsi, total kehitung, tinggal kirim ke WhatsApp.</p><div class="harga-baris"><span class="rp">Contoh demo</span><span class="coba">Coba →</span></div></div></a>
-<a class="kartu" href="../jasa-web/demo/laundry.html"><img src="../jasa-web/demo/img/laundry.webp" alt="Demo Laundry Bersih Kilat" loading="lazy"><div class="ket"><span class="jenis">Laundry kiloan</span><h3>Laundry Bersih Kilat</h3><p>Harga per kilo dan satuan, antar jemput, jam buka, dan minta jemput cucian.</p><div class="harga-baris"><span class="rp">Contoh demo</span><span class="coba">Coba →</span></div></div></a>
-<a class="kartu" href="../jasa-web/demo/bengkel.html"><img src="../jasa-web/demo/img/bengkel.webp" alt="Demo Bengkel Pak Dimas" loading="lazy"><div class="ket"><span class="jenis">Bengkel motor</span><h3>Bengkel Pak Dimas</h3><p>Layanan dan kisaran harga jelas dulu, galeri, lokasi, tanya lewat WhatsApp.</p><div class="harga-baris"><span class="rp">Contoh demo</span><span class="coba">Coba →</span></div></div></a>
+<div class="judul"><span class="label">Profil singkat</span>
+<h2>Siapa kami</h2>
+<p>Kami usaha kecil yang baru mulai, tanpa kantor dan tanpa tim besar. Halaman ini berisi informasi tentang perusahaan kami: bidang yang kami kerjakan, layanan yang kami sediakan, produk yang sudah online, dan cara menghubungi kami.</p></div>
+<div class="tabel">
+<div><b>Nama</b><span>D'Villa Digital</span></div>
+<div><b>Bidang</b><span>Pembuatan website usaha kecil, tools digital di browser, platform online, dan game</span></div>
+<div><b>Berbasis di</b><span>Desa di Indonesia, bekerja secara online</span></div>
+<div><b>Layanan utama</b><span>Website untuk warung, laundry, bengkel, toko, salon, dan jasa rumahan</span></div>
+<div><b>Kontak</b><span>felyxstore519@gmail.com</span></div>
+</div>
+</div></section>
+
+<section class="gelap"><div class="bungkus">
+<div class="judul"><span class="label">Prinsip kerja</span><h2>Cara kami bekerja</h2></div>
+<div class="langkah">
+<div class="isi"><div class="no">◆</div><h3>Demo dulu</h3><p>Untuk jasa website, demonya kami buatkan terlebih dahulu. Calon pelanggan melihat dan menilai hasilnya sebelum memutuskan.</p></div>
+<div class="isi"><div class="no">◆</div><h3>Harga di depan</h3><p>Harga dan hal yang belum termasuk kami tuliskan sejak awal, sebelum pekerjaan disepakati.</p></div>
+<div class="isi"><div class="no">◆</div><h3>Tanpa tagihan siluman</h3><p>Tidak ada biaya yang muncul belakangan di luar kesepakatan. Kalau demo tidak cocok, tidak ada kewajiban membayar.</p></div>
 </div>
 </div></section>
 </div>
 
 <div class="panel" data-panel="layanan">
 <section><div class="bungkus">
+<div class="judul"><span class="label">Bidang &amp; layanan</span>
+<h2>Bidang yang kami kerjakan</h2></div>
+<div class="fakta">
+<div class="isi"><h3>Website usaha kecil</h3><p>Website untuk warung, laundry, bengkel, toko, salon, dan jasa rumahan. Berisi profil usaha, foto produk atau menu beserta harga, galeri, jam buka, lokasi, dan tombol WhatsApp.</p></div>
+<div class="isi"><h3>Tools digital di browser</h3><p>Alat yang berjalan langsung di browser HP pengunjung, seperti kompres foto dan pengolahan PDF, tanpa perlu memasang aplikasi.</p></div>
+<div class="isi"><h3>Platform online</h3><p>Platform dengan akun pengguna, seperti tempat iklan gadget second dan ruang grup online, dengan pembayaran QRIS dan persetujuan pengelola.</p></div>
+<div class="isi"><h3>Game</h3><p>Game yang dimainkan langsung di browser, termasuk visual novel dua bahasa yang sudah kami terbitkan.</p></div>
+</div>
+</div></section>
+
+<section style="padding-top:0"><div class="bungkus">
 <div class="judul"><span class="label">Layanan utama</span>
-<h2>Website usaha kecil, demo dulu</h2>
-<p>Anda tidak perlu paham komputer. Cukup cerita usahanya dan kirim foto seadanya dari HP — kolom fotonya ada di formulir.</p></div>
+<h2>Jasa pembuatan website usaha kecil</h2>
+<p>Pelanggan cukup menceritakan usahanya dan mengirim foto dari HP melalui formulir. Demo dibuat memakai nama usaha pelanggan untuk dinilai terlebih dahulu.</p></div>
 <div class="grid dua">
 <div class="harga-besar">
 <span class="label" style="margin:0 0 10px">Website usaha</span>
 <div class="rp-besar">Rp300.000–500.000</div>
-<p class="catatan" style="margin:6px 0 0">sekali bayar, tergantung isi. Demonya gratis dilihat dulu, tanpa DP. Tidak cocok, tidak usah bayar apa-apa.</p>
+<p class="catatan" style="margin:6px 0 0">sekali bayar, tergantung isi. Demo gratis dilihat dulu, tanpa DP.</p>
 <ul>
 <li>Profil usaha dan cerita singkatnya</li>
 <li>Foto produk atau menu, lengkap dengan harga</li>
-<li>Tab Beranda, Menu, Galeri, Lokasi — kayak aplikasi</li>
-<li>Barang dipilih, total kehitung, jadi pesan WhatsApp</li>
+<li>Tab Beranda, Menu, Galeri, Lokasi</li>
+<li>Pilihan barang dan total yang menjadi pesan WhatsApp</li>
 <li>Jam buka, lokasi, dan peta</li>
-<li>Rapi dan ringan dibuka di HP, hosting gratis kami bantu</li>
+<li>Ringan dibuka di HP, hosting gratis kami bantu</li>
 </ul>
-<p style="margin:20px 0 0"><a class="tombol" href="../jasa-web/#formulir">Minta demo gratis</a></p>
+<p style="margin:20px 0 0"><a class="tombol" href="../jasa-web/">Halaman layanannya</a></p>
 </div>
 <div>
-<h3 style="font-size:22px">Yang perlu Anda tahu</h3>
-<p class="catatan"><b>Domain sendiri</b> seperti <i>namatoko.com</i> belum termasuk. Kalau Anda mau, biayanya kami jelaskan di awal sebelum apa pun dibeli. Tanpa domain sendiri pun website tetap online dan bisa dibagikan.</p>
-<p class="catatan"><b>Jujur saja:</b> ini menyusun pesan WhatsApp, bukan toko online dengan pembayaran otomatis. Bayarnya tetap seperti biasa di tempat usaha.</p>
-<p class="catatan"><b>Waktu tunggunya:</b> permintaan kami cek tiap malam, kami balas paling lambat besoknya. Demonya jadi 1–2 hari setelah datanya lengkap.</p>
-<p class="catatan">Kami usaha kecil juga, baru mulai. Karena itu demonya kami kerjakan duluan: Anda menilai barangnya, bukan janji kami.</p>
+<h3 style="font-size:22px">Keterangan layanan</h3>
+<p class="catatan"><b>Domain sendiri</b> seperti <i>namatoko.com</i> belum termasuk dalam harga di samping. Biayanya dijelaskan di awal bila pelanggan menginginkannya. Tanpa domain sendiri, website tetap online dan bisa dibagikan.</p>
+<p class="catatan"><b>Batasan layanan:</b> website ini menyusun pesanan menjadi pesan WhatsApp. Ini bukan toko online dengan pembayaran otomatis; pembayaran tetap dilakukan seperti biasa di tempat usaha.</p>
+<p class="catatan"><b>Waktu pengerjaan:</b> permintaan kami periksa tiap malam dan kami balas paling lambat besoknya. Demo selesai 1–2 hari setelah data lengkap.</p>
+<p class="catatan"><b>Contoh pekerjaan:</b> tiga demo di bawah adalah contoh, bukan klien dan bukan usaha sungguhan.</p>
 </div>
 </div>
-</div></section>
-
-<section class="gelap"><div class="bungkus">
-<div class="judul"><span class="label">Cara kerja</span><h2>Tiga langkah, tidak ribet</h2></div>
-<div class="langkah">
-<div class="isi"><div class="no">1</div><h3>Cerita usahanya</h3><p>Isi formulir singkat: nama usaha, jenis usaha, kota, website seperti apa yang Anda mau. Foto barang boleh ikut, sampai 3 foto.</p></div>
-<div class="isi"><div class="no">2</div><h3>Lihat demonya</h3><p>Kami buatkan demo pakai nama usaha Anda. Anda buka di HP, pencet-pencet sendiri, nilai sendiri. Gratis, tanpa DP.</p></div>
-<div class="isi"><div class="no">3</div><h3>Cocok, baru bayar</h3><p>Isi dan harga kita sepakati di awal, lalu website diselesaikan dan dinaikkan online. Tidak cocok? Selesai, tidak ada utang.</p></div>
+<div class="grid" style="margin-top:22px">
+<a class="kartu" href="../jasa-web/demo/warung.html"><img src="../jasa-web/demo/img/warung.webp" alt="Contoh demo Warung Bu Rani" loading="lazy"><div class="ket"><span class="jenis">Contoh demo</span><h3>Warung Bu Rani</h3><p>Menu bergambar dan harga, pilihan porsi, total, dan pesan WhatsApp.</p></div></a>
+<a class="kartu" href="../jasa-web/demo/laundry.html"><img src="../jasa-web/demo/img/laundry.webp" alt="Contoh demo Laundry Bersih Kilat" loading="lazy"><div class="ket"><span class="jenis">Contoh demo</span><h3>Laundry Bersih Kilat</h3><p>Harga per kilo dan satuan, antar jemput, dan jam buka.</p></div></a>
+<a class="kartu" href="../jasa-web/demo/bengkel.html"><img src="../jasa-web/demo/img/bengkel.webp" alt="Contoh demo Bengkel Pak Dimas" loading="lazy"><div class="ket"><span class="jenis">Contoh demo</span><h3>Bengkel Pak Dimas</h3><p>Layanan, kisaran harga, galeri, dan lokasi.</p></div></a>
 </div>
 </div></section>
 </div>
 
 <div class="panel" data-panel="produk">
 <section><div class="bungkus">
-<div class="judul"><span class="label">Produk kami</span>
-<h2>Yang sudah beneran online</h2>
-<p>Tidak ada daftar janji di sini. Semua di bawah ini bisa dibuka dan dipencet sekarang juga, harganya ditulis apa adanya.</p></div>
+<div class="judul"><span class="label">Produk</span>
+<h2>Produk yang sudah online</h2>
+<p>Berikut layanan dan produk D'Villa Digital yang saat ini sudah dapat diakses, beserta harganya.</p></div>
 <div class="grid dua">
-<a class="kartu" href="../jasa-web/"><img src="../jasa-web/demo/img/warung.webp" alt="Jasa website UMKM D'Villa Digital"><div class="ket"><span class="jenis">Layanan utama</span><h3>Jasa Website UMKM</h3><p>Website usaha kecil bertab kayak aplikasi: foto barang, harga, galeri, peta, pilihan jadi pesan WhatsApp. Demo dulu, cocok baru bayar.</p><div class="harga-baris"><span class="rp">Rp300–500 ribu</span><span class="coba">Lihat →</span></div></div></a>
-<a class="kartu" href="../tools/"><img src="../jasa-web/img/tools.webp" alt="Tools foto dan PDF" loading="lazy"><div class="ket"><span class="jenis">Alat gratis</span><h3>Tools Foto &amp; PDF</h3><p>Kompres pas foto di bawah 200 KB, gabung, pisah, dan kompres PDF. Semua jalan di browser HP Anda, dua bahasa, file tidak diunggah ke kami.</p><div class="harga-baris"><span class="rp">Gratis · Premium Rp19.000</span><span class="coba">Buka →</span></div></div></a>
-<a class="kartu" href="../partku/"><img src="../jasa-web/img/partku.webp" alt="PartKu iklan gadget second" loading="lazy"><div class="ket"><span class="jenis">Iklan gadget second</span><h3>PartKu</h3><p>Tempat iklan HP, laptop, dan part gadget second — pasang iklan, cari barang, bayar QRIS, iklan dicek pengelola sebelum tampil.</p><div class="harga-baris"><span class="rp">Iklan mulai Rp1.000</span><span class="coba">Buka →</span></div></div></a>
-<a class="kartu" href="https://scp6352525.itch.io/sakura-hill-the-first-day-of-spring"><img src="../jasa-web/img/sakura.webp" alt="Game visual novel Sakura Hill" loading="lazy"><div class="ket"><span class="jenis">Game</span><h3>Sakura Hill 🌸</h3><p>Game visual novel dua bahasa, 17 ending, musik dan gambar lengkap. Dimainkan langsung di browser, tanpa download.</p><div class="harga-baris"><span class="rp">Gratis</span><span class="coba">Main →</span></div></div></a>
-<a class="kartu" href="../wai/"><img src="../jasa-web/img/wai.webp" alt="wAI ruang grup online" loading="lazy"><div class="ket"><span class="jenis">Ruang grup</span><h3>wAI</h3><p>Ruang grup online dengan akun dan paket berlangganan, persetujuan manual, pembayaran QRIS. Bisa dipasang di HP seperti aplikasi.</p><div class="harga-baris"><span class="rp">Paket berlangganan</span><span class="coba">Buka →</span></div></div></a>
+<a class="kartu" href="../jasa-web/"><img src="../jasa-web/demo/img/warung.webp" alt="Jasa website UMKM"><div class="ket"><span class="jenis">Layanan</span><h3>Jasa Website UMKM</h3><p>Website usaha kecil bertab: foto barang, harga, galeri, peta, dan pilihan yang menjadi pesan WhatsApp. Demo dibuat terlebih dahulu.</p><div class="harga-baris"><span class="rp">Rp300–500 ribu</span><span class="coba">Lihat →</span></div></div></a>
+<a class="kartu" href="../tools/"><img src="../jasa-web/img/tools.webp" alt="Tools foto dan PDF" loading="lazy"><div class="ket"><span class="jenis">Tools</span><h3>Tools Foto &amp; PDF</h3><p>Kompres pas foto di bawah 200 KB, gabung, pisah, dan kompres PDF. Berjalan di browser pengunjung, dua bahasa.</p><div class="harga-baris"><span class="rp">Gratis · Premium Rp19.000</span><span class="coba">Buka →</span></div></div></a>
+<a class="kartu" href="../partku/"><img src="../jasa-web/img/partku.webp" alt="PartKu" loading="lazy"><div class="ket"><span class="jenis">Platform</span><h3>PartKu</h3><p>Tempat iklan HP, laptop, dan part gadget second. Pembayaran QRIS, iklan diperiksa pengelola sebelum tampil.</p><div class="harga-baris"><span class="rp">Iklan mulai Rp1.000</span><span class="coba">Buka →</span></div></div></a>
+<a class="kartu" href="https://scp6352525.itch.io/sakura-hill-the-first-day-of-spring"><img src="../jasa-web/img/sakura.webp" alt="Sakura Hill" loading="lazy"><div class="ket"><span class="jenis">Game</span><h3>Sakura Hill</h3><p>Visual novel dua bahasa dengan 17 ending, dimainkan langsung di browser.</p><div class="harga-baris"><span class="rp">Gratis</span><span class="coba">Main →</span></div></div></a>
+<a class="kartu" href="../wai/"><img src="../jasa-web/img/wai.webp" alt="wAI" loading="lazy"><div class="ket"><span class="jenis">Platform</span><h3>wAI</h3><p>Ruang grup online dengan akun dan paket berlangganan, persetujuan manual, pembayaran QRIS.</p><div class="harga-baris"><span class="rp">Paket berlangganan</span><span class="coba">Buka →</span></div></div></a>
 </div>
 </div></section>
 </div>
 
 <div class="panel" data-panel="tentang">
 <section><div class="bungkus">
-<div class="judul"><span class="label">Tentang kami</span><h2>Kecil, dari desa, apa adanya</h2></div>
+<div class="judul"><span class="label">Tentang &amp; kontak</span><h2>Tentang D'Villa Digital</h2></div>
 <div class="tentang">
 <div>
-<p>D'Villa Digital adalah usaha digital kecil dari desa di Indonesia. Semua yang Anda lihat di sini — website, demo, tools, game — dikerjakan dari HP, tanpa kantor dan tanpa tim besar.</p>
-<p>Karena kami tahu rasanya mulai dari kecil, cara jualan kami sederhana: <b>demo dulu, baru bayar</b>. Harga ditulis di depan, yang belum termasuk dikatakan di awal, dan tidak ada tagihan siluman. Kalau demonya tidak cocok, Anda tidak berutang apa-apa.</p>
-<p>Nama dan logonya memang sengaja kelihatan elegan. Tapi yang kami layani warung, laundry, bengkel, toko, salon, dan jasa rumahan — usaha kecil yang mau tampil rapi di HP pembelinya, tanpa harus bayar harga perusahaan kota.</p>
-<p class="catatan">Konten dan wajah D'Villa di media sosial dibawakan Lyli. Urusan pesanan tetap lewat formulir dan email di samping ini, supaya tidak ada yang terlewat.</p>
+<p>D'Villa Digital adalah usaha digital kecil dari desa di Indonesia yang berfokus pada bidang pembuatan website usaha kecil, tools digital yang jalan di browser, platform online, dan game.</p>
+<p>Kami baru mulai dan seluruh pekerjaan dikerjakan dari HP, tanpa kantor dan tanpa tim besar. Produk yang tercantum di halaman ini adalah produk yang sudah online; kami tidak mencantumkan klien, angka, atau testimoni yang belum ada.</p>
+<p>Untuk jasa website, urutan kerja kami adalah demo terlebih dahulu, harga disepakati di awal, lalu website diselesaikan bila pelanggan cocok. Domain sendiri belum termasuk dalam harga layanan dan selalu kami sampaikan di depan.</p>
+<p class="catatan">Konten D'Villa Digital di media sosial dibawakan Lyli. Permintaan layanan kami terima melalui formulir dan email.</p>
 <img class="logo-terang" src="img/logo-terang.svg" alt="D'Villa Digital" loading="lazy">
 </div>
 <div class="kontak" id="kontak">
 <h3>Kontak</h3>
-<p style="margin:0 0 10px;color:#c3d0de">Mau demo website usaha Anda? Isi formulirnya, kami balas paling lambat besoknya.</p>
 <p style="margin:0">Email<br><a href="mailto:felyxstore519@gmail.com">felyxstore519@gmail.com</a></p>
-<p style="margin:14px 0 0">Semua tautan kami<br><a href="../link/">orangdesa142.github.io/link</a></p>
-<a class="tombol" href="../jasa-web/#formulir">Minta demo gratis</a>
+<p style="margin:14px 0 0">Formulir permintaan demo<br><a href="../jasa-web/#formulir">orangdesa142.github.io/jasa-web</a></p>
+<p style="margin:14px 0 0">Semua tautan<br><a href="../link/">orangdesa142.github.io/link</a></p>
+<p style="margin:14px 0 0;color:#c3d0de;font-size:14.5px">Permintaan kami periksa tiap malam dan kami balas paling lambat besoknya.</p>
 </div>
 </div>
 </div></section>
 </div>
 
-<footer><div class="bungkus">💎 D'Villa Digital — website usaha kecil, demo dulu cocok baru bayar<br><a href="mailto:felyxstore519@gmail.com">felyxstore519@gmail.com</a></div></footer>
+<footer><div class="bungkus">D'Villa Digital — website usaha kecil, tools digital, platform online, dan game<br><a href="mailto:felyxstore519@gmail.com">felyxstore519@gmail.com</a></div></footer>
 
 <nav class="tabbar" aria-label="Bagian halaman">
 <button data-tab="beranda"><span class="i">🏠</span>Beranda</button>
-<button data-tab="layanan"><span class="i">💎</span>Layanan</button>
+<button data-tab="layanan"><span class="i">💎</span>Bidang</button>
 <button data-tab="produk"><span class="i">🧰</span>Produk</button>
-<button data-tab="tentang"><span class="i">✉️</span>Tentang</button>
+<button data-tab="tentang"><span class="i">✉️</span>Kontak</button>
 </nav>
 
 <script>
