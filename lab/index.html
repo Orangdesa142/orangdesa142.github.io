@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lab Lyli</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#140f20;color:#f2eaf8;font-family:system-ui,sans-serif;min-height:100vh}
+header{padding:22px 20px 8px;display:flex;align-items:center;gap:14px}
+.flask{font-size:34px}
+h1{margin:0;font-size:26px;letter-spacing:.3px}
+.sub{color:#b9a6d6;font-size:13px;margin-top:2px}
+#segar{margin-left:auto;background:#2a1d45;color:#e6d9ff;border:1px solid #4a3475;
+ border-radius:999px;padding:9px 15px;font-size:14px}
+#status{padding:4px 20px 10px;color:#9d8bbd;font-size:13px;min-height:20px}
+main{padding:0 16px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.kartu{background:linear-gradient(150deg,#241737,#1a1229);border:1px solid #3c2a63;
+ border-radius:18px;padding:17px;text-align:left;color:inherit;width:100%}
+.kartu:active{border-color:#9b7bd4}
+.judul{font-size:18px;font-weight:700;line-height:1.25}
+.desc{color:#c3b1e0;font-size:13.5px;line-height:1.45;margin:7px 0 12px}
+.meta{display:flex;gap:7px;flex-wrap:wrap;font-size:11.5px}
+.tag{background:#2e2050;color:#d8c8f5;border-radius:999px;padding:4px 9px}
+.ada{background:#173b2c;color:#8fe6bd}
+.baru{background:#4a2b12;color:#ffc98a}
+.main{margin-top:13px;color:#c9a8ff;font-weight:700;font-size:14px}
+#buka{position:fixed;inset:0;background:#140f20ee;display:none;align-items:center;
+ justify-content:center;flex-direction:column;gap:12px;z-index:9;text-align:center;padding:20px}
+.putar{width:38px;height:38px;border-radius:50%;border:4px solid #3c2a63;border-top-color:#c9a8ff;
+ animation:p .8s linear infinite}
+@keyframes p{to{transform:rotate(360deg)}}
+.kosong{color:#b9a6d6;padding:20px;line-height:1.6}
+</style></head><body>
+<header><div class="flask">🧪</div><div><h1>Lab Lyli</h1>
+<div class="sub">Percobaan terbaru, langsung cobain sayang</div></div>
+<button id="segar">↻ Segarkan</button></header>
+<div id="status"></div><main id="daftar"></main>
+<div id="buka"><div class="putar"></div><div id="bukaTeks">Membuka…</div></div>
+<script>
+var BASE="https://orangdesa142.github.io/lab/";
+var $=function(i){return document.getElementById(i)};
+function ukuran(b){return b>=1048576?(b/1048576).toFixed(1).replace(".",",")+" MB":Math.round(b/1024)+" KB"}
+function diHP(g){try{return !!(window.Lab&&Lab.sudahAda(g.slug,g.versi))}catch(e){return false}}
+function tampil(data,offline){
+  var d=$("daftar");d.innerHTML="";
+  $("status").textContent=offline?"Sinyal lagi nggak ada — ini daftar terakhir. Yang sudah di HP tetap bisa dimainkan.":
+    data.length+" percobaan · yang sudah pernah dibuka nggak makan kuota lagi";
+  if(!data.length){d.innerHTML='<div class="kosong">Belum ada percobaan.</div>';return}
+  data.forEach(function(g,i){
+    var ada=diHP(g),b=document.createElement("button");b.className="kartu";
+    var arah=g.orientasi==="landscape"?"↔ layar miring":g.orientasi==="portrait"?"↕ layar tegak":"bebas";
+    b.innerHTML='<div class="judul"></div><div class="desc"></div><div class="meta">'+
+      (i===0?'<span class="tag baru">paling baru</span>':"")+
+      '<span class="tag">'+arah+'</span><span class="tag">'+(g.tanggal||"")+'</span>'+
+      (ada?'<span class="tag ada">✓ sudah di HP</span>':
+           '<span class="tag">pertama buka ±'+ukuran(g.kuota||g.ukuran)+'</span>')+
+      '</div><div class="main">▶ Main layar penuh</div>';
+    b.querySelector(".judul").textContent=g.judul;
+    b.querySelector(".desc").textContent=g.keterangan||"";
+    b.onclick=function(){
+      $("bukaTeks").textContent=ada?"Membuka "+g.judul+"…":
+        "Mengunduh "+g.judul+" (±"+ukuran(g.kuota||g.ukuran)+")…";
+      $("buka").style.display="flex";
+      try{if(window.Lab)Lab.aturLayar(g.orientasi||"bebas")}catch(e){}
+      setTimeout(function(){location.href=BASE+"games/"+g.slug+".html?v="+g.versi},60);
+    };
+    d.appendChild(b);
+  });
+}
+function muat(){
+  $("status").textContent="Ngecek percobaan baru…";
+  fetch(BASE+"daftar.json?t="+Date.now(),{cache:"no-store"})
+   .then(function(r){if(!r.ok)throw 0;return r.json()})
+   .then(function(j){var a=j.percobaan||j;try{localStorage.lab=JSON.stringify(a)}catch(e){}tampil(a,false)})
+   .catch(function(){
+     var a=null;try{a=JSON.parse(localStorage.lab)}catch(e){}
+     if(a)tampil(a,true);
+     else{$("status").textContent="";$("daftar").innerHTML=
+       '<div class="kosong">Sinyalnya belum nyampe sayang. Coba lagi pas ada jaringan ya.</div>'}
+   });
+}
+$("segar").onclick=muat;
+window.addEventListener("pageshow",function(){$("buka").style.display="none"});
+muat();
+</script></body></html>
