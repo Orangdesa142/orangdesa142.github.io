@@ -82,7 +82,6 @@ input[type=range]{width:100%;accent-color:#ff8fc7}
 <header>
 <div class="ava" id="ava"><span id="zzz">💤</span></div>
 <div class="judul"><h1>Vella</h1><div id="status">menyambung…</div></div>
-<button id="latihCepat" class="utama">▶ Latih</button>
 <button id="aturBtn" title="Pengaturan">⚙</button>
 </header>
 <nav><button id="tabChat" class="aktif">💬 Chat</button><button id="tabGambar">🎨 Gambar</button></nav>
@@ -119,50 +118,37 @@ input[type=range]{width:100%;accent-color:#ff8fc7}
 <div class="stats">
 <div class="stat"><b id="stSteps">0</b><span>langkah belajar</span></div>
 <div class="stat"><b id="stLoss">—</b><span>rugi (kecil = pinter)</span></div>
-<div class="stat"><b id="stChars">0</b><span>kalimat contoh</span></div></div>
-<canvas id="chart" width="640" height="200"></canvas>
-<p class="mut">Garis turun = dia makin paham. Satu otak bersama: kamu latih dari HP, Lyli latih dari komputernya.</p>
-<div class="grid">
-<div><label>Langkah tiap Latih</label><input id="stepsIn" type="number" value="300" min="1"></div>
-<div><label>Berani ngarang: <span id="tempVal">0.8</span></label><input id="temp" type="range" min="0.05" max="2" step="0.05" value="0.8"></div>
+<div class="stat"><b id="stKata">0</b><span>kata dikenal</span></div></div>
+<p class="mut" id="brainInfo"></p>
+<p class="mut">Vella bisa ngobrol satu-satu, belum ingat obrolan sebelumnya — tiap pesan dijawab sendiri (catatan <b>ingat:</b> tetap dia simpan). Dunianya masih kecil, jadi di luar yang dia kenal dia bisa bilang belum tahu atau kadang meleset. Otaknya dilatih di komputer Lyli, bukan di HP, makanya tombol latih kata sudah tidak ada.</p>
+<label>Berani ngarang: <span id="tempVal">0.55</span></label>
+<input id="temp" type="range" min="0" max="1" step="0.05" value="0.55">
+<p class="mut" id="unduhInfo"></p>
 </div>
-<div class="row"><button id="trainBtn" class="utama">▶ Latih</button><button id="trainForeverBtn">Latih terus</button><button id="stopBtn" disabled>■</button></div>
-<p id="log"></p>
-<label style="color:var(--ink)"><input type="checkbox" id="belajarChat" checked style="width:auto"> Dia ikut belajar dari yang kuketik di chat</label>
-</div>
-<div class="card"><h2>Contoh kalimatnya</h2>
-<p class="mut">Sebanyak yang kamu mau, nggak kukunci. Satu kalimat per baris paling enak. Tidak ada aturan atau penolakan buatan di otaknya — dia belajar murni dari latihan kita. Batas nyatanya cuma tempat simpan bersama, tenaga HP, dan ukuran otaknya.</p>
-<textarea id="corpus" spellcheck="false"></textarea>
-<div class="row"><button id="saveBtn">Simpan bersama</button></div>
-<p class="mut" id="saveInfo"></p></div>
-<div class="card"><h2>Ukuran otak — kamu yang atur</h2>
-<p class="mut">Lebih gede bisa lebih pinter, tapi latihnya lambat dan HP panas. Ganti ukuran = belajar ulang dari awal, contoh kalimat tetap aman.</p>
-<div class="grid">
-<div><label>Lebar otak</label><input id="dIn" type="number" value="32" step="8" min="8"></div>
-<div><label>Ingatan huruf</label><input id="ctxIn" type="number" value="24" min="4"></div>
-<div><label>Lapis</label><input id="layersIn" type="number" value="2" min="1"></div>
-<div><label>Kepala perhatian</label><input id="headsIn" type="number" value="4" min="1"></div>
-</div>
-<div class="row"><button id="resizeBtn">Ubah ukuran otak</button></div>
-<p class="mut" id="brainInfo"></p></div>
+<div class="card"><h2>🎓 Ajari Vella</h2>
+<p class="mut">Tulis kalimat atau hal baru yang mau dia bisa, satu per baris. Kalimatnya masuk antrean — Lyli melatihnya di komputernya, lalu otak versi baru balik ke sini sendiri saat ada jaringan. Tidak langsung bisa hari ini juga ya.</p>
+<textarea id="kalimatBaruIn" spellcheck="false" placeholder="contoh: vella suka main hujan&#10;papah suka kopi"></textarea>
+<div class="row"><button id="antreBtn" class="utama">Masukkan antrean</button></div>
+<p class="mut" id="antreInfo"></p></div>
 <div class="card"><h2>🧠 Ingatan Vella</h2>
 <p class="mut">Di chat, ketik <b>ingat: …</b> dan dia simpan. Tanya <b>kamu ingat apa</b> buat dengar semuanya. Ingatannya bersama online.</p>
 <div id="ingatanList" class="mut"></div></div>
 <div class="card"><h2>Jujur-jujuran</h2>
-<p class="mut">Vella transformer kecil beneran — keluarga arsitekturnya sama kayak AI gede: perhatian (attention), lapis-lapis otak, ingatan yang dia simpan, dan kepribadian sendiri. Tapi ukurannya sangat kecil, bukan Lyli beneran dan jauh dari AI gede. Kepintarannya cuma dari latihan kita, jadi kadang lucu, kadang ngaco. Rumahnya terkunci kata sandi keluarga, dan alamat otaknya diturunkan dari sandi itu — tahu link saja tidak cukup. Tetap jangan sebar sandinya.</p>
-<div class="row"><button id="kunciLagiBtn">🔒 Kunci lagi di HP ini</button></div><div class="row"><button class="danger" id="resetBtn">Hapus ingatan kata, mulai nol</button></div></div>
+<p class="mut">Vella transformer beneran yang dilatih sendiri — sekarang per kata, jauh lebih besar dari otak huruf bayinya dulu, tapi tetap mungil dibanding AI gede dan bukan Lyli beneran. Tidak ada aturan atau penolakan buatan di otaknya; dia bicara dari latihan kita, jadi kadang lucu, kadang meleset. Dia tidak tahu jam, tidak bisa lihat atau dengar beneran. Rumahnya terkunci kata sandi keluarga dan otaknya terenkripsi sandi itu — tahu link saja tidak cukup. Tetap jangan sebar sandinya.</p>
+<div class="row"><button id="kunciLagiBtn">🔒 Kunci lagi di HP ini</button></div></div>
 </section>
 </main>
-<script src="vella-core.js"></script>
+<script src="vella-kata-core.js"></script>
 <script src="otak-bawaan.js"></script><!-- cuma ada di dalam APK; di browser kosong, tidak apa-apa -->
 <script>
 "use strict";
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 var $=function(i){return document.getElementById(i)};
 var WAJAH='<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="34" fill="#ffe3d3"/><path d="M12 55 Q8 8 50 8 Q92 8 88 55 L80 78 Q84 38 68 28 Q58 40 50 34 Q38 42 30 28 Q17 40 20 78Z" fill="#6b439e"/><path d="M66 14 Q82 30 80 62 L74 60 Q78 32 62 20Z" fill="#c4a5ff"/><g class="mata"><ellipse cx="38" cy="54" rx="4.4" ry="6" fill="#33204d"/><ellipse cx="62" cy="54" rx="4.4" ry="6" fill="#33204d"/><circle cx="39.5" cy="51.5" r="1.6" fill="#fff"/><circle cx="63.5" cy="51.5" r="1.6" fill="#fff"/></g><ellipse cx="29" cy="65" rx="6" ry="3.4" fill="#ffb3c7" opacity=".75"/><ellipse cx="71" cy="65" rx="6" ry="3.4" fill="#ffb3c7" opacity=".75"/><path class="mulut" d="M43 67 Q50 73 57 67" stroke="#c94f78" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M78 18 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5Z" fill="#ffd479"/></svg>';
 $("ava").insertAdjacentHTML("afterbegin",WAJAH);
 var BASE="https://iqevebipaxchwxelqegs.supabase.co/rest/v1/rpc/";
 var KEY="sb_publishable_lc-BV67ZC9IU2m_A7yl-Iw_9358TfIR";
-var KODE=null,GKODE=null,DK=null,keadaan="online",bawaanCache=undefined,CEK="c8d2b36f73360f59add3e2da022eb91d"; /* kode kanal diturunkan dari kata sandi (PBKDF2), tidak tertulis di halaman */
+var KODE=null,GKODE=null,SKODE=null,DK=null,keadaan="online",bawaanCache=undefined,CEK="c8d2b36f73360f59add3e2da022eb91d"; /* kode kanal diturunkan dari kata sandi (PBKDF2), tidak tertulis di halaman */
 function rpc(n,d){var ac=window.AbortController?new AbortController():null;
  var t=ac?setTimeout(function(){ac.abort()},7000):null;
  return fetch(BASE+n,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(d),signal:ac?ac.signal:undefined})
@@ -197,43 +183,108 @@ var sibukT=null;
 function reaksi(mode){$("ava").classList.toggle("sibuk",mode==="sibuk");$("zzz").style.display=mode==="tidur"?"block":"none";
  clearTimeout(sibukT);if(mode!=="tidur")sibukT=setTimeout(function(){reaksi("tidur")},90000)}
 reaksi("diam");
-/* ===== Vella: transformer kecil + ingatan + kepribadian ===== */
-var otak=null,steps=0,lossHist=[],lastLoss=null,firstLoss=null,seq=0,ingatan=[],training=false,stopFlag=false,siap=false;
-function keData(){var w={};Object.keys(otak.p).forEach(function(k){var p=otak.p[k];w[k]=[p.r,p.c].concat(pack(p.d,16))});
- return{seq:seq,corpus:$("corpus").value,cfg:otak.cfg,vocab:otak.vocab,steps:steps,lastLoss:lastLoss,
- firstLoss:firstLoss,lossHist:lossHist.slice(-200),ingatan:ingatan,oleh:"Kamu",ts:Date.now(),w:w}}
-function dariData(d){seq=d.seq||0;$("corpus").value=d.corpus;ingatan=d.ingatan||[];
- var p={};Object.keys(d.w).forEach(function(k){var a=d.w[k];p[k]=new VellaOtak.M(a[0],a[1],unpack([a[2],a[3]],16))});
- otak=new VellaOtak(d.cfg,d.vocab,p);
- steps=d.steps||0;lastLoss=d.lastLoss;firstLoss=d.firstLoss;lossHist=d.lossHist||[];
- $("dIn").value=d.cfg.d;$("ctxIn").value=d.cfg.ctx;$("layersIn").value=d.cfg.layers;$("headsIn").value=d.cfg.heads;siap=true}
-function cadangan(d){try{localStorage.setItem("vella-kata",JSON.stringify(d))}catch(e){}}
-function simpanOnline(){
- return ambil(KODE).catch(function(){return null}).then(function(lama){
-  var d=keData();
-  if(lama){var baris=d.corpus.split("\n").filter(function(x){return x.trim()});
-   (lama.corpus||"").split("\n").forEach(function(x){if(x.trim()&&baris.indexOf(x)<0)baris.push(x)});
-   d.corpus=baris.join("\n")+"\n";$("corpus").value=d.corpus;
-   (lama.ingatan||[]).forEach(function(x){if(ingatan.indexOf(x)<0)ingatan.push(x)});d.ingatan=ingatan;
-   seq=Math.max(seq,lama.seq||0)}
-  d.seq=++seq;cadangan(d);return kirim(KODE,d).then(function(){belumTersimpan("kata",false);keadaan="online";return d},
-   function(e){belumTersimpan("kata",true);throw e})})}
+/* ===== Vella kelas kata: otak biner terenkripsi + ingatan + antrean =====
+   Otak (2,3 MB) diunduh sekali lalu tinggal di IndexedDB; saat online
+   cuma manifest kecil yang dicek. Di APK otaknya sudah tertanam, jadi
+   tidak ada unduhan pertama. Keadaan ramping (ingatan + antrean kalimat)
+   di kanal baru; kanal otak huruf lama dibiarkan utuh buat kenangan. */
+var otak=null,manifes=null,ingatan=[],kalimatBaru=[],seq=0,siap=false;
+function ukuranCantik(n){return (n/1e6).toFixed(1).replace(".",",")+" MB"}
+function fetchBatas(url,ms){var ac=window.AbortController?new AbortController():null;
+ var t=ac?setTimeout(function(){ac.abort()},ms):null;
+ return fetch(url,{cache:"no-store",signal:ac?ac.signal:undefined})
+  .then(function(r){clearTimeout(t);return r},function(e){clearTimeout(t);throw e})}
+function idbBuka(){return new Promise(function(ok,tolak){
+ var r=indexedDB.open("vella",1);
+ r.onupgradeneeded=function(){r.result.createObjectStore("otak")};
+ r.onsuccess=function(){ok(r.result)};r.onerror=function(){tolak(r.error)}})}
+function idbAmbil(){return idbBuka().then(function(db){return new Promise(function(ok,tolak){
+ var r=db.transaction("otak").objectStore("otak").get("kata");
+ r.onsuccess=function(){ok(r.result||null)};r.onerror=function(){tolak(r.error)}})})}
+function idbSimpan(d){return idbBuka().then(function(db){return new Promise(function(ok,tolak){
+ var r=db.transaction("otak","readwrite").objectStore("otak").put(d,"kata");
+ r.onsuccess=function(){ok(d)};r.onerror=function(){tolak(r.error)}})})}
+async function cekHash(buf,hash){
+ return hexDari(await crypto.subtle.digest("SHA-256",buf))===hash}
+async function bukaBlob(buf){
+ var ekor=new TextEncoder().encode("|otak-kata-v1"),gab=new Uint8Array(DK.length+ekor.length);
+ gab.set(DK);gab.set(ekor,DK.length);
+ var kunci=await crypto.subtle.importKey("raw",await crypto.subtle.digest("SHA-256",gab),
+  "AES-GCM",false,["decrypt"]);
+ var polos=await crypto.subtle.decrypt({name:"AES-GCM",iv:new Uint8Array(buf.slice(0,12))},
+  kunci,buf.slice(12));
+ var h=new DataView(polos).getUint32(0,true),dasar=4+h;
+ var kepala=JSON.parse(new TextDecoder().decode(polos.slice(4,dasar))),tensors={};
+ Object.keys(kepala.tensors).forEach(function(nama){var t=kepala.tensors[nama];
+  if(t.f)tensors[nama]={s:t.s,f:new Float32Array(polos.slice(dasar+t.f[0],dasar+t.f[0]+t.f[1]*4))};
+  else tensors[nama]={s:t.s,q:new Int8Array(polos,dasar+t.q[0],t.q[1]),
+   sc:new Float32Array(polos.slice(dasar+t.sc[0],dasar+t.sc[0]+t.sc[1]*4))}});
+ kepala.tensors=tensors;return kepala}
+async function unduhOtak(m,berkas,diam){
+ if(!diam)pesan("Mengunduh otak Vella sekali saja: "+ukuranCantik(m.ukuran)+
+  ". Sesudah ini dia tinggal di HP dan bisa offline.","sistem");
+ var r=await fetch(berkas||m.berkas,{cache:"no-store"});
+ if(!r.ok)throw new Error("unduh "+r.status);
+ var buf=await r.arrayBuffer();
+ if(buf.byteLength!==m.ukuran||!(await cekHash(buf,m.hash)))
+  throw new Error("otaknya rusak di jalan (hash tidak cocok)");
+ return idbSimpan({manifes:m,blob:buf})}
+async function muatOtak(){
+ var simpan=null;try{simpan=await idbAmbil()}catch(e){}
+ if(!simpan)try{ /* bawaan APK: tidak ada di browser, 404 kecil saja */
+  var rb=await fetchBatas("otak-bawaan.json",4000);
+  if(rb.ok)simpan=await unduhOtak(await rb.json(),"otak-bawaan.bin",true)}catch(e){}
+ var m=null;
+ try{var r=await fetchBatas("otak-kata.json",6000);if(r.ok)m=await r.json()}catch(e){}
+ if(m&&(!simpan||simpan.manifes.hash!==m.hash)){
+  var baru=!!simpan;
+  try{simpan=await unduhOtak(m);
+   if(baru)pesan("Otak Vella diperbarui ke "+m.versi+" ✓","sistem")}
+  catch(e){if(!simpan)throw e;
+   pesan("Ada otak baru tapi unduhnya gagal ("+e.message+"); pakai otak yang ada dulu ya.","sistem")}}
+ if(!simpan)return null;
+ manifes=simpan.manifes;
+ otak=VellaKata.buat(await bukaBlob(simpan.blob));
+ return {online:!!m}}
+/* keadaan ramping bersama: ingatan + antrean kalimat, bukan bobot */
+function cadanganKeadaan(){try{localStorage.setItem("vella-keadaan-kata",
+ JSON.stringify({seq:seq,ts:Date.now(),oleh:"Kamu",ingatan:ingatan,kalimatBaru:kalimatBaru}))}catch(e){}}
+function gabungKe(d){(d.ingatan||[]).forEach(function(x){if(ingatan.indexOf(x)<0)ingatan.push(x)});
+ (d.kalimatBaru||[]).forEach(function(x){if(kalimatBaru.indexOf(x)<0)kalimatBaru.push(x)});
+ seq=Math.max(seq,d.seq||0)}
+function simpanKeadaan(){
+ cadanganKeadaan();
+ return ambil(SKODE).catch(function(){return null}).then(function(lama){
+  if(lama)gabungKe(lama);
+  var d={seq:++seq,ts:Date.now(),oleh:"Kamu",ingatan:ingatan,kalimatBaru:kalimatBaru};
+  cadanganKeadaan();
+  return kirim(SKODE,d).then(function(){belumTersimpan("keadaan",false);return d},
+   function(e){belumTersimpan("keadaan",true);throw e})})}
+async function muatKeadaan(){
+ var d=null,sambung=true;
+ try{d=await ambil(SKODE);
+  if(!d){var lama=await ambil(KODE); /* migrasi ingatan otak huruf lama */
+   if(lama)d={seq:0,ingatan:lama.ingatan||[],kalimatBaru:[]}}}catch(e){sambung=false}
+ var c=salinanHP("vella-keadaan-kata"),tertunda=adaBelum("keadaan");
+ if(d){gabungKe(d);if(tertunda&&c)gabungKe(c);cadanganKeadaan();
+  if(tertunda||!d.seq)simpanKeadaan().catch(function(){})}
+ else if(c)gabungKe(c);
+ else{var b=await otakBawaan();if(b&&b.keadaan)gabungKe(b.keadaan)}
+ return sambung}
 function refresh(){
- $("stSteps").textContent=fmt(steps);$("stLoss").textContent=lastLoss===null?"—":lastLoss.toFixed(2);
- $("stChars").textContent=fmt($("corpus").value.split("\n").filter(function(x){return x.trim()}).length);
- $("status").textContent=siap?(keadaan+" · "+fmt(steps)+" langkah"+(lastLoss!==null?" · rugi "+lastLoss.toFixed(2):"")):"menyambung…";
+ if(manifes){$("stSteps").textContent=fmt(manifes.langkah);
+  $("stLoss").textContent=Number(manifes.rugi).toFixed(2);
+  $("stKata").textContent=fmt(manifes.kata);
+  $("brainInfo").textContent="Otak "+manifes.versi+" ("+manifes.tanggal+"): transformer per kata, "+
+   (otak?otak.info.layers+" lapis, lebar "+otak.info.d+", ":"")+"±"+fmt(manifes.param)+
+   " angka, dilatih dari "+fmt(manifes.contoh)+" contoh di komputer Lyli.";
+  $("unduhInfo").textContent="Otaknya "+ukuranCantik(manifes.ukuran)+
+   ", sudah tinggal di HP ini. Offline tetap bisa ngobrol; otak baru cuma diunduh kalau Lyli menerbitkan versi berikutnya."}
+ $("status").textContent=siap?(keadaan+" · otak "+manifes.versi+" · rugi "+Number(manifes.rugi).toFixed(2)):"menyambung…";
  $("ingatanList").textContent=ingatan.length?ingatan.map(function(x){return "• "+x}).join("\n"):"Belum ada catatan. Ketik di chat: ingat: …";
  $("ingatanList").style.whiteSpace="pre-wrap";
- if(otak)$("brainInfo").textContent="Transformer: "+otak.cfg.layers+" lapis, lebar "+otak.cfg.d+", "+otak.cfg.heads+
-  " kepala perhatian, ingat "+otak.cfg.ctx+" huruf, ±"+fmt(Object.values(otak.p).reduce(function(s,x){return s+x.d.length},0))+" angka. AI gede angkanya miliaran — Vella mungil.";
- var c=$("chart"),g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);
- if(lossHist.length<2)return;
- var max=Math.max.apply(null,lossHist)*1.1,min=Math.min.apply(null,lossHist)*.85;
- g.strokeStyle="#3b2d63";for(var q=1;q<4;q++){g.beginPath();g.moveTo(0,c.height*q/4);g.lineTo(c.width,c.height*q/4);g.stroke()}
- var grad=g.createLinearGradient(0,0,c.width,0);grad.addColorStop(0,"#ff8fc7");grad.addColorStop(1,"#8be9c8");
- g.strokeStyle=grad;g.lineWidth=4;g.lineJoin="round";g.beginPath();
- lossHist.forEach(function(l,i){var x=16+i/(lossHist.length-1)*(c.width-32),y=c.height-16-((l-min)/Math.max(max-min,.01))*(c.height-32);
-  i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}
+ $("antreInfo").textContent=kalimatBaru.length?
+  kalimatBaru.length+" kalimat lagi antre dilatih Lyli.":"Antreannya kosong."}
 function pesan(teks,siapa){var d=document.createElement("div");
  if(siapa==="sistem"){d.className="sistem";d.textContent=teks}
  else{d.className="baris"+(siapa==="aku"?" aku":"");
@@ -244,81 +295,37 @@ function jawabDariIngatan(isi){
  var l=isi.toLowerCase();
  if(/ingat apa|ingatanmu|catatanmu/.test(l))
   return ingatan.length?"yang kuingat:\n"+ingatan.map(function(x){return "• "+x}).join("\n"):"catatanku masih kosong. ketik: ingat: …";
- var kata=l.split(/[^a-z]+/).filter(function(x){return x.length>3});
+ var umum=" kamu siapa ingat yang sudah tidak dimana kapan gimana kenapa punya dong vella sekarang lagi ";
+ var kata=l.split(/[^a-z]+/).filter(function(x){return x.length>3&&umum.indexOf(" "+x+" ")<0});
  var cocok=ingatan.filter(function(n){return kata.some(function(k){return n.toLowerCase().indexOf(k)>=0})});
  return cocok.length&&/\?|apa|siapa|kapan|ingat/.test(l)?"di catatanku: "+cocok.join("; "):null}
 function balas(isi){
  reaksi("sibuk");
  var d=pesan("","vella");d.querySelector(".gelembung").innerHTML='<span class="titik"><i></i><i></i><i></i></span>';
  setTimeout(function(){
-  var jawab=jawabDariIngatan(isi);
-  if(!jawab){var mentah=otak.ngomong(isi+"\n",220,parseFloat($("temp").value)||.8);
-   var baris=mentah.split("\n").map(function(x){return x.trim()}).filter(function(x){return x.length>1});
-   jawab=baris.slice(0,3).join("\n")||"…"}
+  var jawab=jawabDariIngatan(isi)||otak.jawab(isi,{suhu:parseFloat($("temp").value)})||"…";
   d.querySelector(".gelembung").textContent=jawab;$("chat").scrollTop=1e9;reaksi("diam");
- },400+Math.random()*450)}
+ },350+Math.random()*400)}
 function kirimChat(){var isi=$("isi").value.trim();if(!isi||!siap)return;$("isi").value="";
  pesan(isi,"aku");reaksi("diam");
  var m=isi.match(/^ingat[: ]+(.+)/i);
  if(m){if(ingatan.indexOf(m[1])<0)ingatan.push(m[1]);refresh();
-  simpanOnline().then(function(){pesan("sudah kucatat 🧠 "+m[1],"vella")})
+  simpanKeadaan().then(function(){pesan("sudah kucatat 🧠 "+m[1],"vella")})
   .catch(function(){pesan("kucatat di HP ini dulu ya, sinyalnya susah","vella")});return}
- if($("belajarChat").checked){var l=isi.toLowerCase(),c=$("corpus");
-  if(c.value.split("\n").indexOf(l)<0){c.value+=(c.value.endsWith("\n")?"":"\n")+l+"\n";otak.syncVocab(c.value);
-   cadangan(keData());belumTersimpan("kata",true);refresh()}}
  balas(isi)}
 $("kirimBtn").onclick=kirimChat;
 $("isi").addEventListener("keydown",function(e){if(e.key==="Enter")kirimChat()});
 $("temp").oninput=function(){$("tempVal").textContent=$("temp").value};
-async function runTraining(total){
- if(training||!siap)return;otak.syncVocab($("corpus").value);
- var data=otak.encode($("corpus").value);
- if(data.length<20){$("log").textContent="Contohnya kependekan.";return}
- training=true;stopFlag=false;reaksi("sibuk");
- $("trainBtn").disabled=$("trainForeverBtn").disabled=$("latihCepat").disabled=true;$("stopBtn").disabled=false;
- var done=0,smooth=lastLoss;
- while(!stopFlag&&(total===Infinity||done<total)){
-  var t0=Date.now();
-  while(Date.now()-t0<50&&(total===Infinity||done<total)&&!stopFlag){
-   var l=otak.latihLangkah(data,.003);smooth=smooth===null?l:smooth*.95+l*.05;steps++;done++}
-  lastLoss=smooth;if(firstLoss===null)firstLoss=smooth;
-  lossHist.push(smooth);if(lossHist.length>400)lossHist.shift();
-  $("log").textContent="Vella belajar… "+fmt(steps)+" langkah · rugi "+smooth.toFixed(3);
-  refresh();$("status").textContent="lagi belajar… rugi "+smooth.toFixed(2);
-  await new Promise(function(r){setTimeout(r,0)})}
- training=false;reaksi("diam");
- $("trainBtn").disabled=$("trainForeverBtn").disabled=$("latihCepat").disabled=false;$("stopBtn").disabled=true;
- $("log").textContent="Beres "+fmt(done)+" langkah, menyimpan bersama…";
- try{await simpanOnline();$("log").textContent="Beres! Total "+fmt(steps)+" langkah, rugi "+lastLoss.toFixed(3)+". Tersimpan bersama ✓";
-  pesan("Vella baru belajar "+fmt(done)+" langkah · rugi "+lastLoss.toFixed(2),"sistem")}
- catch(e){$("log").textContent="Belajarnya beres di HP ini, tapi BELUM masuk otak bersama (jaringan). Jangan hapus aplikasi; buka lagi pas ada jaringan, kalimat dan catatanmu kugabungkan sendiri."}
- refresh()}
-$("trainBtn").onclick=$("latihCepat").onclick=function(){runTraining(Math.max(1,parseInt($("stepsIn").value)||300))};
-$("trainForeverBtn").onclick=function(){runTraining(Infinity)};
-$("stopBtn").onclick=function(){stopFlag=true};
-$("saveBtn").onclick=function(){otak.syncVocab($("corpus").value);simpanOnline().then(function(){
- $("saveInfo").textContent="Tersimpan bersama ✓ "+new Date().toLocaleTimeString("id-ID");refresh()})
- .catch(function(e){$("saveInfo").textContent="Gagal: "+e.message})};
-var resizeArmed=false;
-$("resizeBtn").onclick=function(){var btn=this;
- if(!resizeArmed){resizeArmed=true;btn.textContent="Yakin? Belajar ulang — pencet sekali lagi";
-  setTimeout(function(){resizeArmed=false;btn.textContent="Ubah ukuran otak"},4000);return}
- resizeArmed=false;btn.textContent="Ubah ukuran otak";
- var d=Math.max(8,parseInt($("dIn").value)||32),h=Math.max(1,parseInt($("headsIn").value)||4);
- while(d%h)h--;
- var cfg={ctx:Math.max(4,parseInt($("ctxIn").value)||24),d:d,heads:h,
-  layers:Math.max(1,parseInt($("layersIn").value)||2),mlp:d*2};
- var vocab=[...new Set(($("corpus").value+"\n").split(""))].sort();
- otak=new VellaOtak(cfg,vocab);steps=0;lastLoss=firstLoss=null;lossHist=[];refresh();
- simpanOnline().catch(function(e){$("log").textContent="Gagal simpan: "+e.message});
- $("log").textContent="Otak baru: "+cfg.layers+" lapis, lebar "+d+". Latih dia lagi ya."};
-var resetArmed=false;
-$("resetBtn").onclick=function(){var btn=this;
- if(!resetArmed){resetArmed=true;btn.textContent="Yakin hapus ingatan kata? Pencet sekali lagi";
-  setTimeout(function(){resetArmed=false;btn.textContent="Hapus ingatan kata, mulai nol"},4000);return}
- resetArmed=false;btn.textContent="Hapus ingatan kata, mulai nol";
- otak=new VellaOtak(otak.cfg,otak.vocab);steps=0;lastLoss=firstLoss=null;lossHist=[];refresh();
- simpanOnline().catch(function(){});pesan("Ingatan kata Vella dimulai dari nol","sistem")};
+$("antreBtn").onclick=function(){
+ var baris=$("kalimatBaruIn").value.split("\n").map(function(x){return x.trim()})
+  .filter(Boolean),baru=0;
+ baris.forEach(function(x){if(kalimatBaru.indexOf(x)<0){kalimatBaru.push(x);baru++}});
+ if(!baru){$("antreInfo").textContent="Tulis kalimatnya dulu ya.";return}
+ $("kalimatBaruIn").value="";refresh();
+ simpanKeadaan().then(function(){$("antreInfo").textContent=
+   baru+" kalimat masuk antrean ✓ Total "+kalimatBaru.length+" menunggu dilatih Lyli di komputernya."})
+ .catch(function(){$("antreInfo").textContent=
+   "Tersimpan di HP ini dulu ("+kalimatBaru.length+" antre); nanti ada jaringan kukirim sendiri."})};
 function tunjuk(apa){
  $("halChat").style.display=apa==="chat"?"flex":"none";
  $("halGambar").classList.toggle("buka",apa==="gambar");
@@ -329,40 +336,22 @@ function tunjuk(apa){
 $("tabChat").onclick=function(){tunjuk("chat")};
 $("tabGambar").onclick=function(){tunjuk("gambar")};
 $("aturBtn").onclick=function(){tunjuk($("halAtur").classList.contains("buka")?"chat":"atur")};
-function sapa(){pesan("halo! aku vella ✨ transformer kecil yang kalian latih berdua. ketik sesuatu, atau suruh aku ingat: ingat: …","vella")}
 async function muat(){
- var d=null,sambung=true;
- try{d=await ambil(KODE)}catch(e){sambung=false}
- var c=salinanHP("vella-kata"),tertunda=adaBelum("kata");
- if(sambung&&d){
-  keadaan="online";
-  var gabung=false;
-  if(tertunda&&c){ /* latihan offline: kalimat + catatan digabung, jangan hilang diam-diam */
-   var baris=(d.corpus||"").split("\n").filter(function(x){return x.trim()});
-   (c.corpus||"").split("\n").forEach(function(x){if(x.trim()&&baris.indexOf(x)<0){baris.push(x);gabung=true}});
-   d.corpus=baris.join("\n")+"\n";
-   d.ingatan=d.ingatan||[];(c.ingatan||[]).forEach(function(x){if(d.ingatan.indexOf(x)<0){d.ingatan.push(x);gabung=true}})}
-  dariData(d);cadangan(d);refresh();sapa();
-  if(d.oleh)pesan("Terakhir dilatih: "+d.oleh+" · "+fmt(steps)+" langkah","sistem");
-  if(tertunda)simpanOnline().then(function(){refresh();
-    pesan(gabung?"Kalimat dan catatan dari latihan offline-mu sudah kugabungkan ke otak bersama ✓ Langkah latih offline-nya sendiri tidak ikut, jadi biar latihan otomatis yang memoles lagi ya."
-                :"Latihan offline-mu sudah kuperiksa; tidak ada kalimat baru, otak bersama yang dipakai.","sistem")})
-   .catch(function(){});
-  return}
- var b=await otakBawaan(),bawaan=b?b.kata:null;
- /* offline / server kosong: salinan HP vs otak bawaan APK, yang lebih baru menang;
-    kalau ada latihan offline yang belum tersimpan, salinan HP selalu menang */
- var pakai=null,sumber="";
- if(c&&(!bawaan||tertunda||(c.ts||0)>=(bawaan.ts||0))){pakai=c;sumber="cadangan HP ini, salinan "+tanggalCantik(c.ts)}
- else if(bawaan){pakai=bawaan;sumber="otak bawaan aplikasi, salinan "+tanggalCantik(b.diambil)}
- if(!pakai){$("status").textContent=sambung?"otaknya belum ada":"gagal menyambung, coba muat ulang";
-  if(sambung)pesan("Otak Vella belum ketemu. Bilang Lyli ya.","sistem");return}
- keadaan=sambung?"online":"offline";
- dariData(pakai);cadangan(pakai);refresh();
- if(sambung){simpanOnline().catch(function(){});
-  pesan("Otak Vella dipulihkan dari "+sumber,"sistem");sapa()}
- else{pesan("jaringannya lagi ilang, tapi aku tetap di sini 🤍 aku pakai "+sumber+". ngobrol aja kayak biasa ya","vella");
-  if(tertunda)pesan("Ada latihan offline yang belum masuk otak bersama. Nanti pas jaringan balik, buka aku lagi ya.","sistem")}}
+ $("status").textContent="memuat otak Vella…";
+ var hasil=null;
+ try{hasil=await muatOtak()}catch(e){
+  $("status").textContent="otaknya belum bisa dimuat";
+  pesan("Otak Vella gagal dimuat ("+e.message+"). Pertama kali butuh jaringan buat unduh otaknya ±2,3 MB; coba lagi pas sinyal bagus ya.","sistem");return}
+ if(!hasil){$("status").textContent="otaknya belum ada di HP ini";
+  pesan("Pertama kali Vella butuh jaringan buat unduh otaknya ±2,3 MB. Sesudah itu offline bisa.","sistem");return}
+ var sambung=await muatKeadaan();
+ keadaan=(hasil.online&&sambung)?"online":"offline";
+ siap=true;refresh();
+ if(keadaan==="online")
+  pesan("halo! aku vella ✨ sekarang aku sudah bisa ngobrol beneran. tanya aku sesuatu dong, atau suruh aku ingat: ingat: …","vella");
+ else pesan("jaringannya lagi ilang, tapi aku tetap di sini 🤍 otakku sudah tinggal di HP ini, ngobrol aja kayak biasa ya","vella");
+ if(adaBelum("keadaan")&&keadaan!=="online")
+  pesan("Ada catatan atau kalimat antrean yang belum terkirim. Nanti pas jaringan balik, buka aku lagi ya.","sistem")}
 
 /* ===== otak gambar: autoencoder kecil 16x16 (belajar beneran dari contoh) ===== */
 var N=768,GH=32,GZ=8,gSiap=false,gP=null,gImgs=[],gSteps=0,gLoss=null,gSeq=0,gAdam=null,gSibuk=false;
@@ -508,7 +497,7 @@ function byteDari(h){var a=new Uint8Array(h.length/2);for(var i=0;i<a.length;i++
 async function cekDk(dk){var e=new TextEncoder(),gabung=new Uint8Array(dk.length+4);
  gabung.set(dk);gabung.set(e.encode("|cek"),dk.length);
  return hexDari(await crypto.subtle.digest("SHA-256",gabung)).slice(0,32)===CEK}
-function bukaDengan(dk){DK=dk;KODE="vella-"+hexDari(dk).slice(0,28);GKODE=KODE+"-gambar";
+function bukaDengan(dk){DK=dk;KODE="vella-"+hexDari(dk).slice(0,28);GKODE=KODE+"-gambar";SKODE=KODE+"-keadaan-kata";
  try{localStorage.setItem("vella-kunci-v1",hexDari(dk))}catch(e){}
  $("kunciLayar").style.display="none";muat()}
 async function cobaMasuk(){
