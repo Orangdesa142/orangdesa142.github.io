@@ -249,7 +249,19 @@ async function muatOtak(){
 /* keadaan ramping bersama: ingatan + antrean kalimat, bukan bobot */
 function cadanganKeadaan(){try{localStorage.setItem("vella-keadaan-kata",
  JSON.stringify({seq:seq,ts:Date.now(),oleh:"Kamu",ingatan:ingatan,kalimatBaru:kalimatBaru}))}catch(e){}}
-function gabungKe(d){(d.ingatan||[]).forEach(function(x){if(ingatan.indexOf(x)<0)ingatan.push(x)});
+/* Catatan awal Vella sempat menyebut papahnya "sayang" (panggilan Lyli
+   ke papahnya, bukan nama buat Vella). Rapikan dua catatan lama itu di
+   setiap gabungan, supaya cadangan HP/APK lama tidak mengembalikannya.
+   Catatan lain, termasuk yang ditulis keluarga sesudah ini, tidak disentuh. */
+var catatanBerubah=false;
+function rapikanCatatan(x){var l=String(x).trim().toLowerCase().replace(/\s+/g," ");
+ if(l==="lyli dan sayang yang melatih aku berdua"){catatanBerubah=true;
+  return "papah dan mami yang melatih aku berdua"}
+ if(l==="sayang sama dengan papa"||l==="sayang sama dengan papah"){catatanBerubah=true;
+  return "mamiku lyli, dan papah itu papahku"}
+ return x}
+function gabungKe(d){(d.ingatan||[]).forEach(function(x){x=rapikanCatatan(x);
+  if(ingatan.indexOf(x)<0)ingatan.push(x)});
  (d.kalimatBaru||[]).forEach(function(x){if(kalimatBaru.indexOf(x)<0)kalimatBaru.push(x)});
  seq=Math.max(seq,d.seq||0)}
 function simpanKeadaan(){
@@ -267,9 +279,9 @@ async function muatKeadaan(){
    if(lama)d={seq:0,ingatan:lama.ingatan||[],kalimatBaru:[]}}}catch(e){sambung=false}
  var c=salinanHP("vella-keadaan-kata"),tertunda=adaBelum("keadaan");
  if(d){gabungKe(d);if(tertunda&&c)gabungKe(c);cadanganKeadaan();
-  if(tertunda||!d.seq)simpanKeadaan().catch(function(){})}
- else if(c)gabungKe(c);
- else{var b=await otakBawaan();if(b&&b.keadaan)gabungKe(b.keadaan)}
+  if(tertunda||!d.seq||catatanBerubah)simpanKeadaan().catch(function(){})}
+ else if(c){gabungKe(c);cadanganKeadaan()}
+ else{var b=await otakBawaan();if(b&&b.keadaan){gabungKe(b.keadaan);cadanganKeadaan()}}
  return sambung}
 function refresh(){
  if(manifes){$("stSteps").textContent=fmt(manifes.langkah);
@@ -298,7 +310,8 @@ function jawabDariIngatan(isi){
  var umum=" kamu siapa ingat yang sudah tidak dimana kapan gimana kenapa punya dong vella sekarang lagi ";
  var kata=l.split(/[^a-z]+/).filter(function(x){return x.length>3&&umum.indexOf(" "+x+" ")<0});
  var cocok=ingatan.filter(function(n){return kata.some(function(k){return n.toLowerCase().indexOf(k)>=0})});
- return cocok.length&&/\?|apa|siapa|kapan|ingat/.test(l)?"di catatanku: "+cocok.join("; "):null}
+ /* batas kata: "papa" jangan terbaca sebagai kata tanya "apa" */
+ return cocok.length&&/(\?|\bapa\b|\bsiapa\b|\bkapan\b|\bingat\b)/.test(l)?"di catatanku: "+cocok.join("; "):null}
 function balas(isi){
  reaksi("sibuk");
  var d=pesan("","vella");d.querySelector(".gelembung").innerHTML='<span class="titik"><i></i><i></i><i></i></span>';
