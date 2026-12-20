@@ -38,7 +38,48 @@
     buat: "buat", bwt: "buat", dr: "dari", ke: "ke", di: "di",
     bangun: "bangun", ngantuk: "ngantuk", kantuk: "ngantuk",
     mengantuk: "mengantuk", hehehe: "hehe", haha: "hehe", wkwk: "hehe",
-    wah: "wah", weh: "eh", hey: "hei", haii: "hai", halow: "halo"
+    wah: "wah", weh: "eh", hey: "hei", haii: "hai", halow: "halo",
+    // kelas 2: singkatan/typo/slang chat sehari-hari -> kata yang dia kenal
+    ywd: "yaudah", ywdh: "yaudah", yauda: "yaudah", ydh: "yaudah",
+    lo: "lu", elo: "lu", gua: "gue", gw: "gue", gwe: "gue",
+    kid: "kids", bocil: "cil", braw: "bro", brow: "bro",
+    gaes: "guys", gais: "guys", damn: "wah", anjay: "wah",
+    wkwkwk: "hehe", wkwkwkwk: "hehe", hahaha: "hehe", xixi: "hehe",
+    lol: "hehe", mantul: "mantap", mntap: "mantap", kren: "keren",
+    jlek: "jelek", cntik: "cantik", gnteng: "ganteng", lcu: "lucu",
+    snyal: "sinyal", kwota: "kuota", quota: "kuota", lmot: "lemot",
+    batre: "baterai", batrai: "baterai", casan: "cas", charger: "cas",
+    hape: "hp", handphone: "hp", ponsel: "hp",
+    donlot: "unduh", donlod: "download", aplod: "upload", uplod: "upload",
+    simpen: "simpan", nyimpen: "simpan", simpanin: "simpan",
+    hpus: "hapus", krim: "kirim", kirimin: "kirim", bntr: "bentar",
+    sbntar: "sebentar", gaskeun: "gas", gasken: "gas", sip: "siap",
+    kelar: "selesai", done: "selesai", papji: "pubg", pabji: "pubg",
+    rebah: "rebahan", cpek: "capek", lpr: "lapar", ngntuk: "ngantuk",
+    psing: "pusing", males: "malas", mls: "malas", bngung: "bingung",
+    gmpang: "gampang", srius: "serius", bneran: "beneran",
+    becanda: "bercanda", canda: "bercanda", boong: "bohong",
+    trserah: "terserah", santuy: "santai", chill: "santai",
+    mslah: "masalah", ngbut: "ngebut", vela: "vella", fella: "vella",
+    pah: "papah", iye: "iya", yoi: "iya", kagak: "gak", kaga: "gak",
+    ndak: "gak", belom: "belum", blom: "belum", skrng: "sekarang",
+    nnt: "nanti", bsok: "besok", kmarin: "kemarin", kemaren: "kemarin",
+    gmna: "gimana", knpa: "kenapa", apaan: "apa", brp: "berapa",
+    brapa: "berapa", mna: "mana", soalnya: "karena", tpi: "tapi",
+    trs: "terus", abis: "habis", jngan: "jangan", blh: "boleh",
+    bole: "boleh", mw: "mau", mo: "mau", pngen: "pengen", pgn: "pengen",
+    syang: "sayang", kngen: "kangen", mkn: "makan", tdr: "tidur",
+    bljr: "belajar", krja: "kerja", skolah: "sekolah", rmh: "rumah",
+    kmpung: "kampung", ujan: "hujan", duit: "uang", cuan: "uang",
+    leptop: "laptop", web: "website", situs: "website",
+    onlen: "online", oflen: "offline", inet: "internet", wipi: "wifi",
+    poto: "foto", fhoto: "foto", vidio: "video", pidio: "video",
+    music: "musik", cet: "chat", chatting: "chat", apk: "aplikasi",
+    app: "aplikasi", gem: "game", games: "game", sambel: "sambal",
+    hrg: "harga", grtis: "gratis", orderan: "pesanan", order: "pesanan",
+    coding: "ngoding", english: "inggris", sori: "sorry", plis: "please",
+    ngerti: "mengerti", maen: "main", bngt: "banget", skali: "sekali",
+    emng: "emang", jual: "jualan", bener2: "beneran"
   };
   var ANGKA = ["nol","satu","dua","tiga","empat","lima","enam","tujuh",
                "delapan","sembilan","sepuluh"];
@@ -82,10 +123,15 @@
       }
       if (ALIAS[w] && id[ALIAS[w]] !== undefined) w = ALIAS[w];
       if (id[w] !== undefined) return id[w];
+      var pangkal = w.replace(/(nya|ku|mu|lah|kah|deh)$/, "");
       var coba = [
         w.replace(/(.)\1+/g, "$1"),                       // halooo -> halo
-        w.replace(/(nya|ku|mu|lah|kah)$/, ""),            // bukunya -> buku
-        w.replace(/(nya|ku|mu|lah|kah)$/, "").replace(/(.)\1+/g, "$1")
+        pangkal,                                           // bukunya -> buku
+        pangkal.replace(/(.)\1+/g, "$1"),
+        pangkal.replace(/(in|kan|an)$/, ""),               // simpanin -> simpan
+        pangkal.replace(/^(di|ke|se)/, ""),                // disimpan -> simpan
+        pangkal.replace(/^(di|ke|se)/, "").replace(/(in|kan|an)$/, ""),
+        pangkal.replace(/^nge/, ""), pangkal.replace(/^me/, "")
       ];
       for (var i = 0; i < coba.length; i++) {
         var c = ALIAS[coba[i]] || coba[i];
@@ -96,6 +142,7 @@
 
     function tokenize(teks) {
       return String(teks || "").toLowerCase()
+        .replace(/([\p{L}]+)2(?![\p{L}\p{N}])/gu, "$1 $1")
         .replace(/[^\p{L}\p{N}\s]/gu, " ")
         .split(/\s+/).filter(Boolean).map(kataKeId);
     }
