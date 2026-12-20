@@ -43,7 +43,7 @@ button.on{background:#8a4666;border-color:#c98aa4;color:#fff}
 <button data-eks="sedih">Sedih</button><button data-eks="manja">Manja</button>
 <button data-eks="usil">Usil</button><button id="bTutupEks">Tutup</button></div>
 <div id="aksi" class="ui"><button id="bEks">Ekspresi</button><button id="bLambai">Melambai</button><button id="bNgobrol">Ngobrol</button></div>
-<div id="tanganUi" class="ui"><div>TANGAN</div><button id="bTanganLambai" data-t="lambai">Lambai</button><button id="bGenggam" data-t="genggam">Genggam</button><button id="bTunjuk" data-t="tunjuk">Tunjuk</button><button id="bSembunyi">Sembunyi</button></div>
+<div id="tanganUi" class="ui"><div>TANGAN</div><button id="bTanganLambai" data-t="lambai">Lambai</button><button id="bLihat" data-t="lihat">Lihat Tangan</button><button id="bGenggam" data-t="genggam">Genggam</button><button id="bTunjuk" data-t="tunjuk">Tunjuk</button><button id="bSembunyi">Sembunyi</button></div>
 <div id="muat"><b>Rumah Kita</b><div>Lyli lagi menyalakan lampu&hellip;</div></div>
 <script>
 // Lyli: karakter MPFB2 53 tulang, animasi prosedural di penampil (CPU skinning).
@@ -1740,24 +1740,40 @@ const TANGAN_KULIT="data:image/webp;base64,UklGRrIRAABXRUJQVlA4IKYRAAAwvwCdASoAA
 // sampai jari: lowerarm, hand, dan 3 ruas x 5 jari (thumb/index/middle/
 // ring/pinky), skinning bobot asli dari MPFB di CPU. Ruang tangan:
 // pergelangan di titik nol, jari -Z, punggung tangan +Y, jempol -X.
-// URL cek: ?tangan=diam|lambai|genggam|buka|tunjuk|sembunyi
+// v3 DUA lengan+tangan. URL cek: ?tangan=diam|lambai|lihat|genggam|buka|tunjuk|sembunyi
 const TJ=(Q.get('tj')||'-88,0,6,26,22').split(',').map(Number);
 let TGN=null, tanganState='diam', tanganSampai=0, tanganTurun=false;
 const TPOSE={
- // x,y,z pergelangan di ruang kamera; rx,ry,rz arah lengan; wt tekuk
- // pergelangan, wd deviasi; f0..f4 tekukan jempol..kelingking 0-1;
- // sp rentangan jari; lm amplitudo lambaian
- diam:   {x:.235,y:-.12,z:-.50, rx:33,ry:10,rz:-10,wt:17,wd:0,sp:.15,lm:0,
-          f0:.18,f1:.16,f2:.20,f3:.24,f4:.30},
- lambai: {x:.305,y:-.075,z:-.52, rx:80,ry:-6,rz:4,  wt:4, wd:0,sp:.85,lm:1,
+ // Pose ditulis kanonik (tangan kanan): x,y,z pergelangan di ruang kamera;
+ // rx,ry,rz arah lengan; wt tekuk pergelangan, wd deviasi; f0..f4 tekukan
+ // jempol..kelingking 0-1; sp rentangan jari; lm amplitudo lambaian.
+ // Tangan KIRI = cermin anatomis beneran dari data yang sama: geometri +
+ // tulang + skinning MPFB dicerminkan di sumbu X ruang tangan (jempol pindah
+ // sisi, jadi kiri asli, bukan dua tangan kanan), winding segitiga dibalik
+ // supaya cahaya/normal tetap benar, pose dicerminkan (x,ry,rz dibalik).
+ // Nol data tambahan di file. Patokan pengguna: dua lengan FPS Blender,
+ // lengan masuk dari kiri-kanan bawah, jari rileks melengkung alami.
+ diam:   {x:.256,y:-.145,z:-.555,rx:38,ry:13,rz:-14,wt:16,wd:0,sp:.25,lm:0,
+          f0:.16,f1:.15,f2:.19,f3:.23,f4:.28},
+ lambai: {x:.300,y:-.075,z:-.54, rx:80,ry:-6,rz:4,  wt:4, wd:0,sp:.85,lm:1,
           f0:.05,f1:.02,f2:.02,f3:.05,f4:.09},
- buka:   {x:.245,y:-.135,z:-.56,rx:62,ry:-8,rz:165,wt:6,wd:0,sp:.7,lm:0,
+ lihat:  {x:.290,y:-.055,z:-.60, rx:68,ry:16,rz:-38,wt:12,wd:0,sp:.5,lm:0,
+          f0:.15,f1:.16,f2:.19,f3:.23,f4:.27},
+ buka:   {x:.268,y:-.145,z:-.60, rx:62,ry:-8,rz:165,wt:6,wd:0,sp:.7,lm:0,
           f0:.05,f1:.02,f2:.02,f3:.05,f4:.09},
- genggam:{x:.245,y:-.135,z:-.56,rx:62,ry:-8,rz:165,wt:10,wd:0,sp:0,lm:0,
+ genggam:{x:.268,y:-.145,z:-.60, rx:62,ry:-8,rz:165,wt:10,wd:0,sp:0,lm:0,
           f0:.95,f1:1,f2:1,f3:1,f4:1},
  tunjuk: {x:.22,y:-.115,z:-.52, rx:38,ry:24,rz:20,wt:6,wd:0,sp:0,lm:0,
           f0:.7,f1:0,f2:1,f3:1,f4:1}};
-let tKini={...TPOSE.diam,turun:0}, tWaktuLalu=null, tLagX=0,tLagY=0,tYawLalu=null,tPitchLalu=null;
+// sisi +1 kanan, -1 kiri. Lambai/tunjuk kanan saja, kiri tetap rileks rendah.
+function poseSisi(nama,sisi){
+ if(sisi<0&&(nama==='lambai'||nama==='tunjuk'))nama='diam';
+ const p={...TPOSE[nama]};
+ if(sisi<0&&nama==='diam'){p.x-=.014;p.y+=.010;p.ry-=3;p.f1+=.03;p.f4+=.04;}
+ if(sisi<0&&nama==='lihat'){p.f2+=.03;p.f4+=.03;}
+ return p;}
+let tKini=[{...poseSisi('diam',1),turun:0},{...poseSisi('diam',-1),turun:0}];
+let tWaktuLalu=null, tLagX=0,tLagY=0,tYawLalu=null,tPitchLalu=null;
 function qsumbu(a,deg){const h=deg*DR/2,s=Math.sin(h);return [a[0]*s,a[1]*s,a[2]*s,Math.cos(h)];}
 function teksBaju(){
  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
@@ -1802,6 +1818,8 @@ async function muatTangan(){
    UV[i*2]=du.getUint16(i*4,true)/16384; UV[i*2+1]=du.getUint16(i*4+2,true)/16384;}
   const I=new Uint16Array(M.ni),di=dv(idx);
   for(let i=0;i<M.ni;i++)I[i]=di.getUint16(i*2,true);
+  const IK=new Uint16Array(I);   // cermin membalik winding: tukar 2 sudut
+  for(let i=0;i<M.ni;i+=3){IK[i+1]=I[i+2];IK[i+2]=I[i+1];}
   const buf=(data,el)=>{const b=gl.createBuffer();
    gl.bindBuffer(el?gl.ELEMENT_ARRAY_BUFFER:gl.ARRAY_BUFFER,b);
    gl.bufferData(el?gl.ELEMENT_ARRAY_BUFFER:gl.ARRAY_BUFFER,data,el?gl.STATIC_DRAW:gl.DYNAMIC_DRAW);return b;};
@@ -1809,8 +1827,16 @@ async function muatTangan(){
    pb:buf(new Float32Array(M.n*3)),nb:buf(new Float32Array(M.n*3)),
    ub:(()=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
      gl.bufferData(gl.ARRAY_BUFFER,UV,gl.STATIC_DRAW);return b;})(),
-   ib:buf(I,true),tex:teks[M.tex]};});
- TGN={bones:H.bones,meshes,bi:Object.fromEntries(H.bones.map((b,i)=>[b.n,i]))};
+   ib:buf(I,true),ibKiri:buf(IK,true),tex:teks[M.tex]};});
+ // tiap tangan punya buffer kulit sendiri (pose jari bisa beda), data sama
+ const salin=()=>meshes.map(m=>({...m,pos:new Float32Array(m.M.n*3),
+   nor:new Float32Array(m.M.n*3),
+   pb:(()=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m.M.n*3),gl.DYNAMIC_DRAW);return b;})(),
+   nb:(()=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m.M.n*3),gl.DYNAMIC_DRAW);return b;})()}));
+ TGN={bones:H.bones,meshes,perTangan:[meshes,salin()],
+      bi:Object.fromEntries(H.bones.map((b,i)=>[b.n,i]))};
  window.__tanganSiap=1;
  if(still&&siap)bingkai(0);
 }
@@ -1820,7 +1846,7 @@ function setTangan(nama,langsung){
  document.getElementById('bGenggam').textContent=nama==='genggam'?'Buka':'Genggam';
  document.querySelectorAll('#tanganUi button').forEach(b=>
   b.classList.toggle('on',b.dataset.t===nama||(b.dataset.t==='genggam'&&nama==='buka')));
- if(langsung)tKini={...TPOSE[nama],turun:tanganTurun?1:0};
+ if(langsung)tKini=[1,-1].map(sd=>({...poseSisi(nama,sd),turun:tanganTurun?1:0}));
  window.__tangan=nama;}
 function matriksTulangTangan(k){
  const B=TGN.bones, M=new Array(B.length), rot={};
@@ -1851,14 +1877,16 @@ function matriksTulangTangan(k){
                :tr(0,0,0);
   M[i]=b.i>=0?mul(M[b.i],lokal):lokal;}
  return M;}
+const T_CERMIN=(()=>{const o=new Float32Array(16);o[0]=-1;o[5]=o[10]=o[15]=1;return o;})();
 function gambarTangan(mvp,putar,mata){
  if(!TGN)return;
  const dt=tWaktuLalu===null?0:Math.max(0,waktu-tWaktuLalu); tWaktuLalu=waktu;
  if(tanganState==='lambai'&&dt>0&&waktu>tanganSampai)setTangan('diam');
- const tujuan={...TPOSE[tanganState],turun:tanganTurun?1:0};
  const kk=dt>0?1-Math.exp(-6.5*dt):1;
- for(const f in tujuan)tKini[f]+=(tujuan[f]-tKini[f])*kk;
- if(tKini.turun>0.985)return;
+ [1,-1].forEach((sisi,hi)=>{
+  const tujuan={...poseSisi(tanganState,sisi),turun:tanganTurun?1:0};
+  for(const f in tujuan)tKini[hi][f]+=(tujuan[f]-tKini[hi][f])*kk;});
+ if(tKini[0].turun>0.985&&tKini[1].turun>0.985)return;
  // goyang jalan + tangan tertinggal halus saat menoleh
  const cepat=Math.min(1,Math.hypot(pemain.vx,pemain.vz)/1.1);
  if(tYawLalu!==null&&dt>0){
@@ -1866,47 +1894,59 @@ function gambarTangan(mvp,putar,mata){
   tLagY=Math.max(-.04,Math.min(.04,tLagY+(pitch-tPitchLalu)*0.0010));}
  tYawLalu=yaw;tPitchLalu=pitch;
  const reda=dt>0?Math.exp(-5*dt):0; tLagX*=reda;tLagY*=reda;
- const k={...tKini};
- k.x+=tLagX+Math.sin(pemain.fase)*0.007*cepat;
- k.y+=tLagY+Math.sin(pemain.fase*2)*0.008*cepat+Math.sin(waktu*1.7)*0.0016-k.turun*0.38;
- k.rz+=Math.sin(pemain.fase)*2.2*cepat+Math.sin(waktu*7.2-0.4)*7*k.lm;
- const M=matriksTulangTangan(k);
- for(const mesh of TGN.meshes){
-  const {P,N,bn,wt,pos,nor}=mesh, n=mesh.M.n;
-  for(let i=0;i<n;i++){
-   let x=0,y=0,z=0,nx=0,ny=0,nz=0;
-   const px=P[i*3],py=P[i*3+1],pz=P[i*3+2],qx=N[i*3],qy=N[i*3+1],qz=N[i*3+2];
-   for(let j=0;j<4;j++){const w=wt[i*4+j]/255; if(!w)continue; const a=M[bn[i*4+j]];
-    x+=w*(a[0]*px+a[4]*py+a[8]*pz+a[12]); y+=w*(a[1]*px+a[5]*py+a[9]*pz+a[13]);
-    z+=w*(a[2]*px+a[6]*py+a[10]*pz+a[14]);
-    nx+=w*(a[0]*qx+a[4]*qy+a[8]*qz); ny+=w*(a[1]*qx+a[5]*qy+a[9]*qz);
-    nz+=w*(a[2]*qx+a[6]*qy+a[10]*qz);}
-   pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z; nor[i*3]=nx;nor[i*3+1]=ny;nor[i*3+2]=nz;}
-  gl.bindBuffer(gl.ARRAY_BUFFER,mesh.pb);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.DYNAMIC_DRAW);
-  gl.bindBuffer(gl.ARRAY_BUFFER,mesh.nb);gl.bufferData(gl.ARRAY_BUFFER,nor,gl.DYNAMIC_DRAW);}
  // ruang kamera -> dunia (cahaya ruangan tetap kena), depth dibersihkan
  // supaya tangan tidak tembus perabot
  const inv=new Float32Array(16); inv[15]=1;
  for(let c=0;c<3;c++)for(let r=0;r<3;r++)inv[c*4+r]=putar[r*4+c];
- const model=mul(tr(pemain.x,mata,pemain.z),
-             mul(inv,qmat(qeuler(k.rx,k.ry,k.rz),[k.x,k.y,k.z])));
  gl.clear(gl.DEPTH_BUFFER_BIT);
  gl.useProgram(pr);kirimLampu(L);
- gl.uniformMatrix4fv(L.m,false,mul(mvp,model));
- gl.uniformMatrix4fv(L.mm,false,model);
- gl.uniformMatrix4fv(L.nm,false,model);
  gl.uniform1f(L.alpha,0);
- for(const mesh of TGN.meshes){
-  gl.bindTexture(gl.TEXTURE_2D,mesh.tex);
-  const set=(loc,b,sz)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc);
-   gl.vertexAttribPointer(loc,sz,gl.FLOAT,false,0,0);};
-  set(L.p,mesh.pb,3);set(L.n,mesh.nb,3);set(L.uv,mesh.ub,2);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.ib);
-  gl.drawElements(gl.TRIANGLES,mesh.M.ni,gl.UNSIGNED_SHORT,0);}}
+ [1,-1].forEach((sisi,hi)=>{
+  if(tKini[hi].turun>0.985)return;
+  const k={...tKini[hi]};
+  // ayunan jalan berlawanan fase: kanan maju, kiri mundur, dan sebaliknya
+  const ayun=Math.sin(pemain.fase+(sisi>0?0:Math.PI))*cepat;
+  k.x+=sisi*(tLagX+Math.sin(pemain.fase)*0.004*cepat);
+  k.y+=tLagY+ayun*0.009+Math.sin(pemain.fase*2)*0.004*cepat
+      +Math.sin(waktu*1.7+(sisi>0?0:.6))*0.0016-k.turun*0.38;
+  k.z+=ayun*0.014;
+  k.rx+=ayun*4.5;
+  k.rz+=Math.sin(pemain.fase+(sisi>0?0:Math.PI))*2.0*cepat+Math.sin(waktu*7.2-0.4)*7*k.lm;
+  const M=matriksTulangTangan(k);
+  const meshes=TGN.perTangan[hi];
+  for(const mesh of meshes){
+   const {P,N,bn,wt,pos,nor}=mesh, n=mesh.M.n;
+   for(let i=0;i<n;i++){
+    let x=0,y=0,z=0,nx=0,ny=0,nz=0;
+    const px=P[i*3],py=P[i*3+1],pz=P[i*3+2],qx=N[i*3],qy=N[i*3+1],qz=N[i*3+2];
+    for(let j=0;j<4;j++){const w=wt[i*4+j]/255; if(!w)continue; const a=M[bn[i*4+j]];
+     x+=w*(a[0]*px+a[4]*py+a[8]*pz+a[12]); y+=w*(a[1]*px+a[5]*py+a[9]*pz+a[13]);
+     z+=w*(a[2]*px+a[6]*py+a[10]*pz+a[14]);
+     nx+=w*(a[0]*qx+a[4]*qy+a[8]*qz); ny+=w*(a[1]*qx+a[5]*qy+a[9]*qz);
+     nz+=w*(a[2]*qx+a[6]*qy+a[10]*qz);}
+    pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z; nor[i*3]=nx;nor[i*3+1]=ny;nor[i*3+2]=nz;}
+   gl.bindBuffer(gl.ARRAY_BUFFER,mesh.pb);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.DYNAMIC_DRAW);
+   gl.bindBuffer(gl.ARRAY_BUFFER,mesh.nb);gl.bufferData(gl.ARRAY_BUFFER,nor,gl.DYNAMIC_DRAW);}
+  let model=mul(tr(pemain.x,mata,pemain.z),
+              mul(inv,qmat(qeuler(k.rx,sisi*k.ry,sisi*k.rz),[sisi*k.x,k.y,k.z])));
+  if(sisi<0)model=mul(model,T_CERMIN);   // cermin anatomis: jempol pindah sisi
+  gl.uniformMatrix4fv(L.m,false,mul(mvp,model));
+  gl.uniformMatrix4fv(L.mm,false,model);
+  gl.uniformMatrix4fv(L.nm,false,model);
+  for(const mesh of meshes){
+   gl.bindTexture(gl.TEXTURE_2D,mesh.tex);
+   const set=(loc,b,sz)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc,sz,gl.FLOAT,false,0,0);};
+   set(L.p,mesh.pb,3);set(L.n,mesh.nb,3);set(L.uv,mesh.ub,2);
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,sisi<0?mesh.ibKiri:mesh.ib);
+   gl.drawElements(gl.TRIANGLES,mesh.M.ni,gl.UNSIGNED_SHORT,0);}});}
 document.getElementById('bTanganLambai').onclick=()=>{
  tanganTurun=false;document.getElementById('bSembunyi').textContent='Sembunyi';
  setTangan('lambai');
  if(jarakLyli()<3.6)melambai(2.6);};       // Lyli melambai balik
+document.getElementById('bLihat').onclick=()=>{
+ tanganTurun=false;document.getElementById('bSembunyi').textContent='Sembunyi';
+ setTangan(tanganState==='lihat'?'diam':'lihat');};
 document.getElementById('bGenggam').onclick=()=>{
  tanganTurun=false;document.getElementById('bSembunyi').textContent='Sembunyi';
  setTangan(tanganState==='genggam'?'buka':'genggam');};
@@ -1919,10 +1959,11 @@ document.getElementById('bSembunyi').onclick=e=>{
  e.currentTarget.classList.toggle('on',tanganTurun);};
 if(Q.get('tangan')){
  const t=Q.get('tangan');
- if(t==='sembunyi'){tanganTurun=true;tKini.turun=1;
+ if(t==='sembunyi'){tanganTurun=true;tKini.forEach(k=>k.turun=1);
   document.getElementById('bSembunyi').textContent='Muncul';}
  else if(TPOSE[t])setTangan(t,true);}
-if(Q.get('tp'))for(const p of Q.get('tp').split(',')){const[a,b]=p.split(':');
- TPOSE[tanganState][a]=+b;tKini[a]=+b;}
+if(Q.get('tp')){for(const p of Q.get('tp').split(',')){const[a,b]=p.split(':');
+  TPOSE[tanganState][a]=+b;}
+ tKini=[1,-1].map(sd=>({...poseSisi(tanganState,sd),turun:tanganTurun?1:0}));}
 muatTangan();
 </script></body></html>
