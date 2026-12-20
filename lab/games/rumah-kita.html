@@ -1740,36 +1740,46 @@ const TANGAN_KULIT="data:image/webp;base64,UklGRrIRAABXRUJQVlA4IKYRAAAwvwCdASoAA
 // sampai jari: lowerarm, hand, dan 3 ruas x 5 jari (thumb/index/middle/
 // ring/pinky), skinning bobot asli dari MPFB di CPU. Ruang tangan:
 // pergelangan di titik nol, jari -Z, punggung tangan +Y, jempol -X.
-// v3 DUA lengan+tangan. URL cek: ?tangan=diam|lambai|lihat|genggam|buka|tunjuk|sembunyi
+// v4 IK prosedural, DUA lengan+tangan. URL cek: ?tangan=diam|lambai|lihat|genggam|buka|tunjuk|sembunyi
 const TJ=(Q.get('tj')||'-88,0,6,26,22').split(',').map(Number);
 let TGN=null, tanganState='diam', tanganSampai=0, tanganTurun=false;
 const TPOSE={
- // Pose ditulis kanonik (tangan kanan): x,y,z pergelangan di ruang kamera;
- // rx,ry,rz arah lengan; wt tekuk pergelangan, wd deviasi; f0..f4 tekukan
- // jempol..kelingking 0-1; sp rentangan jari; lm amplitudo lambaian.
- // Tangan KIRI = cermin anatomis beneran dari data yang sama: geometri +
- // tulang + skinning MPFB dicerminkan di sumbu X ruang tangan (jempol pindah
- // sisi, jadi kiri asli, bukan dua tangan kanan), winding segitiga dibalik
- // supaya cahaya/normal tetap benar, pose dicerminkan (x,ry,rz dibalik).
- // Nol data tambahan di file. Patokan pengguna: dua lengan FPS Blender,
- // lengan masuk dari kiri-kanan bawah, jari rileks melengkung alami.
- diam:   {x:.256,y:-.145,z:-.555,rx:38,ry:13,rz:-14,wt:16,wd:0,sp:.25,lm:0,
-          f0:.16,f1:.15,f2:.19,f3:.23,f4:.28},
- lambai: {x:.300,y:-.075,z:-.54, rx:80,ry:-6,rz:4,  wt:4, wd:0,sp:.85,lm:1,
-          f0:.05,f1:.02,f2:.02,f3:.05,f4:.09},
- lihat:  {x:.290,y:-.055,z:-.60, rx:68,ry:16,rz:-38,wt:12,wd:0,sp:.5,lm:0,
-          f0:.15,f1:.16,f2:.19,f3:.23,f4:.27},
- buka:   {x:.268,y:-.145,z:-.60, rx:62,ry:-8,rz:165,wt:6,wd:0,sp:.7,lm:0,
-          f0:.05,f1:.02,f2:.02,f3:.05,f4:.09},
- genggam:{x:.268,y:-.145,z:-.60, rx:62,ry:-8,rz:165,wt:10,wd:0,sp:0,lm:0,
-          f0:.95,f1:1,f2:1,f3:1,f4:1},
- tunjuk: {x:.22,y:-.115,z:-.52, rx:38,ry:24,rz:20,wt:6,wd:0,sp:0,lm:0,
-          f0:.7,f1:0,f2:1,f3:1,f4:1}};
+ // v4 CARA VIDEO PATOKAN (SUPER EASY Procedural FPS Hands in Unity | Hold
+ // Anything Anywhere with IK): tangan TIDAK dipose kaku pakai sudut Euler
+ // lengan seperti v3 (itu yang bikin telapak menghadap bawah + jari cakar).
+ // Yang ditulis cuma TARGET IK prosedural per pose, persis konsep Animation
+ // Rigging Two-Bone IK di video: (x,y,z) target pergelangan, (ex,ey,ez)
+ // hint siku yang menentukan arah lengan bawah, (fx,fy,fz) arah jari dan
+ // (dx,dy,dz) arah punggung tangan = rotasi target. Solver di bawah
+ // mengarahkan lengan ke target dari hint siku, lalu pergelangan menekuk
+ // sendiri selisihnya. Gerakan (jalan/napas/lambai/tertinggal menoleh)
+ // ditambahkan ke TARGET, bukan ke tulang - "adding the motions" di video.
+ // Beda jujur: model kita cuma lengan bawah+tangan (tak ada lengan atas),
+ // jadi IK-nya satu ruas + hint, bukan dua tulang penuh Unity.
+ // Telapak diam menghadap ke DALAM (netral, jempol di atas), bukan ke bawah.
+ diam:   {x:.275,y:-.225,z:-.68, ex:.46,ey:-.58,ez:.08,
+          fx:-.10,fy:-.42,fz:-1, dx:.88,dy:.42,dz:.05, sp:0,lm:0,
+          f0:.25,f1:.34,f2:.38,f3:.42,f4:.47},
+ lambai: {x:.305,y:-.060,z:-.60, ex:.44,ey:-.52,ez:-.02,
+          fx:-.06,fy:1,fz:-.18, dx:.12,dy:.05,dz:1, sp:.5,lm:1,
+          f0:.06,f1:.05,f2:.06,f3:.09,f4:.13},
+ lihat:  {x:.32,y:-.150,z:-.68, ex:.42,ey:-.55,ez:-.02,
+          fx:-.20,fy:1,fz:-.28, dx:.82,dy:.02,dz:-.42, sp:.35,lm:0,
+          f0:.12,f1:.18,f2:.22,f3:.26,f4:.31},
+ buka:   {x:.28,y:-.130,z:-.62, ex:.42,ey:-.55,ez:-.02,
+          fx:-.14,fy:.95,fz:-.15, dx:.75,dy:.10,dz:-.65, sp:.4,lm:0,
+          f0:.08,f1:.07,f2:.09,f3:.12,f4:.16},
+ genggam:{x:.28,y:-.130,z:-.62, ex:.42,ey:-.55,ez:-.02,
+          fx:-.14,fy:.95,fz:-.15, dx:.75,dy:.10,dz:-.65, sp:0,lm:0,
+          f0:1.05,f1:.94,f2:.96,f3:.97,f4:.97},
+ tunjuk: {x:.20,y:-.150,z:-.64, ex:.40,ey:-.52,ez:.06,
+          fx:-.20,fy:.16,fz:-1, dx:.38,dy:1,dz:.05, sp:0,lm:0,
+          f0:.9,f1:.02,f2:.95,f3:.96,f4:.96}};
 // sisi +1 kanan, -1 kiri. Lambai/tunjuk kanan saja, kiri tetap rileks rendah.
 function poseSisi(nama,sisi){
  if(sisi<0&&(nama==='lambai'||nama==='tunjuk'))nama='diam';
  const p={...TPOSE[nama]};
- if(sisi<0&&nama==='diam'){p.x-=.014;p.y+=.010;p.ry-=3;p.f1+=.03;p.f4+=.04;}
+ if(sisi<0&&nama==='diam'){p.x-=.014;p.y+=.010;p.fx-=.03;p.f1+=.03;p.f4+=.04;}
  if(sisi<0&&nama==='lihat'){p.f2+=.03;p.f4+=.03;}
  return p;}
 let tKini=[{...poseSisi('diam',1),turun:0},{...poseSisi('diam',-1),turun:0}];
@@ -1848,11 +1858,24 @@ function setTangan(nama,langsung){
   b.classList.toggle('on',b.dataset.t===nama||(b.dataset.t==='genggam'&&nama==='buka')));
  if(langsung)tKini=[1,-1].map(sd=>({...poseSisi(nama,sd),turun:tanganTurun?1:0}));
  window.__tangan=nama;}
-function matriksTulangTangan(k){
- const B=TGN.bones, M=new Array(B.length), rot={};
- const ayun=Math.sin(waktu*7.2)*k.lm, ayun2=Math.sin(waktu*7.2-0.7)*k.lm;
- rot.hand=qmul(qsumbu([0,1,0],k.wd+ayun*24),
-               qsumbu(B[TGN.bi.hand].a,k.wt+ayun2*5));
+const vnorm=v=>{const l=Math.hypot(...v)||1;return v.map(n=>n/l);};
+const vsilang=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+// basis ruang tangan (jari -Z, punggung +Y) dari arah Z + petunjuk punggung
+function basisIK(z,atas){z=vnorm(z);
+ let y=vnorm(atas.map((n,i)=>n-z[i]*(atas[0]*z[0]+atas[1]*z[1]+atas[2]*z[2])));
+ const x=vsilang(y,z),o=new Float32Array(16);o[15]=1;
+ [x,y,z].forEach((v,c)=>v.forEach((n,r)=>o[c*4+r]=n));return o;}
+function transpos(m){const o=new Float32Array(16);o[15]=1;
+ for(let c=0;c<3;c++)for(let r=0;r<3;r++)o[c*4+r]=m[r*4+c];return o;}
+// SOLVER IK: lengan bawah diarahkan dari hint siku ke target pergelangan
+// (sumbu +Z lokal = ke siku), tangan mengambil rotasi target; tekukan
+// pergelangan = selisih keduanya, dihitung, bukan diketik tangan.
+function ikTangan(k){
+ const lengan=basisIK([k.ex-k.x,k.ey-k.y,k.ez-k.z],[k.dx,k.dy,k.dz]);
+ const tangan=basisIK([-k.fx,-k.fy,-k.fz],[k.dx,k.dy,k.dz]);
+ return {lengan,pergelangan:mul(transpos(lengan),tangan)};}
+function matriksTulangTangan(k,ik){
+ const B=TGN.bones, M=new Array(B.length), rot={}, rotM={hand:ik.pergelangan};
  const jari=[['thumb',k.f0,0],['index',k.f1,1],['middle',k.f2,.15],
              ['ring',k.f3,-.7],['pinky',k.f4,-1.35]];
  for(const [nama,c,sp] of jari){
@@ -1865,15 +1888,18 @@ function matriksTulangTangan(k){
    rot.thumb_03=qsumbu(B[TGN.bi.thumb_03].a,-4+J[4]*c);
   }else{
    const dalam=nama==='pinky'?1.06:nama==='ring'?1.03:1;
-   rot[nama+'_01']=qmul(qsumbu([0,1,0],sp*7.5*k.sp*(1-c)),
-                        qsumbu(B[TGN.bi[nama+'_01']].a,(-7+106*c)*dalam));
-   rot[nama+'_02']=qsumbu(B[TGN.bi[nama+'_02']].a,(-8+112*c)*dalam);
-   rot[nama+'_03']=qsumbu(B[TGN.bi[nama+'_03']].a,(-5+56*c)*dalam);
+   // ruas pangkal menekuk duluan, ujung belakangan (cascade alami):
+   // rileks c~.25 = pangkal ~20, tengah ~20, ujung ~8 derajat, bukan cakar;
+   // kepalan c~.95 = 80/104/52. Rentangan menyempit saat menekuk.
+   rot[nama+'_01']=qmul(qsumbu([0,1,0],sp*6.5*k.sp*(1-c)*(1-c)),
+                        qsumbu(B[TGN.bi[nama+'_01']].a,(-3+86*Math.pow(c,.92))*dalam));
+   rot[nama+'_02']=qsumbu(B[TGN.bi[nama+'_02']].a,(-3+110*Math.pow(c,1.18))*dalam);
+   rot[nama+'_03']=qsumbu(B[TGN.bi[nama+'_03']].a,(-2+58*Math.pow(c,1.45))*dalam);
   }}
  for(let i=0;i<B.length;i++){
-  const b=B[i], q=rot[b.n];
-  const lokal=q?mul(tr(b.h[0],b.h[1],b.h[2]),
-                    mul(qmat(q,[0,0,0]),tr(-b.h[0],-b.h[1],-b.h[2])))
+  const b=B[i], q=rot[b.n], mm=rotM[b.n];
+  const lokal=(q||mm)?mul(tr(b.h[0],b.h[1],b.h[2]),
+                    mul(mm||qmat(q,[0,0,0]),tr(-b.h[0],-b.h[1],-b.h[2])))
                :tr(0,0,0);
   M[i]=b.i>=0?mul(M[b.i],lokal):lokal;}
  return M;}
@@ -1910,9 +1936,13 @@ function gambarTangan(mvp,putar,mata){
   k.y+=tLagY+ayun*0.009+Math.sin(pemain.fase*2)*0.004*cepat
       +Math.sin(waktu*1.7+(sisi>0?0:.6))*0.0016-k.turun*0.38;
   k.z+=ayun*0.014;
-  k.rx+=ayun*4.5;
-  k.rz+=Math.sin(pemain.fase+(sisi>0?0:Math.PI))*2.0*cepat+Math.sin(waktu*7.2-0.4)*7*k.lm;
-  const M=matriksTulangTangan(k);
+  k.fy+=ayun*0.08;                       // jari ikut ayunan jalan dikit
+  // lambai = gerakan target IK: target geser + arah jari berayun,
+  // siku diam, jadi lengan+pergelangan mengikuti sendiri (cara video)
+  const lmA=Math.sin(waktu*7.2)*k.lm;
+  k.x+=lmA*0.030; k.y+=Math.abs(Math.cos(waktu*7.2))*0.008*k.lm;
+  k.fx+=Math.sin(waktu*7.2-0.55)*0.62*k.lm;
+  const ik=ikTangan(k), M=matriksTulangTangan(k,ik);
   const meshes=TGN.perTangan[hi];
   for(const mesh of meshes){
    const {P,N,bn,wt,pos,nor}=mesh, n=mesh.M.n;
@@ -1927,8 +1957,10 @@ function gambarTangan(mvp,putar,mata){
     pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z; nor[i*3]=nx;nor[i*3+1]=ny;nor[i*3+2]=nz;}
    gl.bindBuffer(gl.ARRAY_BUFFER,mesh.pb);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.DYNAMIC_DRAW);
    gl.bindBuffer(gl.ARRAY_BUFFER,mesh.nb);gl.bufferData(gl.ARRAY_BUFFER,nor,gl.DYNAMIC_DRAW);}
+  // kiri: rotasi IK dicerminkan (Mx*R*Mx), target x dibalik
+  const R=sisi>0?ik.lengan:mul(T_CERMIN,mul(ik.lengan,T_CERMIN));
   let model=mul(tr(pemain.x,mata,pemain.z),
-              mul(inv,qmat(qeuler(k.rx,sisi*k.ry,sisi*k.rz),[sisi*k.x,k.y,k.z])));
+              mul(inv,mul(tr(sisi*k.x,k.y,k.z),R)));
   if(sisi<0)model=mul(model,T_CERMIN);   // cermin anatomis: jempol pindah sisi
   gl.uniformMatrix4fv(L.m,false,mul(mvp,model));
   gl.uniformMatrix4fv(L.mm,false,model);
