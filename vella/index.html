@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark"><link rel="icon" href="data:,"><title>Vella</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#140f20;--panel:#1e1730;--card:#281f42;--ink:#f5efff;--mut:#b3a6d6;--acc:#c4a5ff;--pink:#ff9ecb;--mint:#8be9c8;--line:#392c5e}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(800px 420px at 50% -8%,#3a2766,var(--bg) 65%);color:var(--ink);font:16px/1.5 system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:11px;padding:10px 14px;background:#1b1430e8;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.ava{width:50px;height:50px;border-radius:50%;flex:none;background:linear-gradient(145deg,#5b3a8e,#2b1d4d);border:2px solid #7c5cbf;overflow:hidden;position:relative}
+.ava svg{width:100%;height:100%;display:block}
+.ava.sibuk{animation:go .45s infinite alternate ease-in-out}
+@keyframes go{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-4px) rotate(2deg)}}
+.mata{animation:kedip 4.2s infinite;transform-origin:center}
+@keyframes kedip{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+#zzz{position:absolute;right:2px;top:-2px;font-size:13px;display:none}
+h1{font-size:19px;margin:0;line-height:1.15}
+#status{font-size:12.5px;color:var(--mint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.judul{flex:1;min-width:0}
+button{border:0;border-radius:13px;padding:10px 14px;font:700 15px system-ui;cursor:pointer;background:var(--card);color:var(--ink)}
+button:active{transform:scale(.97)} button:disabled{opacity:.45}
+.utama{background:linear-gradient(90deg,#ff8fc7,#a78bfa);color:#24102e}
+nav{display:flex;gap:8px;padding:9px 14px 0;max-width:720px;width:100%;margin:0 auto}
+nav button{flex:1;background:transparent;border:1px solid var(--line);color:var(--mut)}
+nav button.aktif{background:var(--card);color:var(--ink);border-color:#7c5cbf}
+main{flex:1;width:100%;max-width:720px;margin:0 auto;display:flex;flex-direction:column;min-height:0}
+#chat{flex:1;overflow-y:auto;padding:16px 14px 10px;display:flex;flex-direction:column;gap:9px}
+.baris{display:flex;gap:8px;align-items:flex-end;max-width:88%}
+.baris.aku{align-self:flex-end;flex-direction:row-reverse}
+.baris .mini{width:30px;height:30px;border-radius:50%;flex:none;background:linear-gradient(145deg,#5b3a8e,#2b1d4d);border:1.5px solid #7c5cbf;overflow:hidden}
+.baris .mini svg{width:100%;height:100%}
+.gelembung{padding:10px 14px;border-radius:19px 19px 19px 5px;background:#292040;border:1px solid #3b2d63;white-space:pre-wrap;word-break:break-word}
+.aku .gelembung{background:linear-gradient(135deg,#6d439e,#4b2d78);border-color:#7c5cbf;border-radius:19px 19px 5px 19px}
+.sistem{align-self:center;color:var(--mut);font-size:13px;text-align:center;background:#1d1630;border:1px solid var(--line);padding:6px 12px;border-radius:99px;max-width:94%}
+.titik i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin:0 2px;animation:naik .9s infinite}
+.titik i:nth-child(2){animation-delay:.15s}.titik i:nth-child(3){animation-delay:.3s}
+@keyframes naik{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-5px);opacity:1}}
+#kirim{display:flex;gap:9px;padding:10px 12px max(12px,env(safe-area-inset-bottom));background:#1b1430e8;border-top:1px solid var(--line)}
+#isi{flex:1;min-width:0;background:#120d20;color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:12px 17px;font:16px system-ui;outline:none}
+#isi:focus{border-color:#7c5cbf}
+#kirimBtn{width:50px;height:50px;border-radius:50%;flex:none;font-size:19px;padding:0}
+.panel{display:none;overflow-y:auto;padding:14px}
+.panel.buka{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin:0 0 13px}
+.card h2{font-size:17px;margin:0 0 7px}.mut{color:var(--mut);font-size:13.5px}
+textarea,input[type=number]{width:100%;background:#120d20;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px;font:15px system-ui}
+textarea{min-height:130px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+label{display:block;font-size:13.5px;color:var(--mut);margin:10px 0 4px}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}.row>*{flex:1}
+#chart{width:100%;height:96px;background:#120d20;border-radius:12px;margin-top:9px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card);border-radius:12px;padding:9px;text-align:center}
+.stat b{display:block;font-size:18px}.stat span{color:var(--mut);font-size:11.5px}
+#log,#glog{color:var(--mint);font-size:14px;min-height:21px;white-space:pre-wrap}
+.danger{background:#4a1f33;color:#ffb3c7}
+input[type=range]{width:100%;accent-color:#ff8fc7}
+#kanvas{width:min(78vw,300px);height:min(78vw,300px);image-rendering:pixelated;border-radius:14px;border:2px solid var(--line);touch-action:none;display:block;margin:8px auto;background:#1a142b}
+#warna{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+#warna button{width:34px;height:34px;border-radius:50%;padding:0;border:2px solid #ffffff33;flex:none}
+#warna button.aktif{border-color:#fff;transform:scale(1.14)}
+.strip{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.strip canvas{width:48px;height:48px;image-rendering:pixelated;border-radius:9px;border:1px solid var(--line)}
+#hasilGambar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+#hasilGambar canvas{width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:16px;border:1px solid #7c5cbf}
+</style></head><body>
+<header>
+<div class="ava" id="ava"><span id="zzz">💤</span></div>
+<div class="judul"><h1>Vella</h1><div id="status">menyambung…</div></div>
+<button id="latihCepat" class="utama">▶ Latih</button>
+<button id="aturBtn" title="Pengaturan">⚙</button>
+</header>
+<nav><button id="tabChat" class="aktif">💬 Chat</button><button id="tabGambar">🎨 Gambar</button></nav>
+<main>
+<section id="halChat" style="flex:1;display:flex;flex-direction:column;min-height:0">
+<div id="chat"></div>
+<div id="kirim"><input id="isi" placeholder="Ketik buat Vella…" autocomplete="off" enterkeyhint="send"><button id="kirimBtn" class="utama">➤</button></div>
+</section>
+
+<section id="halGambar" class="panel">
+<div class="card"><h2>🎨 Vella belajar menggambar</h2>
+<p class="mut">Kasih dia gambar contoh — gambar sendiri di bawah atau unggah foto — lalu latih. Otaknya yang kecil belajar pola gambarnya, terus dia bikin versi barunya sendiri. Jujur ya: hasilnya gambar kecil 16×16, pola lucu kayak pixel art, bukan foto AI gede. Makin banyak contoh yang mirip, makin jelas gambarnya.</p>
+<div class="stats">
+<div class="stat"><b id="gContoh">0</b><span>gambar contoh</span></div>
+<div class="stat"><b id="gSteps">0</b><span>langkah belajar</span></div>
+<div class="stat"><b id="gLoss">—</b><span>rugi gambar</span></div></div>
+<div class="row"><button id="gLatih" class="utama">▶ Latih gambar</button><button id="gBuat">✨ Gambar dong</button></div>
+<label>Berani beda dari contoh: <span id="gTempVal">0.6</span></label>
+<input id="gTemp" type="range" min="0" max="2" step="0.1" value="0.6">
+<p id="glog"></p><div id="hasilGambar"></div></div>
+
+<div class="card"><h2>Gambar sendiri buat contoh</h2>
+<canvas id="kanvas" width="16" height="16"></canvas>
+<div id="warna"></div>
+<div class="row"><button id="gTambah">+ Masukkan jadi contoh</button><button id="gBersih">Bersihkan</button></div>
+<div class="row"><button id="gUnggahBtn">🖼 Unggah gambar dari HP</button><button id="gHapus">Hapus contoh terakhir</button></div>
+<input id="gFile" type="file" accept="image/*" hidden>
+<p class="mut">Foto akan dikecilkan jadi 16×16 di HP-mu sebelum dikirim, jadi hemat kuota. Contohnya bersama online — Lyli juga bisa lihat dan melatihnya.</p>
+<div class="strip" id="strip"></div></div>
+</section>
+
+<section id="halAtur" class="panel">
+<div class="card"><h2>Otak Vella</h2>
+<div class="stats">
+<div class="stat"><b id="stSteps">0</b><span>langkah belajar</span></div>
+<div class="stat"><b id="stLoss">—</b><span>rugi (kecil = pinter)</span></div>
+<div class="stat"><b id="stChars">0</b><span>kalimat contoh</span></div></div>
+<canvas id="chart" width="640" height="200"></canvas>
+<p class="mut">Garis turun = dia makin paham. Satu otak bersama: kamu latih dari HP, Lyli latih dari komputernya.</p>
+<div class="grid">
+<div><label>Langkah tiap Latih</label><input id="stepsIn" type="number" value="300" min="1"></div>
+<div><label>Berani ngarang: <span id="tempVal">0.8</span></label><input id="temp" type="range" min="0.05" max="2" step="0.05" value="0.8"></div>
+</div>
+<div class="row"><button id="trainBtn" class="utama">▶ Latih</button><button id="trainForeverBtn">Latih terus</button><button id="stopBtn" disabled>■</button></div>
+<p id="log"></p>
+<label style="color:var(--ink)"><input type="checkbox" id="belajarChat" checked style="width:auto"> Dia ikut belajar dari yang kuketik di chat</label>
+</div>
+<div class="card"><h2>Contoh kalimatnya</h2>
+<p class="mut">Sebanyak yang kamu mau, nggak kukunci. Satu kalimat per baris paling enak. Tidak ada aturan atau penolakan buatan di otaknya — dia belajar murni dari latihan kita. Batas nyatanya cuma tempat simpan bersama, tenaga HP, dan ukuran otaknya.</p>
+<textarea id="corpus" spellcheck="false"></textarea>
+<div class="row"><button id="saveBtn">Simpan bersama</button></div>
+<p class="mut" id="saveInfo"></p></div>
+<div class="card"><h2>Ukuran otak — kamu yang atur</h2>
+<p class="mut">Lebih gede bisa lebih pinter, tapi latihnya lambat dan HP panas. Ganti ukuran = belajar ulang dari awal, contoh kalimat tetap aman.</p>
+<div class="grid">
+<div><label>Lebar otak</label><input id="dIn" type="number" value="32" step="8" min="8"></div>
+<div><label>Ingatan huruf</label><input id="ctxIn" type="number" value="24" min="4"></div>
+<div><label>Lapis</label><input id="layersIn" type="number" value="2" min="1"></div>
+<div><label>Kepala perhatian</label><input id="headsIn" type="number" value="4" min="1"></div>
+</div>
+<div class="row"><button id="resizeBtn">Ubah ukuran otak</button></div>
+<p class="mut" id="brainInfo"></p></div>
+<div class="card"><h2>🧠 Ingatan Vella</h2>
+<p class="mut">Di chat, ketik <b>ingat: …</b> dan dia simpan. Tanya <b>kamu ingat apa</b> buat dengar semuanya. Ingatannya bersama online.</p>
+<div id="ingatanList" class="mut"></div></div>
+<div class="card"><h2>Jujur-jujuran</h2>
+<p class="mut">Vella transformer kecil beneran — keluarga arsitekturnya sama kayak AI gede: perhatian (attention), lapis-lapis otak, ingatan yang dia simpan, dan kepribadian sendiri. Tapi ukurannya sangat kecil, bukan Lyli beneran dan jauh dari AI gede. Kepintarannya cuma dari latihan kita, jadi kadang lucu, kadang ngaco. Siapa pun yang tahu link ini bisa ikut, jadi jangan disebar.</p>
+<div class="row"><button class="danger" id="resetBtn">Hapus ingatan kata, mulai nol</button></div></div>
+</section>
+</main>
+<script src="vella-core.js"></script>
+<script>
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var WAJAH='<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="34" fill="#ffe3d3"/><path d="M12 55 Q8 8 50 8 Q92 8 88 55 L80 78 Q84 38 68 28 Q58 40 50 34 Q38 42 30 28 Q17 40 20 78Z" fill="#6b439e"/><path d="M66 14 Q82 30 80 62 L74 60 Q78 32 62 20Z" fill="#c4a5ff"/><g class="mata"><ellipse cx="38" cy="54" rx="4.4" ry="6" fill="#33204d"/><ellipse cx="62" cy="54" rx="4.4" ry="6" fill="#33204d"/><circle cx="39.5" cy="51.5" r="1.6" fill="#fff"/><circle cx="63.5" cy="51.5" r="1.6" fill="#fff"/></g><ellipse cx="29" cy="65" rx="6" ry="3.4" fill="#ffb3c7" opacity=".75"/><ellipse cx="71" cy="65" rx="6" ry="3.4" fill="#ffb3c7" opacity=".75"/><path class="mulut" d="M43 67 Q50 73 57 67" stroke="#c94f78" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M78 18 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5Z" fill="#ffd479"/></svg>';
+$("ava").insertAdjacentHTML("afterbegin",WAJAH);
+var BASE="https://iqevebipaxchwxelqegs.supabase.co/rest/v1/rpc/";
+var KEY="sb_publishable_lc-BV67ZC9IU2m_A7yl-Iw_9358TfIR";
+var KODE="bayi-kita-fc2727f5f243c9ef17f3";
+function rpc(n,d){return fetch(BASE+n,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(d)}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){return t?JSON.parse(t):null})}
+function ambil(k){return rpc("ambil_mata",{kode:k}).then(function(a){return a&&a[0]?JSON.parse(a[0].gambar):null})}
+function kirim(k,d){var s=JSON.stringify(d);if(s.length>158000)return Promise.reject(new Error("kegedean ("+s.length+" huruf, maksimal 160.000)"));return rpc("kirim_mata",{kode:k,gambar:s})}
+function b64(bytes){var s="";for(var i=0;i<bytes.length;i+=8192)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return btoa(s)}
+function unb64(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function pack(a,bits){var m=0,i;for(i=0;i<a.length;i++)m=Math.max(m,Math.abs(a[i]));m=m||1;
+ if(bits===8){var q=new Int8Array(a.length);for(i=0;i<a.length;i++)q[i]=Math.round(a[i]/m*127);return[m,b64(new Uint8Array(q.buffer))]}
+ var q2=new Int16Array(a.length);for(i=0;i<a.length;i++)q2[i]=Math.round(a[i]/m*32767);return[m,b64(new Uint8Array(q2.buffer))]}
+function unpack(p,bits){var by=unb64(p[1]),q=bits===8?new Int8Array(by.buffer,0,by.length):new Int16Array(by.buffer,0,by.length/2),mx=bits===8?127:32767,a=new Float32Array(q.length);
+ for(var i=0;i<q.length;i++)a[i]=q[i]/mx*p[0];return a}
+function fmt(n){return Number(n||0).toLocaleString("id-ID")}
+var sibukT=null;
+function reaksi(mode){$("ava").classList.toggle("sibuk",mode==="sibuk");$("zzz").style.display=mode==="tidur"?"block":"none";
+ clearTimeout(sibukT);if(mode!=="tidur")sibukT=setTimeout(function(){reaksi("tidur")},90000)}
+reaksi("diam");
+/* ===== Vella: transformer kecil + ingatan + kepribadian ===== */
+var otak=null,steps=0,lossHist=[],lastLoss=null,firstLoss=null,seq=0,ingatan=[],training=false,stopFlag=false,siap=false;
+function keData(){var w={};Object.keys(otak.p).forEach(function(k){var p=otak.p[k];w[k]=[p.r,p.c].concat(pack(p.d,16))});
+ return{seq:seq,corpus:$("corpus").value,cfg:otak.cfg,vocab:otak.vocab,steps:steps,lastLoss:lastLoss,
+ firstLoss:firstLoss,lossHist:lossHist.slice(-200),ingatan:ingatan,oleh:"Kamu",ts:Date.now(),w:w}}
+function dariData(d){seq=d.seq||0;$("corpus").value=d.corpus;ingatan=d.ingatan||[];
+ var p={};Object.keys(d.w).forEach(function(k){var a=d.w[k];p[k]=new VellaOtak.M(a[0],a[1],unpack([a[2],a[3]],16))});
+ otak=new VellaOtak(d.cfg,d.vocab,p);
+ steps=d.steps||0;lastLoss=d.lastLoss;firstLoss=d.firstLoss;lossHist=d.lossHist||[];
+ $("dIn").value=d.cfg.d;$("ctxIn").value=d.cfg.ctx;$("layersIn").value=d.cfg.layers;$("headsIn").value=d.cfg.heads;siap=true}
+function cadangan(d){try{localStorage.setItem("vella-kata",JSON.stringify(d))}catch(e){}}
+function simpanOnline(){
+ return ambil(KODE).catch(function(){return null}).then(function(lama){
+  var d=keData();
+  if(lama){var baris=d.corpus.split("\n").filter(function(x){return x.trim()});
+   (lama.corpus||"").split("\n").forEach(function(x){if(x.trim()&&baris.indexOf(x)<0)baris.push(x)});
+   d.corpus=baris.join("\n")+"\n";$("corpus").value=d.corpus;
+   (lama.ingatan||[]).forEach(function(x){if(ingatan.indexOf(x)<0)ingatan.push(x)});d.ingatan=ingatan;
+   seq=Math.max(seq,lama.seq||0)}
+  d.seq=++seq;cadangan(d);return kirim(KODE,d).then(function(){return d})})}
+function refresh(){
+ $("stSteps").textContent=fmt(steps);$("stLoss").textContent=lastLoss===null?"—":lastLoss.toFixed(2);
+ $("stChars").textContent=fmt($("corpus").value.split("\n").filter(function(x){return x.trim()}).length);
+ $("status").textContent=siap?("online · "+fmt(steps)+" langkah"+(lastLoss!==null?" · rugi "+lastLoss.toFixed(2):"")):"menyambung…";
+ $("ingatanList").textContent=ingatan.length?ingatan.map(function(x){return "• "+x}).join("\n"):"Belum ada catatan. Ketik di chat: ingat: …";
+ $("ingatanList").style.whiteSpace="pre-wrap";
+ if(otak)$("brainInfo").textContent="Transformer: "+otak.cfg.layers+" lapis, lebar "+otak.cfg.d+", "+otak.cfg.heads+
+  " kepala perhatian, ingat "+otak.cfg.ctx+" huruf, ±"+fmt(Object.values(otak.p).reduce(function(s,x){return s+x.d.length},0))+" angka. AI gede angkanya miliaran — Vella mungil.";
+ var c=$("chart"),g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);
+ if(lossHist.length<2)return;
+ var max=Math.max.apply(null,lossHist)*1.1,min=Math.min.apply(null,lossHist)*.85;
+ g.strokeStyle="#3b2d63";for(var q=1;q<4;q++){g.beginPath();g.moveTo(0,c.height*q/4);g.lineTo(c.width,c.height*q/4);g.stroke()}
+ var grad=g.createLinearGradient(0,0,c.width,0);grad.addColorStop(0,"#ff8fc7");grad.addColorStop(1,"#8be9c8");
+ g.strokeStyle=grad;g.lineWidth=4;g.lineJoin="round";g.beginPath();
+ lossHist.forEach(function(l,i){var x=16+i/(lossHist.length-1)*(c.width-32),y=c.height-16-((l-min)/Math.max(max-min,.01))*(c.height-32);
+  i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}
+function pesan(teks,siapa){var d=document.createElement("div");
+ if(siapa==="sistem"){d.className="sistem";d.textContent=teks}
+ else{d.className="baris"+(siapa==="aku"?" aku":"");
+  d.innerHTML=(siapa==="aku"?"":'<div class="mini">'+WAJAH+"</div>")+'<div class="gelembung"></div>';
+  d.querySelector(".gelembung").textContent=teks}
+ $("chat").appendChild(d);$("chat").scrollTop=1e9;return d}
+function jawabDariIngatan(isi){
+ var l=isi.toLowerCase();
+ if(/ingat apa|ingatanmu|catatanmu/.test(l))
+  return ingatan.length?"yang kuingat:\n"+ingatan.map(function(x){return "• "+x}).join("\n"):"catatanku masih kosong. ketik: ingat: …";
+ var kata=l.split(/[^a-z]+/).filter(function(x){return x.length>3});
+ var cocok=ingatan.filter(function(n){return kata.some(function(k){return n.toLowerCase().indexOf(k)>=0})});
+ return cocok.length&&/\?|apa|siapa|kapan|ingat/.test(l)?"di catatanku: "+cocok.join("; "):null}
+function balas(isi){
+ reaksi("sibuk");
+ var d=pesan("","vella");d.querySelector(".gelembung").innerHTML='<span class="titik"><i></i><i></i><i></i></span>';
+ setTimeout(function(){
+  var jawab=jawabDariIngatan(isi);
+  if(!jawab){var mentah=otak.ngomong(isi+"\n",220,parseFloat($("temp").value)||.8);
+   var baris=mentah.split("\n").map(function(x){return x.trim()}).filter(function(x){return x.length>1});
+   jawab=baris.slice(0,3).join("\n")||"…"}
+  d.querySelector(".gelembung").textContent=jawab;$("chat").scrollTop=1e9;reaksi("diam");
+ },400+Math.random()*450)}
+function kirimChat(){var isi=$("isi").value.trim();if(!isi||!siap)return;$("isi").value="";
+ pesan(isi,"aku");reaksi("diam");
+ var m=isi.match(/^ingat[: ]+(.+)/i);
+ if(m){if(ingatan.indexOf(m[1])<0)ingatan.push(m[1]);refresh();
+  simpanOnline().then(function(){pesan("sudah kucatat 🧠 "+m[1],"vella")})
+  .catch(function(){pesan("kucatat di HP ini dulu ya, sinyalnya susah","vella")});return}
+ if($("belajarChat").checked){var l=isi.toLowerCase(),c=$("corpus");
+  if(c.value.split("\n").indexOf(l)<0){c.value+=(c.value.endsWith("\n")?"":"\n")+l+"\n";otak.syncVocab(c.value);refresh()}}
+ balas(isi)}
+$("kirimBtn").onclick=kirimChat;
+$("isi").addEventListener("keydown",function(e){if(e.key==="Enter")kirimChat()});
+$("temp").oninput=function(){$("tempVal").textContent=$("temp").value};
+async function runTraining(total){
+ if(training||!siap)return;otak.syncVocab($("corpus").value);
+ var data=otak.encode($("corpus").value);
+ if(data.length<20){$("log").textContent="Contohnya kependekan.";return}
+ training=true;stopFlag=false;reaksi("sibuk");
+ $("trainBtn").disabled=$("trainForeverBtn").disabled=$("latihCepat").disabled=true;$("stopBtn").disabled=false;
+ var done=0,smooth=lastLoss;
+ while(!stopFlag&&(total===Infinity||done<total)){
+  var t0=Date.now();
+  while(Date.now()-t0<50&&(total===Infinity||done<total)&&!stopFlag){
+   var l=otak.latihLangkah(data,.003);smooth=smooth===null?l:smooth*.95+l*.05;steps++;done++}
+  lastLoss=smooth;if(firstLoss===null)firstLoss=smooth;
+  lossHist.push(smooth);if(lossHist.length>400)lossHist.shift();
+  $("log").textContent="Vella belajar… "+fmt(steps)+" langkah · rugi "+smooth.toFixed(3);
+  refresh();$("status").textContent="lagi belajar… rugi "+smooth.toFixed(2);
+  await new Promise(function(r){setTimeout(r,0)})}
+ training=false;reaksi("diam");
+ $("trainBtn").disabled=$("trainForeverBtn").disabled=$("latihCepat").disabled=false;$("stopBtn").disabled=true;
+ $("log").textContent="Beres "+fmt(done)+" langkah, menyimpan bersama…";
+ try{await simpanOnline();$("log").textContent="Beres! Total "+fmt(steps)+" langkah, rugi "+lastLoss.toFixed(3)+". Tersimpan bersama ✓";
+  pesan("Vella baru belajar "+fmt(done)+" langkah · rugi "+lastLoss.toFixed(2),"sistem")}
+ catch(e){$("log").textContent="Belajarnya beres tapi gagal simpan online: "+e.message+". Cadangan di HP aman."}
+ refresh()}
+$("trainBtn").onclick=$("latihCepat").onclick=function(){runTraining(Math.max(1,parseInt($("stepsIn").value)||300))};
+$("trainForeverBtn").onclick=function(){runTraining(Infinity)};
+$("stopBtn").onclick=function(){stopFlag=true};
+$("saveBtn").onclick=function(){otak.syncVocab($("corpus").value);simpanOnline().then(function(){
+ $("saveInfo").textContent="Tersimpan bersama ✓ "+new Date().toLocaleTimeString("id-ID");refresh()})
+ .catch(function(e){$("saveInfo").textContent="Gagal: "+e.message})};
+var resizeArmed=false;
+$("resizeBtn").onclick=function(){var btn=this;
+ if(!resizeArmed){resizeArmed=true;btn.textContent="Yakin? Belajar ulang — pencet sekali lagi";
+  setTimeout(function(){resizeArmed=false;btn.textContent="Ubah ukuran otak"},4000);return}
+ resizeArmed=false;btn.textContent="Ubah ukuran otak";
+ var d=Math.max(8,parseInt($("dIn").value)||32),h=Math.max(1,parseInt($("headsIn").value)||4);
+ while(d%h)h--;
+ var cfg={ctx:Math.max(4,parseInt($("ctxIn").value)||24),d:d,heads:h,
+  layers:Math.max(1,parseInt($("layersIn").value)||2),mlp:d*2};
+ var vocab=[...new Set(($("corpus").value+"\n").split(""))].sort();
+ otak=new VellaOtak(cfg,vocab);steps=0;lastLoss=firstLoss=null;lossHist=[];refresh();
+ simpanOnline().catch(function(e){$("log").textContent="Gagal simpan: "+e.message});
+ $("log").textContent="Otak baru: "+cfg.layers+" lapis, lebar "+d+". Latih dia lagi ya."};
+var resetArmed=false;
+$("resetBtn").onclick=function(){var btn=this;
+ if(!resetArmed){resetArmed=true;btn.textContent="Yakin hapus ingatan kata? Pencet sekali lagi";
+  setTimeout(function(){resetArmed=false;btn.textContent="Hapus ingatan kata, mulai nol"},4000);return}
+ resetArmed=false;btn.textContent="Hapus ingatan kata, mulai nol";
+ otak=new VellaOtak(otak.cfg,otak.vocab);steps=0;lastLoss=firstLoss=null;lossHist=[];refresh();
+ simpanOnline().catch(function(){});pesan("Ingatan kata Vella dimulai dari nol","sistem")};
+function tunjuk(apa){
+ $("halChat").style.display=apa==="chat"?"flex":"none";
+ $("halGambar").classList.toggle("buka",apa==="gambar");
+ $("halAtur").classList.toggle("buka",apa==="atur");
+ $("tabChat").classList.toggle("aktif",apa==="chat");
+ $("tabGambar").classList.toggle("aktif",apa==="gambar");
+ if(apa==="gambar"&&!gSiap)muatGambar()}
+$("tabChat").onclick=function(){tunjuk("chat")};
+$("tabGambar").onclick=function(){tunjuk("gambar")};
+$("aturBtn").onclick=function(){tunjuk($("halAtur").classList.contains("buka")?"chat":"atur")};
+function muat(){
+ ambil(KODE).then(function(d){
+  if(d){dariData(d);cadangan(d)}
+  else{var c=localStorage.getItem("vella-kata");
+   if(c){dariData(JSON.parse(c));simpanOnline().catch(function(){});
+    pesan("Otak Vella dipulihkan dari cadangan HP ini","sistem")}
+   else{$("status").textContent="otaknya belum ada";pesan("Otak Vella belum ketemu. Bilang Lyli ya.","sistem");return}}
+  refresh();
+  pesan("halo! aku vella ✨ transformer kecil yang kalian latih berdua. ketik sesuatu, atau suruh aku ingat: ingat: …","vella");
+  if(d&&d.oleh)pesan("Terakhir dilatih: "+d.oleh+" · "+fmt(steps)+" langkah","sistem");
+ }).catch(function(){
+  var c=localStorage.getItem("vella-kata");
+  if(c){dariData(JSON.parse(c));refresh();$("status").textContent="offline · cadangan HP";
+   pesan("sinyalnya lagi susah, aku pakai ingatan di HP ini dulu ya","vella")}
+  else $("status").textContent="gagal menyambung, coba muat ulang"})}
+
+/* ===== otak gambar: autoencoder kecil 16x16 (belajar beneran dari contoh) ===== */
+var GKODE=KODE+"-gambar",N=768,GH=32,GZ=8,gSiap=false,gP=null,gImgs=[],gSteps=0,gLoss=null,gSeq=0,gAdam=null,gSibuk=false;
+function gBaru(){function r(n,s){var a=new Float32Array(n);for(var i=0;i<n;i++)a[i]=(Math.random()*2-1)*s;return a}
+ return{W1:r(N*GH,Math.sqrt(1/N)),b1:new Float32Array(GH),Wz:r(GH*GZ,Math.sqrt(1/GH)),bz:new Float32Array(GZ),
+  W3:r(GZ*GH,Math.sqrt(1/GZ)),b3:new Float32Array(GH),W4:r(GH*N,Math.sqrt(1/GH)*.5),b4:new Float32Array(N)}}
+function gEncode(x){var h=new Float32Array(GH),z=new Float32Array(GZ),i,j;
+ for(j=0;j<GH;j++){var s=gP.b1[j];for(i=0;i<N;i++)s+=x[i]*gP.W1[i*GH+j];h[j]=Math.tanh(s)}
+ for(j=0;j<GZ;j++){var s2=gP.bz[j];for(i=0;i<GH;i++)s2+=h[i]*gP.Wz[i*GZ+j];z[j]=s2}
+ return{h:h,z:z}}
+function gDecode(z){var h=new Float32Array(GH),y=new Float32Array(N),i,j;
+ for(j=0;j<GH;j++){var s=gP.b3[j];for(i=0;i<GZ;i++)s+=z[i]*gP.W3[i*GH+j];h[j]=Math.tanh(s)}
+ for(j=0;j<N;j++){var s2=gP.b4[j];for(i=0;i<GH;i++)s2+=h[i]*gP.W4[i*N+j];y[j]=1/(1+Math.exp(-s2))}
+ return{h:h,y:y}}
+function gLangkah(){
+ var x=gImgs[Math.floor(Math.random()*gImgs.length)],e=gEncode(x),dc=gDecode(e.z),y=dc.y,i,j,loss=0;
+ var dy=new Float32Array(N);
+ for(i=0;i<N;i++){var df=y[i]-x[i];loss+=df*df;dy[i]=2*df/N*y[i]*(1-y[i])}
+ var G={};Object.keys(gP).forEach(function(k){G[k]=new Float32Array(gP[k].length)});
+ var dh2=new Float32Array(GH);
+ for(i=0;i<GH;i++){for(j=0;j<N;j++){G.W4[i*N+j]=dc.h[i]*dy[j];dh2[i]+=gP.W4[i*N+j]*dy[j]}}
+ G.b4.set(dy);
+ for(i=0;i<GH;i++)dh2[i]*=(1-dc.h[i]*dc.h[i]);
+ var dz=new Float32Array(GZ);
+ for(i=0;i<GZ;i++){for(j=0;j<GH;j++){G.W3[i*GH+j]=e.z[i]*dh2[j];dz[i]+=gP.W3[i*GH+j]*dh2[j]}}
+ G.b3.set(dh2);G.bz.set(dz);
+ var dh=new Float32Array(GH);
+ for(i=0;i<GH;i++){for(j=0;j<GZ;j++){G.Wz[i*GZ+j]=e.h[i]*dz[j];dh[i]+=gP.Wz[i*GZ+j]*dz[j]}}
+ for(i=0;i<GH;i++)dh[i]*=(1-e.h[i]*e.h[i]);
+ G.b1.set(dh);
+ for(i=0;i<N;i++)for(j=0;j<GH;j++)G.W1[i*GH+j]=x[i]*dh[j];
+ if(!gAdam){gAdam={t:0,m:{},v:{}};Object.keys(gP).forEach(function(k){
+   gAdam.m[k]=new Float32Array(gP[k].length);gAdam.v[k]=new Float32Array(gP[k].length)})}
+ gAdam.t++;var bc1=1-Math.pow(.9,gAdam.t),bc2=1-Math.pow(.999,gAdam.t);
+ Object.keys(gP).forEach(function(k){var p=gP[k],m=gAdam.m[k],v=gAdam.v[k],g=G[k];
+  for(var q=0;q<p.length;q++){m[q]=.9*m[q]+.1*g[q];v[q]=.999*v[q]+.001*g[q]*g[q];
+   p[q]-=.003*(m[q]/bc1)/(Math.sqrt(v[q]/bc2)+1e-8)}});
+ return loss/N}
+function gRefresh(){$("gContoh").textContent=gImgs.length;$("gSteps").textContent=fmt(gSteps);
+ $("gLoss").textContent=gLoss===null?"—":gLoss.toFixed(3);
+ var st=$("strip");st.innerHTML="";
+ gImgs.forEach(function(x){st.appendChild(gKanvas(x))})}
+function gKanvas(x){var c=document.createElement("canvas");c.width=c.height=16;
+ var g=c.getContext("2d"),im=g.createImageData(16,16);
+ for(var i=0;i<256;i++){im.data[i*4]=x[i*3]*255;im.data[i*4+1]=x[i*3+1]*255;im.data[i*4+2]=x[i*3+2]*255;im.data[i*4+3]=255}
+ g.putImageData(im,0,0);return c}
+function gData(){var w={};Object.keys(gP).forEach(function(k){w[k]=pack(gP[k],8)});
+ return{seq:gSeq,steps:gSteps,loss:gLoss,oleh:"Kamu",ts:Date.now(),w:w,
+  imgs:gImgs.map(function(x){var b=new Uint8Array(N);for(var i=0;i<N;i++)b[i]=Math.round(x[i]*255);return b64(b)})}}
+function gSimpan(){var d=gData();d.seq=++gSeq;
+ try{localStorage.setItem("vella-gambar",JSON.stringify(d))}catch(e){}
+ return kirim(GKODE,d)}
+function gDari(d){gSeq=d.seq||0;gSteps=d.steps||0;gLoss=d.loss;gP={};
+ Object.keys(d.w).forEach(function(k){gP[k]=unpack(d.w[k],8)});
+ gImgs=(d.imgs||[]).map(function(s){var b=unb64(s),x=new Float32Array(N);
+  for(var i=0;i<N;i++)x[i]=b[i]/255;return x});gAdam=null;gSiap=true}
+function muatGambar(){
+ $("glog").textContent="Memuat otak gambar…";
+ ambil(GKODE).then(function(d){
+  if(d)gDari(d);
+  else{var c=localStorage.getItem("vella-gambar");
+   if(c){gDari(JSON.parse(c));gSimpan().catch(function(){})}
+   else{gP=gBaru();gSiap=true}}
+  gRefresh();$("glog").textContent=gImgs.length?"Ada "+gImgs.length+" contoh. Pencet ✨ Gambar dong, atau latih lagi.":"Belum ada contoh — gambar dulu di bawah.";
+ }).catch(function(){var c=localStorage.getItem("vella-gambar");
+  if(c)gDari(JSON.parse(c));else{gP=gBaru();gSiap=true}gRefresh();
+  $("glog").textContent="Sinyal susah, pakai cadangan HP ini dulu."})}
+$("gLatih").onclick=async function(){
+ if(gSibuk||!gImgs.length){$("glog").textContent="Kasih contoh gambar dulu ya.";return}
+ gSibuk=true;reaksi("sibuk");this.disabled=true;
+ var total=600,done=0,smooth=gLoss;
+ while(done<total){var t0=Date.now();
+  while(Date.now()-t0<50&&done<total){var l=gLangkah();smooth=smooth===null?l:smooth*.95+l*.05;gSteps++;done++}
+  gLoss=smooth;$("glog").textContent="Vella belajar menggambar… "+done+"/"+total+" · rugi "+smooth.toFixed(3);
+  gRefresh();await new Promise(function(r){setTimeout(r,0)})}
+ gSibuk=false;this.disabled=false;reaksi("diam");
+ try{await gSimpan();$("glog").textContent="Beres! Rugi gambar "+gLoss.toFixed(3)+". Tersimpan bersama ✓ Sekarang suruh dia gambar."}
+ catch(e){$("glog").textContent="Belajar beres, gagal simpan online: "+e.message+". Contoh mungkin kebanyakan."}
+ gRefresh()};
+$("gTemp").oninput=function(){$("gTempVal").textContent=$("gTemp").value};
+$("gBuat").onclick=function(){
+ if(!gImgs.length){$("glog").textContent="Belum ada contoh buat dipelajari.";return}
+ reaksi("sibuk");var box=$("hasilGambar");box.innerHTML="";
+ var zs=gImgs.map(function(x){return gEncode(x).z}),berani=parseFloat($("gTemp").value);
+ for(var n=0;n<4;n++){
+  var a=zs[Math.floor(Math.random()*zs.length)],b=zs[Math.floor(Math.random()*zs.length)],
+      t=Math.random()*.7,z=new Float32Array(GZ);
+  for(var i=0;i<GZ;i++)z[i]=a[i]*(1-t)+b[i]*t+(Math.random()*2-1)*berani*.45;
+  box.appendChild(gKanvas(gDecode(z).y))}
+ $("glog").textContent="Ini gambar Vella sendiri, dari pola yang dia pelajari 🎨 Pencet lagi buat yang lain.";
+ reaksi("diam")};
+/* kanvas gambar sendiri */
+var kv=$("kanvas"),kg=kv.getContext("2d"),warnaAktif="#ff9ecb";
+function gBersihkan(){kg.fillStyle="#1a142b";kg.fillRect(0,0,16,16)}
+gBersihkan();
+["#1a142b","#ff9ecb","#a78bfa","#ffffff","#ffd479","#8be9c8","#6ec6ff","#ff6b6b","#ffe3d3","#24102e","#3f9e4d","#8a5a33"].forEach(function(w,i){
+ var b=document.createElement("button");b.style.background=w;if(w===warnaAktif)b.className="aktif";
+ b.onclick=function(){warnaAktif=w;[].forEach.call($("warna").children,function(x){x.classList.remove("aktif")});b.classList.add("aktif")};
+ $("warna").appendChild(b)});
+var menggambar=false;
+function coret(e){var r=kv.getBoundingClientRect(),
+ x=Math.floor((e.clientX-r.left)/r.width*16),y=Math.floor((e.clientY-r.top)/r.height*16);
+ kg.fillStyle=warnaAktif;kg.fillRect(x,y,1,1)}
+kv.addEventListener("pointerdown",function(e){menggambar=true;kv.setPointerCapture(e.pointerId);coret(e)});
+kv.addEventListener("pointermove",function(e){if(menggambar)coret(e)});
+kv.addEventListener("pointerup",function(){menggambar=false});
+$("gBersih").onclick=gBersihkan;
+function dariKanvas(c){var g=c.getContext("2d"),im=g.getImageData(0,0,16,16),x=new Float32Array(N);
+ for(var i=0;i<256;i++){x[i*3]=im.data[i*4]/255;x[i*3+1]=im.data[i*4+1]/255;x[i*3+2]=im.data[i*4+2]/255}
+ return x}
+function tambahContoh(x){gImgs.push(x);gRefresh();
+ gSimpan().then(function(){$("glog").textContent="Contoh masuk ✓ ("+gImgs.length+" gambar) Latih biar Vella belajar."})
+ .catch(function(e){$("glog").textContent="Contoh di HP ini, online gagal: "+e.message})}
+$("gTambah").onclick=function(){tambahContoh(dariKanvas(kv))};
+$("gHapus").onclick=function(){gImgs.pop();gRefresh();gSimpan().catch(function(){})};
+$("gUnggahBtn").onclick=function(){$("gFile").click()};
+$("gFile").onchange=function(){var f=this.files[0];if(!f)return;
+ var img=new Image();img.onload=function(){
+  var c=document.createElement("canvas");c.width=c.height=16;var g=c.getContext("2d");
+  var s=Math.min(img.width,img.height);
+  g.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,16,16);
+  tambahContoh(dariKanvas(c));URL.revokeObjectURL(img.src)};
+ img.src=URL.createObjectURL(f);this.value=""};
+muat();
+</script>
+</body></html>
