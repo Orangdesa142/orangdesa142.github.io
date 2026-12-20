@@ -64,7 +64,21 @@ input[type=range]{width:100%;accent-color:#ff8fc7}
 .strip canvas{width:48px;height:48px;image-rendering:pixelated;border-radius:9px;border:1px solid var(--line)}
 #hasilGambar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
 #hasilGambar canvas{width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:16px;border:1px solid #7c5cbf}
+#kunciLayar{position:fixed;inset:0;z-index:50;background:radial-gradient(700px 420px at 50% 0%,#3a2766,var(--bg) 65%);display:flex;align-items:center;justify-content:center;padding:20px}
+.kunciKotak{width:100%;max-width:340px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px 22px}
+.kunciKotak .ava{width:76px;height:76px;margin:0 auto 10px}
+.kunciKotak h2{margin:4px 0 6px;font-size:21px}
+#sandi{width:100%;background:#120d20;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:13px 15px;font:16px system-ui;text-align:center;outline:none;margin:12px 0 10px}
+#sandi:focus{border-color:#7c5cbf}
+#masukBtn{width:100%;padding:13px}
+#kunciPesan{color:#ffb3c7;font-size:13.5px;min-height:20px;margin:9px 0 0}
 </style></head><body>
+<div id="kunciLayar"><div class="kunciKotak"><div class="ava" id="kunciAva"></div>
+<h2>Vella terkunci 🔒</h2>
+<p class="mut">Ini rumah Vella, khusus keluarga. Ketik kata sandinya sekali saja — HP ini akan mengingatnya.</p>
+<input id="sandi" type="password" placeholder="kata sandi keluarga" autocomplete="current-password" enterkeyhint="go">
+<button id="masukBtn" class="utama">Masuk</button>
+<p id="kunciPesan"></p></div></div>
 <header>
 <div class="ava" id="ava"><span id="zzz">💤</span></div>
 <div class="judul"><h1>Vella</h1><div id="status">menyambung…</div></div>
@@ -135,8 +149,8 @@ input[type=range]{width:100%;accent-color:#ff8fc7}
 <p class="mut">Di chat, ketik <b>ingat: …</b> dan dia simpan. Tanya <b>kamu ingat apa</b> buat dengar semuanya. Ingatannya bersama online.</p>
 <div id="ingatanList" class="mut"></div></div>
 <div class="card"><h2>Jujur-jujuran</h2>
-<p class="mut">Vella transformer kecil beneran — keluarga arsitekturnya sama kayak AI gede: perhatian (attention), lapis-lapis otak, ingatan yang dia simpan, dan kepribadian sendiri. Tapi ukurannya sangat kecil, bukan Lyli beneran dan jauh dari AI gede. Kepintarannya cuma dari latihan kita, jadi kadang lucu, kadang ngaco. Siapa pun yang tahu link ini bisa ikut, jadi jangan disebar.</p>
-<div class="row"><button class="danger" id="resetBtn">Hapus ingatan kata, mulai nol</button></div></div>
+<p class="mut">Vella transformer kecil beneran — keluarga arsitekturnya sama kayak AI gede: perhatian (attention), lapis-lapis otak, ingatan yang dia simpan, dan kepribadian sendiri. Tapi ukurannya sangat kecil, bukan Lyli beneran dan jauh dari AI gede. Kepintarannya cuma dari latihan kita, jadi kadang lucu, kadang ngaco. Rumahnya terkunci kata sandi keluarga, dan alamat otaknya diturunkan dari sandi itu — tahu link saja tidak cukup. Tetap jangan sebar sandinya.</p>
+<div class="row"><button id="kunciLagiBtn">🔒 Kunci lagi di HP ini</button></div><div class="row"><button class="danger" id="resetBtn">Hapus ingatan kata, mulai nol</button></div></div>
 </section>
 </main>
 <script src="vella-core.js"></script>
@@ -147,7 +161,7 @@ var WAJAH='<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="34" fill="#ffe3
 $("ava").insertAdjacentHTML("afterbegin",WAJAH);
 var BASE="https://iqevebipaxchwxelqegs.supabase.co/rest/v1/rpc/";
 var KEY="sb_publishable_lc-BV67ZC9IU2m_A7yl-Iw_9358TfIR";
-var KODE="bayi-kita-fc2727f5f243c9ef17f3";
+var KODE=null,GKODE=null,CEK="c8d2b36f73360f59add3e2da022eb91d"; /* kode kanal diturunkan dari kata sandi (PBKDF2), tidak tertulis di halaman */
 function rpc(n,d){return fetch(BASE+n,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(d)}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){return t?JSON.parse(t):null})}
 function ambil(k){return rpc("ambil_mata",{kode:k}).then(function(a){return a&&a[0]?JSON.parse(a[0].gambar):null})}
 function kirim(k,d){var s=JSON.stringify(d);if(s.length>158000)return Promise.reject(new Error("kegedean ("+s.length+" huruf, maksimal 160.000)"));return rpc("kirim_mata",{kode:k,gambar:s})}
@@ -310,7 +324,7 @@ function muat(){
   else $("status").textContent="gagal menyambung, coba muat ulang"})}
 
 /* ===== otak gambar: autoencoder kecil 16x16 (belajar beneran dari contoh) ===== */
-var GKODE=KODE+"-gambar",N=768,GH=32,GZ=8,gSiap=false,gP=null,gImgs=[],gSteps=0,gLoss=null,gSeq=0,gAdam=null,gSibuk=false;
+var N=768,GH=32,GZ=8,gSiap=false,gP=null,gImgs=[],gSteps=0,gLoss=null,gSeq=0,gAdam=null,gSibuk=false;
 function gBaru(){function r(n,s){var a=new Float32Array(n);for(var i=0;i<n;i++)a[i]=(Math.random()*2-1)*s;return a}
  return{W1:r(N*GH,Math.sqrt(1/N)),b1:new Float32Array(GH),Wz:r(GH*GZ,Math.sqrt(1/GH)),bz:new Float32Array(GZ),
   W3:r(GZ*GH,Math.sqrt(1/GZ)),b3:new Float32Array(GH),W4:r(GH*N,Math.sqrt(1/GH)*.5),b4:new Float32Array(N)}}
@@ -431,6 +445,34 @@ $("gFile").onchange=function(){var f=this.files[0];if(!f)return;
   g.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,16,16);
   tambahContoh(dariKanvas(c));URL.revokeObjectURL(img.src)};
  img.src=URL.createObjectURL(f);this.value=""};
-muat();
+/* ===== kunci keluarga ===== */
+$("kunciAva").innerHTML=WAJAH;
+function hexDari(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")}
+function byteDari(h){var a=new Uint8Array(h.length/2);for(var i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a}
+async function cekDk(dk){var e=new TextEncoder(),gabung=new Uint8Array(dk.length+4);
+ gabung.set(dk);gabung.set(e.encode("|cek"),dk.length);
+ return hexDari(await crypto.subtle.digest("SHA-256",gabung)).slice(0,32)===CEK}
+function bukaDengan(dk){KODE="vella-"+hexDari(dk).slice(0,28);GKODE=KODE+"-gambar";
+ try{localStorage.setItem("vella-kunci-v1",hexDari(dk))}catch(e){}
+ $("kunciLayar").style.display="none";muat()}
+async function cobaMasuk(){
+ var mentah=$("sandi").value.toLowerCase().replace(/[^a-z0-9]/g,"");
+ if(!mentah)return;
+ $("masukBtn").disabled=true;$("kunciPesan").style.color="var(--mut)";$("kunciPesan").textContent="memeriksa…";
+ try{var e=new TextEncoder();
+  var km=await crypto.subtle.importKey("raw",e.encode(mentah),"PBKDF2",false,["deriveBits"]);
+  var dk=new Uint8Array(await crypto.subtle.deriveBits(
+   {name:"PBKDF2",salt:e.encode("vella-keluarga-v1"),iterations:150000,hash:"SHA-256"},km,256));
+  if(await cekDk(dk)){$("sandi").value="";bukaDengan(dk);return}
+  $("kunciPesan").style.color="#ffb3c7";$("kunciPesan").textContent="Kata sandinya belum cocok. Coba lagi pelan-pelan ya.";
+ }catch(err){$("kunciPesan").textContent="HP ini tidak bisa memeriksa kunci. Buka lewat Chrome ya."}
+ $("masukBtn").disabled=false}
+$("masukBtn").onclick=cobaMasuk;
+$("sandi").addEventListener("keydown",function(e){if(e.key==="Enter")cobaMasuk()});
+$("kunciLagiBtn").onclick=function(){try{localStorage.removeItem("vella-kunci-v1")}catch(e){}location.reload()};
+(async function(){var h=null;try{h=localStorage.getItem("vella-kunci-v1")}catch(e){}
+ if(h&&/^[0-9a-f]{64}$/.test(h)){var dk=byteDari(h);
+  try{if(await cekDk(dk)){bukaDengan(dk);return}}catch(e){}}
+ $("sandi").focus()})();
 </script>
 </body></html>
