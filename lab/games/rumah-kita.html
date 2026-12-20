@@ -1741,40 +1741,32 @@ const TANGAN_KULIT="data:image/webp;base64,UklGRrIRAABXRUJQVlA4IKYRAAAwvwCdASoAA
 // ring/pinky), skinning bobot asli dari MPFB di CPU. Ruang tangan:
 // pergelangan di titik nol, jari -Z, punggung tangan +Y, jempol -X.
 // v4 IK prosedural, DUA lengan+tangan. URL cek: ?tangan=diam|lambai|lihat|genggam|buka|tunjuk|sembunyi
-const TJ=(Q.get('tj')||'-88,0,6,26,22').split(',').map(Number);
+const TJ=(Q.get('tj')||'-50,-20,-33,60,50').split(',').map(Number); // jempol genggam: yaw oposisi,z,cmc,mcp,ip
 let TGN=null, tanganState='diam', tanganSampai=0, tanganTurun=false;
 const TPOSE={
- // v4 CARA VIDEO PATOKAN (SUPER EASY Procedural FPS Hands in Unity | Hold
- // Anything Anywhere with IK): tangan TIDAK dipose kaku pakai sudut Euler
- // lengan seperti v3 (itu yang bikin telapak menghadap bawah + jari cakar).
- // Yang ditulis cuma TARGET IK prosedural per pose, persis konsep Animation
- // Rigging Two-Bone IK di video: (x,y,z) target pergelangan, (ex,ey,ez)
- // hint siku yang menentukan arah lengan bawah, (fx,fy,fz) arah jari dan
- // (dx,dy,dz) arah punggung tangan = rotasi target. Solver di bawah
- // mengarahkan lengan ke target dari hint siku, lalu pergelangan menekuk
- // sendiri selisihnya. Gerakan (jalan/napas/lambai/tertinggal menoleh)
- // ditambahkan ke TARGET, bukan ke tulang - "adding the motions" di video.
- // Beda jujur: model kita cuma lengan bawah+tangan (tak ada lengan atas),
- // jadi IK-nya satu ruas + hint, bukan dua tulang penuh Unity.
- // Telapak diam menghadap ke DALAM (netral, jempol di atas), bukan ke bawah.
- diam:   {x:.275,y:-.225,z:-.68, ex:.46,ey:-.58,ez:.08,
-          fx:-.10,fy:-.42,fz:-1, dx:.88,dy:.42,dz:.05, sp:0,lm:0,
-          f0:.25,f1:.34,f2:.38,f3:.42,f4:.47},
- lambai: {x:.305,y:-.060,z:-.60, ex:.44,ey:-.52,ez:-.02,
+ // v5: koordinat ruang VIEWMODEL (proyeksi sendiri FOV 46 derajat, lihat
+ // gambarTangan), bukan kamera dunia. Tangan lebih dekat ke tengah-bawah,
+ // lengan cuma masuk pendek dari tepi bawah seperti patokan pengguna.
+ // f0..f4 = 0 rileks bawaan model .. 1 kepalan PENUH yang sudah dibatasi
+ // anatomis (BATAS_JARI); negatif dikit = jari diluruskan.
+ diam:   {x:.165,y:-.215,z:-.55, ex:.235,ey:-.39,ez:-.37,
+          fx:-.06,fy:-.12,fz:-1, dx:.80,dy:.55,dz:.05, sp:0,lm:0,
+          f0:.15,f1:.26,f2:.30,f3:.34,f4:.38},
+ lambai: {x:.175,y:-.065,z:-.52, ex:.25,ey:-.34,ez:-.31,
           fx:-.06,fy:1,fz:-.18, dx:.12,dy:.05,dz:1, sp:.5,lm:1,
-          f0:.06,f1:.05,f2:.06,f3:.09,f4:.13},
- lihat:  {x:.32,y:-.150,z:-.68, ex:.42,ey:-.55,ez:-.02,
-          fx:-.20,fy:1,fz:-.28, dx:.82,dy:.02,dz:-.42, sp:.35,lm:0,
-          f0:.12,f1:.18,f2:.22,f3:.26,f4:.31},
- buka:   {x:.28,y:-.130,z:-.62, ex:.42,ey:-.55,ez:-.02,
-          fx:-.14,fy:.95,fz:-.15, dx:.75,dy:.10,dz:-.65, sp:.4,lm:0,
-          f0:.08,f1:.07,f2:.09,f3:.12,f4:.16},
- genggam:{x:.28,y:-.130,z:-.62, ex:.42,ey:-.55,ez:-.02,
-          fx:-.14,fy:.95,fz:-.15, dx:.75,dy:.10,dz:-.65, sp:0,lm:0,
-          f0:1.05,f1:.94,f2:.96,f3:.97,f4:.97},
- tunjuk: {x:.20,y:-.150,z:-.64, ex:.40,ey:-.52,ez:.06,
-          fx:-.20,fy:.16,fz:-1, dx:.38,dy:1,dz:.05, sp:0,lm:0,
-          f0:.9,f1:.02,f2:.95,f3:.96,f4:.96}};
+          f0:0,f1:-.12,f2:-.12,f3:-.08,f4:-.02},
+ lihat:  {x:.168,y:-.095,z:-.46, ex:.235,ey:-.35,ez:-.29,
+          fx:-.20,fy:1,fz:-.28, dx:.82,dy:.02,dz:-.42, sp:-.9,lm:0,
+          f0:.16,f1:.20,f2:.25,f3:.30,f4:.36},
+ buka:   {x:.162,y:-.090,z:-.46, ex:.23,ey:-.35,ez:-.29,
+          fx:-.16,fy:.95,fz:-.20, dx:.78,dy:.08,dz:-.55, sp:.4,lm:0,
+          f0:.04,f1:-.04,f2:-.02,f3:.03,f4:.09},
+ genggam:{x:.162,y:-.090,z:-.46, ex:.23,ey:-.35,ez:-.29,
+          fx:-.16,fy:.95,fz:-.20, dx:.78,dy:.08,dz:-.55, sp:0,lm:0,
+          f0:1,f1:1,f2:1,f3:1,f4:1},
+ tunjuk: {x:.135,y:-.085,z:-.50, ex:.21,ey:-.36,ez:-.33,
+          fx:-.12,fy:.42,fz:-1, dx:.45,dy:1,dz:.10, sp:0,lm:0,
+          f0:.88,f1:-.14,f2:.95,f3:.95,f4:.95}};
 // sisi +1 kanan, -1 kiri. Lambai/tunjuk kanan saja, kiri tetap rileks rendah.
 function poseSisi(nama,sisi){
  if(sisi<0&&(nama==='lambai'||nama==='tunjuk'))nama='diam';
@@ -1826,6 +1818,14 @@ async function muatTangan(){
    for(let k=0;k<3;k++){P[i*3+k]=dp.getInt16((i*3+k)*2,true)*0.0001;
     N[i*3+k]=(nor[i*4+k]<<24>>24)/127;}
    UV[i*2]=du.getUint16(i*4,true)/16384; UV[i*2+1]=du.getUint16(i*4+2,true)/16384;}
+  // v5: lengan bawah dipendekkan+dirampingkan. Tabung sweater aslinya
+  // diperpanjang 55% melewati siku (z sampai 0,388) - itu yang jadi lengan
+  // raksasa nempel kamera di v4. Sekarang manset berhenti ~1 cm sebelum
+  // pergelangan (kulit pergelangan kelihatan) dan ujung lengan cuma 0,18 m
+  // dari pergelangan, masuk pendek dari tepi bawah layar seperti patokan.
+  for(let i=0;i<M.n;i++){const z=P[i*3+2];
+   if(mi===1){P[i*3+2]=.006+z*.36; P[i*3]*=.88; P[i*3+1]=P[i*3+1]*.88-.002;}
+   else if(z>.016){P[i*3+2]=.016; P[i*3]*=.55; P[i*3+1]*=.55;}} // kulit lengan berhenti di dalam manset
   const I=new Uint16Array(M.ni),di=dv(idx);
   for(let i=0;i<M.ni;i++)I[i]=di.getUint16(i*2,true);
   const IK=new Uint16Array(I);   // cermin membalik winding: tukar 2 sudut
@@ -1878,23 +1878,40 @@ function matriksTulangTangan(k,ik){
  const B=TGN.bones, M=new Array(B.length), rot={}, rotM={hand:ik.pergelangan};
  const jari=[['thumb',k.f0,0],['index',k.f1,1],['middle',k.f2,.15],
              ['ring',k.f3,-.7],['pinky',k.f4,-1.35]];
- for(const [nama,c,sp] of jari){
+ // BATAS ANATOMIS (v5, cacat "jari tembus telapak"). Penyebab v4: model
+ // MPFB istirahatnya SUDAH menekuk (ujung jari ~36 derajat ke arah telapak),
+ // lalu v4 menambah sudut kepalan penuh 78+99+51 derajat di atasnya.
+ // Simulasi mesh asli: ujung jari v4 sampai y +0,011..+0,016, padahal
+ // punggung tangan y +0,008..+0,014 = tembus keluar. Angka di bawah hasil
+ // simulasi yang sama per jari: tambahan maksimum MCP/PIP/DIP supaya ujung
+ // jari berhenti menempel DI BAWAH permukaan telapak (y maks -0,027 lawan
+ // telapak -0,025), dan transisi 0,25/0,5/0,75/0,9 juga nol vertex ujung
+ // di dalam telapak. c di-clamp, jadi pose/transisi mana pun tidak bisa
+ // melewatinya. DIP kecil memang kunci: ruas ujung yang dulu menusuk.
+ const BATAS_JARI={index:[62,72,14],middle:[64,74,12],ring:[60,70,14],pinky:[54,64,12]};
+ for(const [nama,c0,sp] of jari){
+  const c=Math.max(-.18,Math.min(1,c0));
   if(nama==='thumb'){
-   // jempol: menekuk + melipat ke telapak (oposisi), bukan cuma engsel
-   const J=TJ;
-   rot.thumb_01=qmul(qsumbu([0,1,0],J[0]*c+6*k.sp),
-                 qmul(qsumbu([0,0,1],J[1]*c),qsumbu(B[TGN.bi.thumb_01].a,-4+J[2]*c)));
-   rot.thumb_02=qsumbu(B[TGN.bi.thumb_02].a,-5+J[3]*c);
-   rot.thumb_03=qsumbu(B[TGN.bi.thumb_03].a,-4+J[4]*c);
+   // Jempol kepalan (diperbaiki lagi: versi ruas-lurus jadi batang diagonal
+   // menonjol melewati kepalan). Bawaan MPFB jempol sudah jauh di sisi
+   // telapak, jadi CMC harus DIANGKAT dulu (-33) baru ruas ditekuk beneran
+   // (MCP 60, IP 50) + oposisi yaw -50, z -20. Simulasi skinning mesh asli:
+   // ujung jempol (-0,049,-0,049,-0,097) = terlipat rendah di sisi telunjuk
+   // (telunjuk x -0,037), ~2 cm di bawah garis buku jari (z -0,118), tidak
+   // menonjol ke atas, tidak masuk telapak/jari. Melintang sampai jari tengah
+   // tidak bisa di model ini tanpa ruas pangkal terkubur di dalam jari atau
+   // ujung nongol sebagai tonjolan - sudah diuji grid + screenshot.
+   const t=Math.max(0,Math.min(1,c)), J=TJ;
+   rot.thumb_01=qmul(qsumbu([0,1,0],J[0]*t+6*k.sp*(1-t)),
+                 qmul(qsumbu([0,0,1],J[1]*t),qsumbu(B[TGN.bi.thumb_01].a,J[2]*t)));
+   rot.thumb_02=qsumbu(B[TGN.bi.thumb_02].a,J[3]*t);
+   rot.thumb_03=qsumbu(B[TGN.bi.thumb_03].a,J[4]*t);
   }else{
-   const dalam=nama==='pinky'?1.06:nama==='ring'?1.03:1;
-   // ruas pangkal menekuk duluan, ujung belakangan (cascade alami):
-   // rileks c~.25 = pangkal ~20, tengah ~20, ujung ~8 derajat, bukan cakar;
-   // kepalan c~.95 = 80/104/52. Rentangan menyempit saat menekuk.
-   rot[nama+'_01']=qmul(qsumbu([0,1,0],sp*6.5*k.sp*(1-c)*(1-c)),
-                        qsumbu(B[TGN.bi[nama+'_01']].a,(-3+86*Math.pow(c,.92))*dalam));
-   rot[nama+'_02']=qsumbu(B[TGN.bi[nama+'_02']].a,(-3+110*Math.pow(c,1.18))*dalam);
-   rot[nama+'_03']=qsumbu(B[TGN.bi[nama+'_03']].a,(-2+58*Math.pow(c,1.45))*dalam);
+   const [mcp,pip,dip]=BATAS_JARI[nama];
+   rot[nama+'_01']=qmul(qsumbu([0,1,0],sp*6.5*k.sp*Math.max(0,1-c)*(1-Math.max(0,c))),
+                        qsumbu(B[TGN.bi[nama+'_01']].a,mcp*c));
+   rot[nama+'_02']=qsumbu(B[TGN.bi[nama+'_02']].a,pip*c);
+   rot[nama+'_03']=qsumbu(B[TGN.bi[nama+'_03']].a,dip*c);
   }}
  for(let i=0;i<B.length;i++){
   const b=B[i], q=rot[b.n], mm=rotM[b.n];
@@ -1929,6 +1946,7 @@ function gambarTangan(mvp,putar,mata){
  gl.uniform1f(L.alpha,0);
  [1,-1].forEach((sisi,hi)=>{
   if(tKini[hi].turun>0.985)return;
+  if(Q.get('satu')&&sisi<0)return; // cek close-up satu tangan
   const k={...tKini[hi]};
   // ayunan jalan berlawanan fase: kanan maju, kiri mundur, dan sebaliknya
   const ayun=Math.sin(pemain.fase+(sisi>0?0:Math.PI))*cepat;
@@ -1959,10 +1977,14 @@ function gambarTangan(mvp,putar,mata){
    gl.bindBuffer(gl.ARRAY_BUFFER,mesh.nb);gl.bufferData(gl.ARRAY_BUFFER,nor,gl.DYNAMIC_DRAW);}
   // kiri: rotasi IK dicerminkan (Mx*R*Mx), target x dibalik
   const R=sisi>0?ik.lengan:mul(T_CERMIN,mul(ik.lengan,T_CERMIN));
-  let model=mul(tr(pemain.x,mata,pemain.z),
-              mul(inv,mul(tr(sisi*k.x,k.y,k.z),R)));
-  if(sisi<0)model=mul(model,T_CERMIN);   // cermin anatomis: jempol pindah sisi
-  gl.uniformMatrix4fv(L.m,false,mul(mvp,model));
+  let lokal=mul(tr(sisi*k.x,k.y,k.z),R);
+  if(sisi<0)lokal=mul(lokal,T_CERMIN);   // cermin anatomis: jempol pindah sisi
+  const model=mul(tr(pemain.x,mata,pemain.z),mul(inv,lokal)); // buat cahaya ruangan
+  // VIEWMODEL terpisah cara FPS: proyeksi sendiri FOV vertikal 46 derajat
+  // (dunia 54 + horizontal sangat lebar di HP landscape), depth sudah
+  // dibersihkan di atas. Tangan tidak ikut distorsi perspektif kamera dunia.
+  const asp=cv.width/cv.height;
+  gl.uniformMatrix4fv(L.m,false,mul(persp(asp>=1.3?0.80:1.02,asp,0.03,10),lokal));
   gl.uniformMatrix4fv(L.mm,false,model);
   gl.uniformMatrix4fv(L.nm,false,model);
   for(const mesh of meshes){
