@@ -30,6 +30,11 @@ button.on{background:#8a4666;border-color:#c98aa4;color:#fff}
 #tanganUi{position:fixed;right:10px;top:calc(58px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 #tanganUi button{padding:6px 11px;font-size:11.5px;font-weight:600;opacity:.92}
 #tanganUi div{font-size:9.5px;letter-spacing:1.2px;color:#e8d3b8;opacity:.65;padding-right:4px;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+#bidik{position:fixed;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;pointer-events:none;z-index:4;color:rgba(255,241,222,.88);filter:drop-shadow(0 0 2px rgba(20,10,24,.85));transition:transform .16s ease,color .16s ease,opacity .16s ease;opacity:.9}
+#bidik svg{display:block;width:100%;height:100%}
+#bidik .lingkar{opacity:0;transition:opacity .16s ease}
+#bidik.kena{color:#f6b8d0;transform:scale(1.35);opacity:1}
+#bidik.kena .lingkar{opacity:.75}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="vignette"></div>
@@ -44,6 +49,7 @@ button.on{background:#8a4666;border-color:#c98aa4;color:#fff}
 <button data-eks="usil">Usil</button><button id="bTutupEks">Tutup</button></div>
 <div id="aksi" class="ui"><button id="bEks">Ekspresi</button><button id="bLambai">Melambai</button><button id="bNgobrol">Ngobrol</button></div>
 <div id="tanganUi" class="ui"><div>TANGAN</div><button id="bTanganLambai" data-t="lambai">Lambai</button><button id="bLihat" data-t="lihat">Lihat Tangan</button><button id="bGenggam" data-t="genggam">Genggam</button><button id="bTunjuk" data-t="tunjuk">Tunjuk</button><button id="bSembunyi">Sembunyi</button></div>
+<div id="bidik" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle class="lingkar" cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.5v5"/><path d="M12 16.5v5"/><path d="M2.5 12h5"/><path d="M16.5 12h5"/></g><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></div>
 <div id="muat"><b>Rumah Kita</b><div>Lyli lagi menyalakan lampu&hellip;</div></div>
 <script>
 // Lyli: karakter MPFB2 53 tulang, animasi prosedural di penampil (CPU skinning).
@@ -2021,4 +2027,25 @@ if(Q.get('tp')){for(const p of Q.get('tp').split(',')){const[a,b]=p.split(':');
   TPOSE[tanganState][a]=+b;}
  tKini=[1,-1].map(sd=>({...poseSisi(tanganState,sd),turun:tanganTurun?1:0}));}
 muatTangan();
+
+// ---------- crosshair: membesar + merah muda bila mengarah ke Lyli ----------
+// Lyli satu-satunya yang bisa diajak di ruangan ini (ketuk dia = ngobrol),
+// jadi hanya dia yang menyalakan bidikannya. Kotaknya dihitung dari
+// proyeksi kepala-kaki yang sama dengan ketukan, cuma lebih rapat ke badan.
+(function(){
+ const el=document.getElementById('bidik'); let kena=null;
+ function cek(){
+  let k=false;
+  const kepala=keLayar(LYLI_X,1.66,LYLI_Z), kaki=keLayar(LYLI_X,0,LYLI_Z);
+  if(kepala&&kaki){
+   const tinggi=Math.abs(kaki[1]-kepala[1]);
+   const setengah=Math.max(13,tinggi*0.16);
+   k=Math.abs(innerWidth/2-kepala[0])<setengah
+     &&innerHeight/2>kepala[1]-6&&innerHeight/2<kaki[1]+6;
+  }
+  if(k!==kena){kena=k;el.classList.toggle('kena',k);window.__bidik=k?1:0;}
+  requestAnimationFrame(cek);
+ }
+ requestAnimationFrame(cek);
+})();
 </script></body></html>
