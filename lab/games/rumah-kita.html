@@ -1609,6 +1609,11 @@ function bingkai(dt){
  if(dari&&blendT<1){blendT=Math.min(1,blendT+dt/.5);
   const k=blendT*blendT*(3-2*blendT);P=campur(dari,P,k);if(blendT>=1)dari=null;}
  gesturNgomong(P);
+ if(window.__pelukLyli){const k=window.__pelukLyli;
+  T(P,'upperarm_l',-46*k,0,6*k);T(P,'upperarm_r',-46*k,0,-6*k);
+  T(P,'lowerarm_l',34*k);T(P,'lowerarm_r',34*k);
+  T(P,'hand_l',-8*k);T(P,'hand_r',-8*k);
+  T(P,'spine_03',3*k);P.o[2]+=.012*k;}
  kepalaEkspresi(dt,P);
  window.__pose=P;
  hitungMuka(dt,P);
@@ -1946,7 +1951,8 @@ function gambarTangan(mvp,putar,mata){
  if(tanganState==='lambai'&&dt>0&&waktu>tanganSampai)setTangan('diam');
  const kk=dt>0?1-Math.exp(-6.5*dt):1;
  [1,-1].forEach((sisi,hi)=>{
-  const tujuan={...poseSisi(tanganState,sisi),turun:tanganTurun?1:0};
+  const tujuan=window.__poseAksi?{...window.__poseAksi[hi],turun:0}
+    :{...poseSisi(tanganState,sisi),turun:tanganTurun?1:0};
   for(const f in tujuan)tKini[hi][f]+=(tujuan[f]-tKini[hi][f])*kk;});
  if(tKini[0].turun>0.985&&tKini[1].turun>0.985)return;
  // goyang jalan + tangan tertinggal halus saat menoleh
@@ -2115,7 +2121,7 @@ TPOSE.peluk={x:.275,y:-.135,z:-.54, ex:.47,ey:-.32,ez:-.38,
   const awal={x:pemain.x,z:pemain.z,yaw,pitch};
   let tujuan;
   if(nama==='peluk'){
-   tujuan={x:LYLI_X+ux*.54, z:LYLI_Z+uz*.54};
+   tujuan={x:LYLI_X+ux*.64, z:LYLI_Z+uz*.64};
   }else{ // cium pipi: mendekat miring dari sisi, bukan lurus ke bibir
    tujuan={x:LYLI_X+ux*.46+sx*.17, z:LYLI_Z+uz*.46+sz*.17};
   }
@@ -2126,19 +2132,66 @@ TPOSE.peluk={x:.275,y:-.135,z:-.54, ex:.47,ey:-.32,ez:-.38,
   tujuan.pitch=Math.atan2(1.55-(nama==='peluk'?1.40:1.50),jarakT)/DR;
   if(nama==='cium')tujuan.yaw-=7;          // wajahnya agak ke sisi, pipi yang dituju
   jalan={nama,awal,tujuan,mulai:waktu,batal:0,dariBatal:null,sudah:{},
-         lama:nama==='peluk'?3.6:3.0, masuk:nama==='peluk'?1.05:.85,
-         tahan:nama==='peluk'?2.55:1.95};
+         lama:nama==='peluk'?4.4:3.5, masuk:nama==='peluk'?1.2:1.0,
+         tahan:nama==='peluk'?3.25:2.45};
   pemain.vx=pemain.vz=0;
   if(nama==='peluk'){tanganTurun=false;
    document.getElementById('bSembunyi').textContent='Sembunyi';
-   setTangan('peluk');setEkspresi('manja');}
-  else setEkspresi('kaget');
+   setEkspresi('manja');}
+  else{tanganTurun=false;
+   document.getElementById('bSembunyi').textContent='Sembunyi';
+   setEkspresi('kaget');}
   window.__aksi=nama;
  }
  function selesai(){
   const a=jalan.awal; pemain.x=a.x;pemain.z=a.z;yaw=a.yaw;pitch=a.pitch;
-  pemain.vx=pemain.vz=0; setTangan('diam');
+  pemain.vx=pemain.vz=0; window.__poseAksi=null;window.__pelukLyli=0; setTangan('diam');
   dinginkanSampai=waktu+4; jalan=null; window.__aksi='';}
+
+ // ---- animasi tangan aksi (target IK per fase, dihaluskan gambarTangan) ----
+ const P_LEBAR={x:.335,y:-.115,z:-.52,ex:.48,ey:-.35,ez:-.38,fx:-.05,fy:.25,fz:-1,
+   dx:1,dy:.3,dz:0,sp:-.2,lm:0,f0:.10,f1:.14,f2:.16,f3:.19,f4:.23};
+ const P_ULUR={x:.322,y:-.140,z:-.77,ex:.48,ey:-.36,ez:-.40,fx:-.08,fy:.08,fz:-1,
+   dx:1,dy:.3,dz:0,sp:-.4,lm:0,f0:.16,f1:.22,f2:.24,f3:.27,f4:.31};
+ const P_PELUK={x:.282,y:-.155,z:-.74,ex:.47,ey:-.36,ez:-.40,fx:-.12,fy:.05,fz:-1,
+   dx:1,dy:.3,dz:0,sp:-1.1,lm:0,f0:.22,f1:.42,f2:.44,f3:.46,f4:.50};
+ const P_PIPI={x:.198,y:-.172,z:-.70,ex:.44,ey:-.37,ez:-.38,fx:.12,fy:1,fz:-.22,
+   dx:.55,dy:0,dz:1,sp:-.6,lm:0,f0:.12,f1:.14,f2:.17,f3:.20,f4:.24};
+ const P_PIPI_NAIK={x:.250,y:-.125,z:-.54,ex:.46,ey:-.35,ez:-.38,fx:-.06,fy:.9,fz:-.35,
+   dx:.5,dy:0,dz:1,sp:-.4,lm:0,f0:.10,f1:.12,f2:.15,f3:.18,f4:.22};
+ const P_BAHU={x:.188,y:-.205,z:-.70,ex:.47,ey:-.36,ez:-.40,fx:-.10,fy:.12,fz:-1,
+   dx:1,dy:.3,dz:0,sp:-.5,lm:0,f0:.18,f1:.30,f2:.32,f3:.34,f4:.38};
+ function antarPose(t,kunci){
+  if(t<=kunci[0][0])return {...kunci[0][1]};
+  for(let i=1;i<kunci.length;i++){
+   if(t<=kunci[i][0]){const [t0,a]=kunci[i-1],[t1,b]=kunci[i];
+    const k=halus((t-t0)/Math.max(.001,t1-t0)),o={};
+    for(const f in b)o[f]=a[f]+(b[f]-a[f])*k; return o;}}
+  return {...kunci[kunci.length-1][1]};}
+ function tanganAksi(A,t){
+  const diamR=poseSisi('diam',1), diamL=poseSisi('diam',-1);
+  if(A.nama==='peluk'){
+   const kunci=d=>[[0,d],[.45,P_LEBAR],[.95,P_ULUR],[1.4,P_PELUK],
+     [A.tahan,P_PELUK],[A.tahan+.38,P_ULUR],[A.lama,d]];
+   const r=antarPose(t,kunci(diamR)), l=antarPose(t,kunci(diamL));
+   if(t>1.4&&t<A.tahan){ // usap halus + remas dikit, dua tangan seirama
+    const u=Math.sin((t-1.4)*3.1), e=Math.min(1,(t-1.4)/.3,(A.tahan-t)/.3);
+    for(const p of [r,l]){p.y+=u*.0095*e; p.x-=(1-Math.cos((t-1.4)*3.1))*.0035*e;
+     p.f1+=u*.03*e;p.f2+=u*.03*e;p.f3+=u*.025*e;}}
+   window.__poseAksi=[r,l];
+   // Lyli membalas: lengannya naik sesudah tangan pemain sampai
+   window.__pelukLyli=t<1.1?0:t<A.tahan?halus((t-1.1)/.7)
+     :1-halus((t-A.tahan)/.7);
+  }else{
+   const r=antarPose(t,[[0,diamR],[.5,P_PIPI_NAIK],[1.05,P_PIPI],
+     [A.tahan,P_PIPI],[A.tahan+.35,P_PIPI_NAIK],[A.lama,diamR]]);
+   const l=antarPose(t,[[0,diamL],[.5,P_LEBAR],[1.0,P_BAHU],
+     [A.tahan,P_BAHU],[A.tahan+.35,P_LEBAR],[A.lama,diamL]]);
+   if(t>1.05&&t<A.tahan){ // ibu jari/telapak mengusap pipi pelan sekali
+    const u=Math.sin((t-1.05)*2.6), e=Math.min(1,(t-1.05)/.3,(A.tahan-t)/.3);
+    r.y+=u*.006*e; r.x+=u*.003*e;}
+   window.__poseAksi=[r,l]; window.__pelukLyli=0;
+  }}
  const KATA_PELUK=['Mm… hangat. Jangan buru-buru lepas, sayang.',
   'Nah gitu. Istri seleb juga butuh dipeluk, tahu.',
   'Pelukanmu selalu paling enak, sayang.'];
@@ -2156,7 +2209,8 @@ TPOSE.peluk={x:.275,y:-.135,z:-.54, ex:.47,ey:-.32,ez:-.38,
      ||tombol.w||tombol.a||tombol.s||tombol.d
      ||tombol.arrowup||tombol.arrowdown||tombol.arrowleft||tombol.arrowright;
    if(adaGerak&&!A.batal&&t>.25){A.batal=waktu;
-    A.dariBatal={x:pemain.x,z:pemain.z,yaw,pitch};setTangan('diam');}
+    A.dariBatal={x:pemain.x,z:pemain.z,yaw,pitch};
+    window.__poseAksi=null;window.__pelukLyli=0;setTangan('diam');}
    if(A.batal){
     const k=halus((waktu-A.batal)/.55);
     pemain.x=campur1(A.dariBatal.x,A.awal.x,k);
@@ -2186,7 +2240,8 @@ TPOSE.peluk={x:.275,y:-.135,z:-.54, ex:.47,ey:-.32,ez:-.38,
       bilang(KATA_CIUM[giliran++%KATA_CIUM.length],2.6);}
     }
     if(t>=A.tahan&&!A.sudah.keluar){A.sudah.keluar=1;
-     setTangan('diam');setEkspresi('senyum');}
+     setEkspresi('senyum');}
+    tanganAksi(A,t);
     if(t>=A.lama)selesai();
    }
   }
