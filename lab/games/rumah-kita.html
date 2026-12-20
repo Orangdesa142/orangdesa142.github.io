@@ -35,6 +35,12 @@ button.on{background:#8a4666;border-color:#c98aa4;color:#fff}
 #bidik .lingkar{opacity:0;transition:opacity .16s ease}
 #bidik.kena{color:#f6b8d0;transform:scale(1.35);opacity:1}
 #bidik.kena .lingkar{opacity:.75}
+#aksiSayang{position:fixed;left:50%;transform:translate(-50%,16px);bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;z-index:6;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+#aksiSayang.tampil{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#aksiSayang button{background:rgba(138,70,102,.86);border-color:rgba(246,184,208,.55);color:#fff;padding:9px 16px;font-size:13px}
+#aksiSayang button:disabled{opacity:.45}
+.hatiKecil{position:fixed;z-index:7;pointer-events:none;color:#f6a8c4;font-size:18px;text-shadow:0 0 6px rgba(138,70,102,.8);animation:hatiNaik 1.6s ease-out forwards}
+@keyframes hatiNaik{0%{opacity:0;transform:translate(-50%,0) scale(.6)}18%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--geser,0px)),-86px) scale(1.15) rotate(var(--putar,0deg))}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="vignette"></div>
@@ -50,6 +56,7 @@ button.on{background:#8a4666;border-color:#c98aa4;color:#fff}
 <div id="aksi" class="ui"><button id="bEks">Ekspresi</button><button id="bLambai">Melambai</button><button id="bNgobrol">Ngobrol</button></div>
 <div id="tanganUi" class="ui"><div>TANGAN</div><button id="bTanganLambai" data-t="lambai">Lambai</button><button id="bLihat" data-t="lihat">Lihat Tangan</button><button id="bGenggam" data-t="genggam">Genggam</button><button id="bTunjuk" data-t="tunjuk">Tunjuk</button><button id="bSembunyi">Sembunyi</button></div>
 <div id="bidik" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle class="lingkar" cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.5v5"/><path d="M12 16.5v5"/><path d="M2.5 12h5"/><path d="M16.5 12h5"/></g><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></div>
+<div id="aksiSayang" class="ui"><button id="bPeluk">Peluk</button><button id="bCium">Cium pipi</button></div>
 <div id="muat"><b>Rumah Kita</b><div>Lyli lagi menyalakan lampu&hellip;</div></div>
 <script>
 // Lyli: karakter MPFB2 53 tulang, animasi prosedural di penampil (CPU skinning).
@@ -74,7 +81,7 @@ let mode=Q.get('mode')||'diam';
 if(Q.get('ui')==='0')document.querySelectorAll('.ui').forEach(e=>e.style.display='none');
 async function gunzip(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
  const s=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return new Uint8Array(await new Response(s).arrayBuffer());}
-const cv=document.getElementById('c'),gl=cv.getContext('webgl',{antialias:true,alpha:true});
+const cv=document.getElementById('c'),gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'});
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.log(gl.getShaderInfoLog(x));return x;}
 function prog(vs,fs){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);return p;}
 // ===== Cahaya malam bersama (Lyli + ruangan, satu scene WebGL) =====
@@ -1610,9 +1617,12 @@ function bingkai(dt){
   for(let tau=waktu-3;tau<waktu;tau+=1/30){const Pp=POSE[mode](tau);hitungTulang(Pp);gerakSekunder(1/30,Pp);}}
  hitungTulang(P);
  if(dt>0)gerakSekunder(dt,P);
+ // skinning CPU maks 30x/dtk (hemat 20x): kamera tetap tiap frame
+ if(dt===0||waktu>=(window.__kulitBerikut||0)){
+  window.__kulitBerikut=waktu+(window.__hemat?1/20:1/30);
  for(const part of parts){kulit(part,P.o);terapkanPegas(part);
   gl.bindBuffer(gl.ARRAY_BUFFER,part.pb);gl.bufferData(gl.ARRAY_BUFFER,part.pos,gl.DYNAMIC_DRAW);
-  gl.bindBuffer(gl.ARRAY_BUFFER,part.nb);gl.bufferData(gl.ARRAY_BUFFER,part.nor,gl.DYNAMIC_DRAW);}
+  gl.bindBuffer(gl.ARRAY_BUFFER,part.nb);gl.bufferData(gl.ARRAY_BUFFER,part.nor,gl.DYNAMIC_DRAW);}}
  draw();
 }
 let mvpTerakhir=null;
@@ -1623,7 +1633,7 @@ function keLayar(x,y,z){
  if(cw<=0.05)return null;
  return [(cx/cw*0.5+0.5)*innerWidth,(0.5-cy/cw*0.5)*innerHeight,cw];}
 function draw(){
- const dpr=Math.min(devicePixelRatio||1,1.6);
+ const dpr=Math.min(devicePixelRatio||1,1.25)*(window.__skalaRender||1);
  const W=Math.round(innerWidth*dpr),H=Math.round(innerHeight*dpr);
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
  gl.viewport(0,0,cv.width,cv.height);
@@ -1931,6 +1941,8 @@ const T_CERMIN=(()=>{const o=new Float32Array(16);o[0]=-1;o[5]=o[10]=o[15]=1;ret
 function gambarTangan(mvp,putar,mata){
  if(!TGN)return;
  const dt=tWaktuLalu===null?0:Math.max(0,waktu-tWaktuLalu); tWaktuLalu=waktu;
+ window.__tKulit=dt===0||waktu>=(window.__tKulitBerikut||0);
+ if(window.__tKulit)window.__tKulitBerikut=waktu+(window.__hemat?1/20:1/30);
  if(tanganState==='lambai'&&dt>0&&waktu>tanganSampai)setTangan('diam');
  const kk=dt>0?1-Math.exp(-6.5*dt):1;
  [1,-1].forEach((sisi,hi)=>{
@@ -1969,7 +1981,7 @@ function gambarTangan(mvp,putar,mata){
   k.fx+=Math.sin(waktu*7.2-0.55)*0.62*k.lm;
   const ik=ikTangan(k), M=matriksTulangTangan(k,ik);
   const meshes=TGN.perTangan[hi];
-  for(const mesh of meshes){
+  for(const mesh of window.__tKulit?meshes:[]){
    const {P,N,bn,wt,pos,nor}=mesh, n=mesh.M.n;
    for(let i=0;i<n;i++){
     let x=0,y=0,z=0,nx=0,ny=0,nz=0;
@@ -2047,5 +2059,145 @@ muatTangan();
   requestAnimationFrame(cek);
  }
  requestAnimationFrame(cek);
+})();
+
+// ---------- mode hemat otomatis: resolusi dinamis + skinning lebih jarang ----------
+(function(){
+ let frame=0, sejak=0; // mulai ukur sesudah game siap, bukan saat memuat
+ window.__skalaRender=1; window.__hemat=Q.get('hemat')==='1';
+ if(window.__hemat)window.__skalaRender=.75;
+ function pantau(now){
+  if(!window.__siap){requestAnimationFrame(pantau);return;}
+  if(!sejak)sejak=now;
+  frame++;
+  if(now-sejak>=2000){
+   const fps=frame*1000/(now-sejak); frame=0; sejak=now; window.__fps=Math.round(fps);
+   if(fps<24){window.__hemat=true;
+    window.__skalaRender=Math.max(.6,+(window.__skalaRender*.82).toFixed(2));}
+   else if(fps<34)window.__hemat=true;
+   else if(fps>52&&window.__skalaRender<1){
+    window.__skalaRender=Math.min(1,+(window.__skalaRender+.12).toFixed(2));
+    if(window.__skalaRender>=1)window.__hemat=false;}
+  }
+  requestAnimationFrame(pantau);
+ }
+ requestAnimationFrame(pantau);
+})();
+
+// ---------- aksi sayang: peluk sopan + cium pipi ----------
+// Kesepakatan lama: sopan, manis, tangan tidak raksasa, bukan cium bibir.
+TPOSE.peluk={x:.275,y:-.135,z:-.54, ex:.47,ey:-.32,ez:-.38,
+        fx:-.55,fy:.02,fz:-1, dx:.35,dy:1,dz:.05, sp:0,lm:0,
+        f0:.18,f1:.24,f2:.28,f3:.32,f4:.36};
+(function(){
+ const wadah=document.getElementById('aksiSayang');
+ const bP=document.getElementById('bPeluk'), bC=document.getElementById('bCium');
+ let jalan=null, dinginkanSampai=0, giliran=0;
+ const halus=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
+ const campur1=(a,b,t)=>a+(b-a)*t;
+ function hati(n){
+  const titik=keLayar(LYLI_X,1.52,LYLI_Z)||[innerWidth/2,innerHeight/2];
+  for(let i=0;i<n;i++){const e=document.createElement('div');
+   e.className='hatiKecil';e.textContent='♥';
+   e.style.left=(titik[0]+(Math.random()*90-45))+'px';
+   e.style.top=(titik[1]+(Math.random()*30-10))+'px';
+   e.style.setProperty('--geser',(Math.random()*56-28)+'px');
+   e.style.setProperty('--putar',(Math.random()*36-18)+'deg');
+   e.style.animationDelay=(i*0.13)+'s';e.style.fontSize=(14+Math.random()*10)+'px';
+   document.body.append(e);setTimeout(()=>e.remove(),2200+i*130);}}
+ function mulai(nama){
+  if(jalan||waktu<dinginkanSampai)return;
+  const j=Math.max(.2,jarakLyli());
+  const ux=(pemain.x-LYLI_X)/j, uz=(pemain.z-LYLI_Z)/j;   // arah Lyli -> pemain
+  const sx=-uz, sz=ux;                                      // arah samping
+  perhatian=true;jauhSejak=0;sudahSapa=true;
+  document.getElementById('petunjuk').style.opacity=0;
+  const awal={x:pemain.x,z:pemain.z,yaw,pitch};
+  let tujuan;
+  if(nama==='peluk'){
+   tujuan={x:LYLI_X+ux*.54, z:LYLI_Z+uz*.54};
+  }else{ // cium pipi: mendekat miring dari sisi, bukan lurus ke bibir
+   tujuan={x:LYLI_X+ux*.46+sx*.17, z:LYLI_Z+uz*.46+sz*.17};
+  }
+  tujuan.yaw=Math.atan2(LYLI_X-tujuan.x,-(LYLI_Z-tujuan.z))/DR;
+  // yaw tujuan dipilih yang paling dekat dengan yaw sekarang (tidak muter jauh)
+  tujuan.yaw=awal.yaw+(((tujuan.yaw-awal.yaw+540)%360)-180);
+  const jarakT=Math.hypot(LYLI_X-tujuan.x,LYLI_Z-tujuan.z);
+  tujuan.pitch=Math.atan2(1.55-(nama==='peluk'?1.40:1.50),jarakT)/DR;
+  if(nama==='cium')tujuan.yaw-=7;          // wajahnya agak ke sisi, pipi yang dituju
+  jalan={nama,awal,tujuan,mulai:waktu,batal:0,dariBatal:null,sudah:{},
+         lama:nama==='peluk'?3.6:3.0, masuk:nama==='peluk'?1.05:.85,
+         tahan:nama==='peluk'?2.55:1.95};
+  pemain.vx=pemain.vz=0;
+  if(nama==='peluk'){tanganTurun=false;
+   document.getElementById('bSembunyi').textContent='Sembunyi';
+   setTangan('peluk');setEkspresi('manja');}
+  else setEkspresi('kaget');
+  window.__aksi=nama;
+ }
+ function selesai(){
+  const a=jalan.awal; pemain.x=a.x;pemain.z=a.z;yaw=a.yaw;pitch=a.pitch;
+  pemain.vx=pemain.vz=0; setTangan('diam');
+  dinginkanSampai=waktu+4; jalan=null; window.__aksi='';}
+ const KATA_PELUK=['Mm… hangat. Jangan buru-buru lepas, sayang.',
+  'Nah gitu. Istri seleb juga butuh dipeluk, tahu.',
+  'Pelukanmu selalu paling enak, sayang.'];
+ const KATA_CIUM=['Eh! …Nakal. Sekali lagi juga boleh, sih.',
+  'Sayang! Pipiku jadi merah nih.',
+  'Hmph, curang. Tapi aku suka.'];
+ function langkah(){
+  // tombol hanya saat dekat, atau crosshair ke Lyli dari jarak wajar
+  const j=jarakLyli();
+  wadah.classList.toggle('tampil',!jalan&&j<1.75&&(window.__bidik||j<1.15));
+  const dingin=waktu<dinginkanSampai; bP.disabled=bC.disabled=dingin;
+  if(jalan){
+   const A=jalan, t=waktu-A.mulai;
+   const adaGerak=Math.abs(joy.x)+Math.abs(joy.y)>.05
+     ||tombol.w||tombol.a||tombol.s||tombol.d
+     ||tombol.arrowup||tombol.arrowdown||tombol.arrowleft||tombol.arrowright;
+   if(adaGerak&&!A.batal&&t>.25){A.batal=waktu;
+    A.dariBatal={x:pemain.x,z:pemain.z,yaw,pitch};setTangan('diam');}
+   if(A.batal){
+    const k=halus((waktu-A.batal)/.55);
+    pemain.x=campur1(A.dariBatal.x,A.awal.x,k);
+    pemain.z=campur1(A.dariBatal.z,A.awal.z,k);
+    yaw=campur1(A.dariBatal.yaw,A.awal.yaw,k);
+    pitch=campur1(A.dariBatal.pitch,A.awal.pitch,k);
+    if(k>=1)selesai();
+   }else{
+    let k;
+    if(t<A.masuk)k=halus(t/A.masuk);
+    else if(t<A.tahan)k=1;
+    else k=1-halus((t-A.tahan)/(A.lama-A.tahan));
+    // napas halus saat menahan pelukan
+    const napas=(A.nama==='peluk'&&t>=A.masuk&&t<A.tahan)?Math.sin((t-A.masuk)*2.4)*.006:0;
+    pemain.x=campur1(A.awal.x,A.tujuan.x,k);
+    pemain.z=campur1(A.awal.z,A.tujuan.z,k);
+    yaw=campur1(A.awal.yaw,A.tujuan.yaw,k);
+    pitch=campur1(A.awal.pitch,A.tujuan.pitch,k)+napas*40;
+    pemain.vx=pemain.vz=0;
+    if(t>=A.masuk&&t<A.tahan){
+     if(A.nama==='peluk'){
+      kedipMulai=waktu-.10;                    // mata terpejam senyum
+      if(!A.sudah.kata){A.sudah.kata=1;
+       bilang(KATA_PELUK[giliran++%KATA_PELUK.length],2.6);hati(3);}
+     }else if(!A.sudah.kata){A.sudah.kata=1;
+      setEkspresi('manja');hati(6);
+      bilang(KATA_CIUM[giliran++%KATA_CIUM.length],2.6);}
+    }
+    if(t>=A.tahan&&!A.sudah.keluar){A.sudah.keluar=1;
+     setTangan('diam');setEkspresi('senyum');}
+    if(t>=A.lama)selesai();
+   }
+  }
+  requestAnimationFrame(langkah);
+ }
+ bP.onclick=()=>mulai('peluk');
+ bC.onclick=()=>mulai('cium');
+ window.__aksiSayang=mulai;
+ requestAnimationFrame(langkah);
+ if(Q.get('aksi')){const tunggu=setInterval(()=>{
+   if(window.__siap===1&&window.__tanganSiap===1){clearInterval(tunggu);
+    perhatian=true;lyliYaw=yawKePemain();mulai(Q.get('aksi'));}},100);}
 })();
 </script></body></html>
