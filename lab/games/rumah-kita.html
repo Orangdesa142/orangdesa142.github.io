@@ -1745,26 +1745,27 @@ const TJ=(Q.get('tj')||'-50,-20,-33,60,50').split(',').map(Number); // jempol ge
 let TGN=null, tanganState='diam', tanganSampai=0, tanganTurun=false;
 const TPOSE={
  // v5: koordinat ruang VIEWMODEL (proyeksi sendiri FOV 46 derajat, lihat
- // gambarTangan), bukan kamera dunia. Tangan lebih dekat ke tengah-bawah,
- // lengan cuma masuk pendek dari tepi bawah seperti patokan pengguna.
+ // gambarTangan), bukan kamera dunia. v6 penyesuaian pengguna: pergelangan
+ // DAN hint siku digeser sama persis ke tepi (+x) dan sedikit menjauh (-z),
+ // jadi arah lengan, pose jari, dan semua yang sudah bagus tidak berubah.
  // f0..f4 = 0 rileks bawaan model .. 1 kepalan PENUH yang sudah dibatasi
  // anatomis (BATAS_JARI); negatif dikit = jari diluruskan.
- diam:   {x:.165,y:-.215,z:-.55, ex:.235,ey:-.39,ez:-.37,
+ diam:   {x:.240,y:-.185,z:-.62, ex:.310,ey:-.36,ez:-.44,
           fx:-.06,fy:-.12,fz:-1, dx:.80,dy:.55,dz:.05, sp:0,lm:0,
           f0:.15,f1:.26,f2:.30,f3:.34,f4:.38},
- lambai: {x:.175,y:-.065,z:-.52, ex:.25,ey:-.34,ez:-.31,
+ lambai: {x:.255,y:-.065,z:-.58, ex:.33,ey:-.34,ez:-.37,
           fx:-.06,fy:1,fz:-.18, dx:.12,dy:.05,dz:1, sp:.5,lm:1,
           f0:0,f1:-.12,f2:-.12,f3:-.08,f4:-.02},
- lihat:  {x:.168,y:-.095,z:-.46, ex:.235,ey:-.35,ez:-.29,
+ lihat:  {x:.248,y:-.095,z:-.52, ex:.315,ey:-.35,ez:-.35,
           fx:-.20,fy:1,fz:-.28, dx:.82,dy:.02,dz:-.42, sp:-.9,lm:0,
           f0:.16,f1:.20,f2:.25,f3:.30,f4:.36},
- buka:   {x:.162,y:-.090,z:-.46, ex:.23,ey:-.35,ez:-.29,
+ buka:   {x:.242,y:-.090,z:-.52, ex:.31,ey:-.35,ez:-.35,
           fx:-.16,fy:.95,fz:-.20, dx:.78,dy:.08,dz:-.55, sp:.4,lm:0,
           f0:.04,f1:-.04,f2:-.02,f3:.03,f4:.09},
- genggam:{x:.162,y:-.090,z:-.46, ex:.23,ey:-.35,ez:-.29,
+ genggam:{x:.242,y:-.090,z:-.52, ex:.31,ey:-.35,ez:-.35,
           fx:-.16,fy:.95,fz:-.20, dx:.78,dy:.08,dz:-.55, sp:0,lm:0,
           f0:1,f1:1,f2:1,f3:1,f4:1},
- tunjuk: {x:.135,y:-.085,z:-.50, ex:.21,ey:-.36,ez:-.33,
+ tunjuk: {x:.185,y:-.085,z:-.56, ex:.26,ey:-.36,ez:-.39,
           fx:-.12,fy:.42,fz:-1, dx:.45,dy:1,dz:.10, sp:0,lm:0,
           f0:.88,f1:-.14,f2:.95,f3:.95,f4:.95}};
 // sisi +1 kanan, -1 kiri. Lambai/tunjuk kanan saja, kiri tetap rileks rendah.
