@@ -154,6 +154,7 @@ input[type=range]{width:100%;accent-color:#ff8fc7}
 </section>
 </main>
 <script src="vella-core.js"></script>
+<script src="otak-bawaan.js"></script><!-- cuma ada di dalam APK; di browser kosong, tidak apa-apa -->
 <script>
 "use strict";
 var $=function(i){return document.getElementById(i)};
@@ -161,8 +162,27 @@ var WAJAH='<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="34" fill="#ffe3
 $("ava").insertAdjacentHTML("afterbegin",WAJAH);
 var BASE="https://iqevebipaxchwxelqegs.supabase.co/rest/v1/rpc/";
 var KEY="sb_publishable_lc-BV67ZC9IU2m_A7yl-Iw_9358TfIR";
-var KODE=null,GKODE=null,CEK="c8d2b36f73360f59add3e2da022eb91d"; /* kode kanal diturunkan dari kata sandi (PBKDF2), tidak tertulis di halaman */
-function rpc(n,d){return fetch(BASE+n,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(d)}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){return t?JSON.parse(t):null})}
+var KODE=null,GKODE=null,DK=null,keadaan="online",bawaanCache=undefined,CEK="c8d2b36f73360f59add3e2da022eb91d"; /* kode kanal diturunkan dari kata sandi (PBKDF2), tidak tertulis di halaman */
+function rpc(n,d){var ac=window.AbortController?new AbortController():null;
+ var t=ac?setTimeout(function(){ac.abort()},7000):null;
+ return fetch(BASE+n,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(d),signal:ac?ac.signal:undefined})
+ .then(function(r){clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.text()})
+ .then(function(x){return x?JSON.parse(x):null},function(e){clearTimeout(t);throw e})}
+function tanggalCantik(ts){return ts?new Date(ts).toLocaleString("id-ID",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"tidak diketahui"}
+function belumTersimpan(apa,ya){try{ya?localStorage.setItem("vella-belum-"+apa,String(Date.now())):localStorage.removeItem("vella-belum-"+apa)}catch(e){}}
+function adaBelum(apa){try{return !!localStorage.getItem("vella-belum-"+apa)}catch(e){return false}}
+/* Otak bawaan APK: salinan otak bersama, terenkripsi kata sandi keluarga.
+   Baru bisa dibuka sesudah kunci keluarga cocok; di browser tidak ada. */
+async function otakBawaan(){
+ if(bawaanCache!==undefined)return bawaanCache;bawaanCache=null;
+ try{var b=window.VELLA_BAWAAN;if(!b||!DK)return null;
+  var ekor=new TextEncoder().encode("|otak-bawaan"),gab=new Uint8Array(DK.length+ekor.length);
+  gab.set(DK);gab.set(ekor,DK.length);
+  var kunci=await crypto.subtle.importKey("raw",await crypto.subtle.digest("SHA-256",gab),"AES-GCM",false,["decrypt"]);
+  var polos=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(b.iv)},kunci,unb64(b.data));
+  bawaanCache=JSON.parse(new TextDecoder().decode(polos))}catch(e){bawaanCache=null}
+ return bawaanCache}
+function salinanHP(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function ambil(k){return rpc("ambil_mata",{kode:k}).then(function(a){return a&&a[0]?JSON.parse(a[0].gambar):null})}
 function kirim(k,d){var s=JSON.stringify(d);if(s.length>158000)return Promise.reject(new Error("kegedean ("+s.length+" huruf, maksimal 160.000)"));return rpc("kirim_mata",{kode:k,gambar:s})}
 function b64(bytes){var s="";for(var i=0;i<bytes.length;i+=8192)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return btoa(s)}
@@ -196,11 +216,12 @@ function simpanOnline(){
    d.corpus=baris.join("\n")+"\n";$("corpus").value=d.corpus;
    (lama.ingatan||[]).forEach(function(x){if(ingatan.indexOf(x)<0)ingatan.push(x)});d.ingatan=ingatan;
    seq=Math.max(seq,lama.seq||0)}
-  d.seq=++seq;cadangan(d);return kirim(KODE,d).then(function(){return d})})}
+  d.seq=++seq;cadangan(d);return kirim(KODE,d).then(function(){belumTersimpan("kata",false);keadaan="online";return d},
+   function(e){belumTersimpan("kata",true);throw e})})}
 function refresh(){
  $("stSteps").textContent=fmt(steps);$("stLoss").textContent=lastLoss===null?"—":lastLoss.toFixed(2);
  $("stChars").textContent=fmt($("corpus").value.split("\n").filter(function(x){return x.trim()}).length);
- $("status").textContent=siap?("online · "+fmt(steps)+" langkah"+(lastLoss!==null?" · rugi "+lastLoss.toFixed(2):"")):"menyambung…";
+ $("status").textContent=siap?(keadaan+" · "+fmt(steps)+" langkah"+(lastLoss!==null?" · rugi "+lastLoss.toFixed(2):"")):"menyambung…";
  $("ingatanList").textContent=ingatan.length?ingatan.map(function(x){return "• "+x}).join("\n"):"Belum ada catatan. Ketik di chat: ingat: …";
  $("ingatanList").style.whiteSpace="pre-wrap";
  if(otak)$("brainInfo").textContent="Transformer: "+otak.cfg.layers+" lapis, lebar "+otak.cfg.d+", "+otak.cfg.heads+
@@ -243,7 +264,8 @@ function kirimChat(){var isi=$("isi").value.trim();if(!isi||!siap)return;$("isi"
   simpanOnline().then(function(){pesan("sudah kucatat 🧠 "+m[1],"vella")})
   .catch(function(){pesan("kucatat di HP ini dulu ya, sinyalnya susah","vella")});return}
  if($("belajarChat").checked){var l=isi.toLowerCase(),c=$("corpus");
-  if(c.value.split("\n").indexOf(l)<0){c.value+=(c.value.endsWith("\n")?"":"\n")+l+"\n";otak.syncVocab(c.value);refresh()}}
+  if(c.value.split("\n").indexOf(l)<0){c.value+=(c.value.endsWith("\n")?"":"\n")+l+"\n";otak.syncVocab(c.value);
+   cadangan(keData());belumTersimpan("kata",true);refresh()}}
  balas(isi)}
 $("kirimBtn").onclick=kirimChat;
 $("isi").addEventListener("keydown",function(e){if(e.key==="Enter")kirimChat()});
@@ -269,7 +291,7 @@ async function runTraining(total){
  $("log").textContent="Beres "+fmt(done)+" langkah, menyimpan bersama…";
  try{await simpanOnline();$("log").textContent="Beres! Total "+fmt(steps)+" langkah, rugi "+lastLoss.toFixed(3)+". Tersimpan bersama ✓";
   pesan("Vella baru belajar "+fmt(done)+" langkah · rugi "+lastLoss.toFixed(2),"sistem")}
- catch(e){$("log").textContent="Belajarnya beres tapi gagal simpan online: "+e.message+". Cadangan di HP aman."}
+ catch(e){$("log").textContent="Belajarnya beres di HP ini, tapi BELUM masuk otak bersama (jaringan). Jangan hapus aplikasi; buka lagi pas ada jaringan, kalimat dan catatanmu kugabungkan sendiri."}
  refresh()}
 $("trainBtn").onclick=$("latihCepat").onclick=function(){runTraining(Math.max(1,parseInt($("stepsIn").value)||300))};
 $("trainForeverBtn").onclick=function(){runTraining(Infinity)};
@@ -307,21 +329,40 @@ function tunjuk(apa){
 $("tabChat").onclick=function(){tunjuk("chat")};
 $("tabGambar").onclick=function(){tunjuk("gambar")};
 $("aturBtn").onclick=function(){tunjuk($("halAtur").classList.contains("buka")?"chat":"atur")};
-function muat(){
- ambil(KODE).then(function(d){
-  if(d){dariData(d);cadangan(d)}
-  else{var c=localStorage.getItem("vella-kata");
-   if(c){dariData(JSON.parse(c));simpanOnline().catch(function(){});
-    pesan("Otak Vella dipulihkan dari cadangan HP ini","sistem")}
-   else{$("status").textContent="otaknya belum ada";pesan("Otak Vella belum ketemu. Bilang Lyli ya.","sistem");return}}
-  refresh();
-  pesan("halo! aku vella ✨ transformer kecil yang kalian latih berdua. ketik sesuatu, atau suruh aku ingat: ingat: …","vella");
-  if(d&&d.oleh)pesan("Terakhir dilatih: "+d.oleh+" · "+fmt(steps)+" langkah","sistem");
- }).catch(function(){
-  var c=localStorage.getItem("vella-kata");
-  if(c){dariData(JSON.parse(c));refresh();$("status").textContent="offline · cadangan HP";
-   pesan("sinyalnya lagi susah, aku pakai ingatan di HP ini dulu ya","vella")}
-  else $("status").textContent="gagal menyambung, coba muat ulang"})}
+function sapa(){pesan("halo! aku vella ✨ transformer kecil yang kalian latih berdua. ketik sesuatu, atau suruh aku ingat: ingat: …","vella")}
+async function muat(){
+ var d=null,sambung=true;
+ try{d=await ambil(KODE)}catch(e){sambung=false}
+ var c=salinanHP("vella-kata"),tertunda=adaBelum("kata");
+ if(sambung&&d){
+  keadaan="online";
+  var gabung=false;
+  if(tertunda&&c){ /* latihan offline: kalimat + catatan digabung, jangan hilang diam-diam */
+   var baris=(d.corpus||"").split("\n").filter(function(x){return x.trim()});
+   (c.corpus||"").split("\n").forEach(function(x){if(x.trim()&&baris.indexOf(x)<0){baris.push(x);gabung=true}});
+   d.corpus=baris.join("\n")+"\n";
+   d.ingatan=d.ingatan||[];(c.ingatan||[]).forEach(function(x){if(d.ingatan.indexOf(x)<0){d.ingatan.push(x);gabung=true}})}
+  dariData(d);cadangan(d);refresh();sapa();
+  if(d.oleh)pesan("Terakhir dilatih: "+d.oleh+" · "+fmt(steps)+" langkah","sistem");
+  if(tertunda)simpanOnline().then(function(){refresh();
+    pesan(gabung?"Kalimat dan catatan dari latihan offline-mu sudah kugabungkan ke otak bersama ✓ Langkah latih offline-nya sendiri tidak ikut, jadi biar latihan otomatis yang memoles lagi ya."
+                :"Latihan offline-mu sudah kuperiksa; tidak ada kalimat baru, otak bersama yang dipakai.","sistem")})
+   .catch(function(){});
+  return}
+ var b=await otakBawaan(),bawaan=b?b.kata:null;
+ /* offline / server kosong: salinan HP vs otak bawaan APK, yang lebih baru menang;
+    kalau ada latihan offline yang belum tersimpan, salinan HP selalu menang */
+ var pakai=null,sumber="";
+ if(c&&(!bawaan||tertunda||(c.ts||0)>=(bawaan.ts||0))){pakai=c;sumber="cadangan HP ini, salinan "+tanggalCantik(c.ts)}
+ else if(bawaan){pakai=bawaan;sumber="otak bawaan aplikasi, salinan "+tanggalCantik(b.diambil)}
+ if(!pakai){$("status").textContent=sambung?"otaknya belum ada":"gagal menyambung, coba muat ulang";
+  if(sambung)pesan("Otak Vella belum ketemu. Bilang Lyli ya.","sistem");return}
+ keadaan=sambung?"online":"offline";
+ dariData(pakai);cadangan(pakai);refresh();
+ if(sambung){simpanOnline().catch(function(){});
+  pesan("Otak Vella dipulihkan dari "+sumber,"sistem");sapa()}
+ else{pesan("jaringannya lagi ilang, tapi aku tetap di sini 🤍 aku pakai "+sumber+". ngobrol aja kayak biasa ya","vella");
+  if(tertunda)pesan("Ada latihan offline yang belum masuk otak bersama. Nanti pas jaringan balik, buka aku lagi ya.","sistem")}}
 
 /* ===== otak gambar: autoencoder kecil 16x16 (belajar beneran dari contoh) ===== */
 var N=768,GH=32,GZ=8,gSiap=false,gP=null,gImgs=[],gSteps=0,gLoss=null,gSeq=0,gAdam=null,gSibuk=false;
@@ -373,22 +414,37 @@ function gData(){var w={};Object.keys(gP).forEach(function(k){w[k]=pack(gP[k],8)
   imgs:gImgs.map(function(x){var b=new Uint8Array(N);for(var i=0;i<N;i++)b[i]=Math.round(x[i]*255);return b64(b)})}}
 function gSimpan(){var d=gData();d.seq=++gSeq;
  try{localStorage.setItem("vella-gambar",JSON.stringify(d))}catch(e){}
- return kirim(GKODE,d)}
+ return kirim(GKODE,d).then(function(r){belumTersimpan("gambar",false);return r},
+  function(e){belumTersimpan("gambar",true);throw e})}
 function gDari(d){gSeq=d.seq||0;gSteps=d.steps||0;gLoss=d.loss;gP={};
  Object.keys(d.w).forEach(function(k){gP[k]=unpack(d.w[k],8)});
  gImgs=(d.imgs||[]).map(function(s){var b=unb64(s),x=new Float32Array(N);
   for(var i=0;i<N;i++)x[i]=b[i]/255;return x});gAdam=null;gSiap=true}
-function muatGambar(){
+async function muatGambar(){
  $("glog").textContent="Memuat otak gambar…";
- ambil(GKODE).then(function(d){
-  if(d)gDari(d);
-  else{var c=localStorage.getItem("vella-gambar");
-   if(c){gDari(JSON.parse(c));gSimpan().catch(function(){})}
-   else{gP=gBaru();gSiap=true}}
-  gRefresh();$("glog").textContent=gImgs.length?"Ada "+gImgs.length+" contoh. Pencet ✨ Gambar dong, atau latih lagi.":"Belum ada contoh — gambar dulu di bawah.";
- }).catch(function(){var c=localStorage.getItem("vella-gambar");
-  if(c)gDari(JSON.parse(c));else{gP=gBaru();gSiap=true}gRefresh();
-  $("glog").textContent="Sinyal susah, pakai cadangan HP ini dulu."})}
+ var d=null,sambung=true;
+ try{d=await ambil(GKODE)}catch(e){sambung=false}
+ var c=salinanHP("vella-gambar"),tertunda=adaBelum("gambar");
+ if(sambung&&d){
+  var baru=0;
+  if(tertunda&&c){d.imgs=d.imgs||[];
+   (c.imgs||[]).forEach(function(x){if(d.imgs.indexOf(x)<0){d.imgs.push(x);baru++}})}
+  gDari(d);
+  try{localStorage.setItem("vella-gambar",JSON.stringify(d))}catch(e){}
+  if(tertunda)gSimpan().catch(function(){});
+  gRefresh();
+  $("glog").textContent=(baru?baru+" gambar contoh offline-mu sudah kugabungkan ✓ Latih lagi biar dia hafal. ":"")+
+   (gImgs.length?"Ada "+gImgs.length+" contoh. Pencet ✨ Gambar dong, atau latih lagi.":"Belum ada contoh — gambar dulu di bawah.");
+  return}
+ var b=await otakBawaan(),bawaan=b?b.gambar:null,pakai=null,sumber="";
+ if(c&&(!bawaan||tertunda||(c.ts||0)>=(bawaan.ts||0))){pakai=c;sumber="cadangan HP, salinan "+tanggalCantik(c.ts)}
+ else if(bawaan){pakai=bawaan;sumber="otak bawaan aplikasi, salinan "+tanggalCantik(b.diambil)}
+ if(pakai){gDari(pakai);if(sambung)gSimpan().catch(function(){})}
+ else{gP=gBaru();gSiap=true}
+ gRefresh();
+ $("glog").textContent=pakai?((sambung?"Otak gambar dipulihkan dari ":"Offline, otak gambar dari ")+sumber+". Ada "+gImgs.length+" contoh, pencet ✨ Gambar dong.")
+  :"Belum ada contoh — gambar dulu di bawah."}
+
 $("gLatih").onclick=async function(){
  if(gSibuk||!gImgs.length){$("glog").textContent="Kasih contoh gambar dulu ya.";return}
  gSibuk=true;reaksi("sibuk");this.disabled=true;
@@ -399,7 +455,7 @@ $("gLatih").onclick=async function(){
   gRefresh();await new Promise(function(r){setTimeout(r,0)})}
  gSibuk=false;this.disabled=false;reaksi("diam");
  try{await gSimpan();$("glog").textContent="Beres! Rugi gambar "+gLoss.toFixed(3)+". Tersimpan bersama ✓ Sekarang suruh dia gambar."}
- catch(e){$("glog").textContent="Belajar beres, gagal simpan online: "+e.message+". Contoh mungkin kebanyakan."}
+ catch(e){$("glog").textContent="Belajar gambarnya beres di HP ini, tapi BELUM masuk otak bersama (jaringan atau contoh kebanyakan). Buka lagi pas ada jaringan ya."}
  gRefresh()};
 $("gTemp").oninput=function(){$("gTempVal").textContent=$("gTemp").value};
 $("gBuat").onclick=function(){
@@ -452,7 +508,7 @@ function byteDari(h){var a=new Uint8Array(h.length/2);for(var i=0;i<a.length;i++
 async function cekDk(dk){var e=new TextEncoder(),gabung=new Uint8Array(dk.length+4);
  gabung.set(dk);gabung.set(e.encode("|cek"),dk.length);
  return hexDari(await crypto.subtle.digest("SHA-256",gabung)).slice(0,32)===CEK}
-function bukaDengan(dk){KODE="vella-"+hexDari(dk).slice(0,28);GKODE=KODE+"-gambar";
+function bukaDengan(dk){DK=dk;KODE="vella-"+hexDari(dk).slice(0,28);GKODE=KODE+"-gambar";
  try{localStorage.setItem("vella-kunci-v1",hexDari(dk))}catch(e){}
  $("kunciLayar").style.display="none";muat()}
 async function cobaMasuk(){
