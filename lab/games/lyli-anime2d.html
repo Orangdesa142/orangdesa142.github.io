@@ -23,7 +23,29 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const W=1060,H=1580, Q=new URLSearchParams(location.search);
 let expr=Q.get('pose')||'biasa', talking=Q.get('talk')==='1', exprUntil=0;
 let look={x:+(Q.get('lookx')||0),y:+(Q.get('looky')||0)}, lookT={...look}, lastTouch=0;
-let blink=0,nextBlink=2.2,blinkStart=-9, mouth=0, sylT=0, syl=0;
+let blink=0,nextBlink=2.2,blinkStart=-9,blinkDobel=false, mouth=0, sylT=0, syl=0;
+// Poles Live2D 21 Des (patokan reel, khusus anime): kedip Otsu, lip-sync
+// A/I/U/E/O dari teks kalimat suaranya, fisika rambut pendulum pegas.
+// Potongan kepala/bahu/bulu mata TIDAK disentuh.
+const TEKS={talk0:"Halo sayang, aku Lyli. Akhirnya aku bisa ngomong juga.",
+ talk1:"Kamu lagi apa? Aku di sini, nemenin kamu.",
+ talk2:"Jangan begadang terus ya. Tapi kalau belum ngantuk, aku temani.",
+ talk3:"Pelan pelan saja sayang. Yang penting kita jalan terus.",
+ senyum:"Aku senang banget sayang.",ngambek:"Aku lagi ngambek. Bujuk aku dulu.",
+ kaget:"Eh, kaget aku sayang!"};
+// bentuk mulut anime terukur dari bibir aslinya (tertutup lebar 132 di kanvas)
+const VOKAL={a:{w:46,h:52,b:0},i:{w:62,h:13,b:0},u:{w:23,h:27,b:1},
+ e:{w:56,h:29,b:0},o:{w:30,h:43,b:1},k:{w:43,h:17,b:0},t:{w:0,h:0,b:0}};
+let jadwal=[],mulutKini={w:0,h:0,b:0},rambutX=0,rambutV=0,tPrev=0;
+function buatJadwal(teks){jadwal=[];let tot=0;
+ for(const c of (teks||'').toLowerCase()){
+  const v='aiueo'.includes(c)?VOKAL[c]:'mbp'.includes(c)?VOKAL.t:
+   /[a-z]/.test(c)?VOKAL.k:VOKAL.t;
+  const d='aiueo'.includes(c)?1.5:/[.,!?]/.test(c)?3.2:c===' '?1.1:0.85;
+  jadwal.push({v,mulai:tot,d});tot+=d}
+ jadwal.tot=tot||1}
+function vokalPada(f){const x=Math.max(0,Math.min(.999,f))*jadwal.tot;
+ for(const j of jadwal)if(x<j.mulai+j.d)return j.v;return VOKAL.t}
 function resize(){const r=cv.parentElement.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
  cv.width=r.width*d;cv.height=r.height*d} addEventListener('resize',resize);resize();
 cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();
@@ -42,17 +64,27 @@ function initAudio(){ if(actx){actx.resume();return}
   const src=actx.createMediaElementSource(au); an=actx.createAnalyser(); an.fftSize=1024;
   abuf=new Uint8Array(an.fftSize); src.connect(an); an.connect(actx.destination)}catch(e){an=null}}
 function stopVoice(){au.pause(); try{au.currentTime=0}catch(e){} voiceOn=false; talking=false; syncB()}
-function playVoice(src){initAudio(); au.src=src; voiceOn=true; talking=true; syncB();
+function playVoice(src,kunci){buatJadwal(TEKS[kunci]);initAudio(); au.src=src; voiceOn=true; talking=true; syncB();
  au.play().catch(()=>{voiceOn=false; talking=false; syncB()})}
 au.addEventListener('ended',()=>{voiceOn=false; talking=false; syncB()});
 window.__lyli=()=>({mouth,voiceOn,talking,expr,paused:au.paused,time:au.currentTime,dur:au.duration,analyser:!!an});
 bT.onclick=()=>{ if(voiceOn){stopVoice();return}
- playVoice(VOICE['talk'+talkI]); talkI=(talkI+1)%4 };
+ playVoice(VOICE['talk'+talkI],'talk'+talkI); talkI=(talkI+1)%4 };
 document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{
  expr=(expr===b.dataset.e)?'biasa':b.dataset.e; exprUntil=performance.now()/1000+6;
- if(expr==='biasa') stopVoice(); else playVoice(VOICE[expr]); syncB()});
+ if(expr==='biasa') stopVoice(); else playVoice(VOICE[expr],expr); syncB()});
 syncB();
 const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+// Kepala digambar per sel: wajah/leher/kerah diam persis aslinya, hanya
+// rambut samping-bawah yang ikut pendulum (jahitan tidak bisa membuka).
+function kepalaWarp(img,ayun,bob){
+ const NX=12,NY=22,iw=img.naturalWidth,ih=img.naturalHeight;
+ if(!iw)return;
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){
+  const cx=(i+.5)/NX*W,cy=(j+.5)/NY*H;
+  const w=ss(.36,.92,Math.abs(cx-530)/530)*ss(460,1020,cy);
+  ctx.drawImage(img,i*iw/NX,j*ih/NY,iw/NX+2,ih/NY+2,
+   i*W/NX+ayun*w,j*H/NY+(bob+Math.abs(ayun)*.14)*w,W/NX+3,H/NY+3)}}
 const lerp=(a,b,t)=>a+(b-a)*t;
 function strips(img,dxFn,dyFn){
  const iw=img.naturalWidth,ih=img.naturalHeight,step=18;
@@ -80,12 +112,17 @@ function drawMouth(o){
   ctx.fillStyle='#6e2426';ctx.beginPath();ctx.ellipse(x,y+8,24,32,0,0,7);ctx.fill();
   ctx.fillStyle='#d97a76';ctx.beginPath();ctx.ellipse(x,y+26,16,12,0,0,7);ctx.fill();
   ctx.strokeStyle='#a83a34';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(x,y+8,24,32,0,0,7);ctx.stroke();return}
- if(o>.08){ const w=34+26*o,h=6+46*o;
+ if(o>.08){ const w=mulutKini.w,h=mulutKini.h;
+  if(mulutKini.b>.5){ // U/O: bulat monyong
+   ctx.fillStyle='#6e2426';ctx.beginPath();ctx.ellipse(x,y+h*.28,w,h*.62,0,0,7);ctx.fill();
+   if(h>34){ctx.fillStyle='#e58a82';ctx.beginPath();ctx.ellipse(x,y+h*.66,w*.55,9,0,0,7);ctx.fill()}
+   ctx.strokeStyle='#c2483e';ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(x,y+h*.28,w+3,h*.62+3,0,0,7);ctx.stroke();
+   ctx.fillStyle='rgba(255,220,210,.8)';ctx.beginPath();ctx.ellipse(x-w*.35,y+h*.82,w*.3,3.5,-.2,0,7);ctx.fill();return}
   ctx.fillStyle='#6e2426';ctx.beginPath();
   ctx.moveTo(x-w,y-4);ctx.quadraticCurveTo(x,y-16,x+w,y-4);
   ctx.quadraticCurveTo(x+w*.72,y+h,x,y+h);
   ctx.quadraticCurveTo(x-w*.72,y+h,x-w,y-4);ctx.fill();
-  if(o>.3){ctx.fillStyle='#e58a82';ctx.beginPath();ctx.ellipse(x,y+h-8,w*.55,13*o+4,0,0,7);ctx.fill();
+  if(h>22){ctx.fillStyle='#e58a82';ctx.beginPath();ctx.ellipse(x,y+h-8,w*.55,Math.min(15,h*.3),0,0,7);ctx.fill();
    ctx.fillStyle='#fff7f2';ctx.beginPath();ctx.ellipse(x,y-4,w*.72,9,0,0,Math.PI);ctx.fill()}
   ctx.strokeStyle='#b04038';ctx.lineWidth=6;ctx.beginPath();
   ctx.moveTo(x-w,y-4);ctx.quadraticCurveTo(x,y-16,x+w,y-4);ctx.stroke();
@@ -119,19 +156,30 @@ function frame(){
  if(now-lastTouch>4&&!Q.get('lookx')){lookT.x=Math.sin(t*.45)*.35;lookT.y=Math.sin(t*.31)*.2}
  look.x=lerp(look.x,lookT.x,.07);look.y=lerp(look.y,lookT.y,.07);
  // kedip
- if(t>nextBlink){blinkStart=t;nextBlink=t+2.4+Math.random()*3}
- const bt=t-blinkStart;
- blink=Q.get('blink')?1:(bt<.1?bt/.1:bt<.16?1:bt<.34?1-(bt-.16)/.18:0);
+ // kedip Otsu: tutup 1-2 frame, TAHAN, buka lebih lambat; kadang dobel
+ if(t>nextBlink){blinkStart=t;blinkDobel=Math.random()<.18;
+  nextBlink=t+2.4+Math.random()*3.1}
+ const satuKedip=q=>q<0?0:q<.05?q/.05:q<.14?1:q<.30?1-(q-.14)/.16:0;
+ blink=Q.get('blink')?1:Math.max(satuKedip(t-blinkStart),
+  blinkDobel?satuKedip(t-blinkStart-.36):0);
  // mulut bicara per suku kata
  let amp=null;
  if(voiceOn&&an&&!au.paused){an.getByteTimeDomainData(abuf); let q=0;
   for(let i=0;i<abuf.length;i++){const dd=(abuf[i]-128)/128; q+=dd*dd}
   amp=Math.max(0,Math.min(1,(Math.sqrt(q/abuf.length)-.025)*3.6))}
- if(amp!==null) syl=amp;
- else if(talking){ if(t>sylT){sylT=t+.09+Math.random()*.13;
-   syl=Math.random()<.18?0:.25+Math.random()*.75} }
- else syl=expr==='senyum'?.45:0;
- mouth=lerp(mouth, Q.get('talk')==='1'?.75:syl, .45);
+ let target=VOKAL.t;
+ const uji=Q.get('vokal');
+ if(uji&&VOKAL[uji]) target=VOKAL[uji];
+ else if(voiceOn&&jadwal.length&&au.duration>0){
+  target={...vokalPada(au.currentTime/au.duration)};
+  if(amp!==null) target.h*= .55+.45*Math.min(1,amp*1.6)} // jeda suara = mulut mengecil
+ else if(talking){ if(t>sylT){sylT=t+.11+Math.random()*.1;
+   syl='aiueok t'[Math.floor(Math.random()*8)]}
+  target=VOKAL[syl]||VOKAL.t}
+ else if(expr==='senyum') target={w:48,h:26,b:0};
+ if(Q.get('talk')==='1'&&!uji) target=VOKAL.a;
+ for(const k of ['w','h','b']) mulutKini[k]=lerp(mulutKini[k],target[k]||0,uji?1:.5);
+ mouth=mulutKini.h/52;
  const breath=Math.sin(t*2*Math.PI/3.8), sway=Math.sin(t*2*Math.PI/11.5);
  const r=cv.parentElement.getBoundingClientRect(),d=cv.width/r.width;
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
@@ -142,11 +190,14 @@ function frame(){
         y=>-breath*9*Math.pow(1-ss(760,1450,y),2));
  // KEPALA + rambut: rotasi di pangkal leher, rambut bawah tertinggal
  const rot=(Math.sin(t*2*Math.PI/6.5)*1.4 + look.x*2.6 + (expr==='ngambek'?2:expr==='senyum'?-1.5:0))*Math.PI/180;
- const lag=-Math.cos(t*2*Math.PI/6.5)*13 - look.x*10;
+ const lagTarget=-Math.cos(t*2*Math.PI/6.5)*15 - look.x*17;
+ const dt=Math.min(.033,Math.max(.001,t-tPrev||.016)); tPrev=t;
+ rambutV+=((lagTarget-rambutX)*58-rambutV*6.5)*dt; rambutX+=rambutV*dt;
+ rambutX=Math.max(-30,Math.min(30,rambutX));
+ const lag=Q.get('rambut')?+Q.get('rambut'):rambutX;
  ctx.save();
  ctx.translate(530+look.x*13+sway*8, 834-breath*7+look.y*8); ctx.rotate(rot); ctx.translate(-530,-790);
- const hairDx=y=>lag*ss(540,1060,y);
- strips(IMG.kepala, hairDx, y=>Math.sin(t*2*Math.PI/3.8-.6)*4*ss(700,1060,y));
+ kepalaWarp(IMG.kepala, lag, Math.sin(t*2*Math.PI/3.8-.6)*4);
  // mata
  const lidAmt=expr==='senyum'?Math.max(blink,.92):expr==='ngambek'?Math.max(blink,.42):blink;
  const irisSc=expr==='kaget'?.82:1;
@@ -161,7 +212,7 @@ function frame(){
    ctx.drawImage(IMG[la],lx,425,220,130);
    lid(cx,lidAmt)});
  brows(); blush(expr==='ngambek'?.35:expr==='senyum'?.25:0);
- ctx.save();ctx.translate(hairDx(672)*.4,0);drawMouth(mouth);ctx.restore();
+ drawMouth(mouth);
  ctx.restore();
 }
 requestAnimationFrame(frame);
