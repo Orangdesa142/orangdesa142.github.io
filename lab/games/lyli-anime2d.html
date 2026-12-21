@@ -56,7 +56,7 @@ const PIPI=[{x:398,y:592},{x:668,y:592}];
 const snt={aktif:false,sisi:1,amt:0,vel:0,dx:0,dy:0,tx:0,ty:0,px:668,py:592,sx:0,sy:0};
 if(Q.get('pipi')){snt.sisi=Q.get('pipi')==='kiri'?0:1;snt.amt=1;
  snt.px=PIPI[snt.sisi].x+(snt.sisi?18:-18);snt.py=600;
- snt.dx=snt.tx=snt.sisi?22:-22;snt.dy=snt.ty=10}
+ snt.dx=snt.tx=Q.get('dx')!==null?+Q.get('dx'):(snt.sisi?22:-22);snt.dy=snt.ty=Q.get('dy')!==null?+Q.get('dy'):10}
 let trf=null; // transform frame terakhir, buat petakan jari ke kepala
 function keKepala(e){ if(!trf)return null; const r=cv.getBoundingClientRect();
  const d=cv.width/r.width;
@@ -159,7 +159,7 @@ const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 const pipiCache={};
 function pipiMesh(img){
  const i=snt.sisi, q=PIPI[i], amt=snt.amt, masuk=i?-1:1;
- const X0=i?530:3*W/12, X1=i?9*W/12:530, Y0=6*H/22, Y1=11*H/22;
+ const X0=i?530:2*W/12, X1=i?10*W/12:530, Y0=6*H/22, Y1=11*H/22;
  const M=7, RX0=X0-M, RX1=X1+M, RY0=Y0-M, RY1=Y1+M; // tumpang tepi anti jahitan
  let c=pipiCache[i];
  if(!c){ const kx=img.naturalWidth/W, ky=img.naturalHeight/H;
@@ -174,18 +174,28 @@ function pipiMesh(img){
  // faktor terpisah per kolom/baris, biar ringan di HP
  const kolom=[], baris=[];
  for(let px=0;px<w;px++){ const x=RX0+(px+.5)*fx, u=Math.abs(x-530)/265;
-  kolom.push({u,tekan:ss(.06,.80,u),tepi:1-ss(.90,1,u),
-   lokal:Math.exp(-(((x-q.x)/135)**2))*ss(.02,.25,u)}) }
+  kolom.push({u,tekan:ss(.08,.80,u),tepi:1-ss(.94,1.30,u),
+   lokal:Math.exp(-(((x-q.x)/150)**2))*ss(.02,.25,u)}) }
+ // Koreksi pengguna 21 Des: yang kembung-kempis CUMA pipi. Mata
+ // y467-525, jadi displacement NOL di atas 528 (pelipis/dahi diam),
+ // naik di bawah mata, penuh di pipi, habis di rahang bawah.
  for(let py=0;py<h;py++){ const y=RY0+(py+.5)*fy;
-  baris.push({tepi:ss(Y0,Y0+55,y)*(1-ss(Y1-70,Y1,y)),
-   vert:Math.exp(-(((y-(q.y+snt.dy*.3))/102)**2)),
-   lokal:Math.exp(-(((y-q.y)/115)**2))}) }
+  const pipi=ss(528,580,y)*(1-ss(712,785,y));
+  baris.push({vert:pipi*(.38+.62*Math.exp(-(((y-628)/98)**2))),
+   lokal:pipi*Math.exp(-(((y-q.y)/115)**2))}) }
+ // Tarik keluar harus TERASA: dulu tekanan masuk 16 melawan seretan
+ // .42, jadi ditarik keluar nyaris tidak kelihatan. Sekarang tekanan
+ // dasar hilang begitu jari menarik keluar, kontur ikut jari .82,
+ // dibatasi wajar manis (-32 melesak .. +34 ketarik, satuan kanvas).
+ const dir=i?1:-1, keluar=snt.dx*dir;
+ const dasar=14*Math.max(0,1-keluar/14);
+ const D=Math.max(-27,Math.min(34,-dasar+keluar*.82));
  for(let py=0;py<h;py++){ const r=baris[py];
-  for(let px=0;px<w;px++){ const k=kolom[px], tepi=k.tepi*r.tepi;
-   const tekan=k.tekan*r.vert*tepi, lokal=k.lokal*r.lokal*tepi;
+  for(let px=0;px<w;px++){ const k=kolom[px];
+   const tekan=k.tekan*r.vert*k.tepi, lokal=k.lokal*r.lokal*k.tepi;
    // peta balik: piksel tujuan mengambil asal sebelum digeser
-   let sx=px-(masuk*16*tekan+snt.dx*.42*lokal)*amt/fx;
-   let sy=py-(-3*tekan+snt.dy*.42*lokal)*amt/fy;
+   let sx=px-(dir*D*tekan+snt.dx*.12*lokal)*amt/fx;
+   let sy=py-(-3*tekan*(dasar/14)+snt.dy*.45*lokal)*amt/fy;
    sx=Math.max(0,Math.min(w-1.001,sx)); sy=Math.max(0,Math.min(h-1.001,sy));
    const x0=sx|0,y0=sy|0,tx=sx-x0,ty=sy-y0, d=(py*w+px)*4;
    let R=0,G=0,B=0,Al=0;
@@ -198,9 +208,9 @@ function pipiMesh(img){
 function kepalaWarp(img,ayun,bob){
  const NX=12,NY=22,iw=img.naturalWidth,ih=img.naturalHeight;
  if(!iw)return;
- const mesh=Math.abs(snt.amt)>.012, i0=snt.sisi?6:3;
+ const mesh=Math.abs(snt.amt)>.012, i0=snt.sisi?6:2;
  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){
-  if(mesh&&j>=6&&j<11&&i>=i0&&i<i0+3)continue; // diganti pipiMesh
+  if(mesh&&j>=6&&j<11&&i>=i0&&i<i0+4)continue; // diganti pipiMesh
   const cx=(i+.5)/NX*W,cy=(j+.5)/NY*H;
   const w=ss(.36,.92,Math.abs(cx-530)/530)*ss(460,1020,cy);
   ctx.drawImage(img,i*iw/NX,j*ih/NY,iw/NX+2,ih/NY+2,
