@@ -82,34 +82,19 @@ cv.addEventListener('pointermove',e=>{
  lihat(e)});
 const lepas=()=>{snt.aktif=false;snt.tx=snt.ty=0};
 cv.addEventListener('pointerup',lepas);cv.addEventListener('pointercancel',lepas);
-// tambalan pipi bertepi halus (dari gambar kepala asli, sekali saja)
-const patchCache={};
-function patchPipi(i){ if(patchCache[i])return patchCache[i];
- const img=IMG.kepala; if(!img.naturalWidth)return null;
- const RX=128,RY=100,q=PIPI[i],c=document.createElement('canvas');
- c.width=RX*2;c.height=RY*2; const g=c.getContext('2d');
- const k=img.naturalWidth/W, k2=img.naturalHeight/H;
- g.drawImage(img,(q.x-RX)*k,(q.y-RY)*k2,RX*2*k,RY*2*k2,0,0,RX*2,RY*2);
- g.globalCompositeOperation='destination-in';
- g.translate(RX,RY);g.scale(1,RY/RX);
- const gr=g.createRadialGradient(0,0,0,0,0,RX);
- gr.addColorStop(0,'#000');gr.addColorStop(.5,'#000');
- gr.addColorStop(1,'rgba(0,0,0,0)');
- g.fillStyle=gr;g.beginPath();g.arc(0,0,RX,0,7);g.fill();
- return patchCache[i]=c}
-function gambarPipi(){ const a=snt.amt; if(Math.abs(a)<.015)return;
- const q=PIPI[snt.sisi], c=patchPipi(snt.sisi); if(!c)return;
- ctx.save();
- ctx.translate(q.x+snt.dx*.65, q.y+snt.dy*.65);
- ctx.scale(1-.16*a, 1-.20*a);           // melesak ke dalam
- ctx.drawImage(c,-128,-100); ctx.restore();
- if(a>0){ // bayangan kontak lembut di titik jari + kilau tipis di tepinya
-  const g=ctx.createRadialGradient(snt.px,snt.py,0,snt.px,snt.py,78);
-  g.addColorStop(0,`rgba(176,86,86,${.20*a})`);
-  g.addColorStop(.6,`rgba(190,100,100,${.09*a})`);
-  g.addColorStop(1,'rgba(190,100,100,0)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(snt.px,snt.py,78,0,7);ctx.fill();
-  blushSatu(q.x,q.y-8,.38*a,96,46)}}
+// 21 Des (koreksi pengguna, screenshot HP): tambalan pipi di atas gambar
+// lama membawa garis kontur wajah, jadi pinggir pipi DOBEL. Jangan
+// diulang. Deformasi sekarang warp mesh kepala beneran di kepalaWarp:
+// sel sisi pipi yang disentuh diganti jaring segitiga, kontur bergerak
+// sebagai satu garis. Di sini tinggal bayangan kontak + blush.
+function gambarPipi(){ const a=snt.amt; if(a<=.015)return;
+ const q=PIPI[snt.sisi];
+ const g=ctx.createRadialGradient(snt.px,snt.py,0,snt.px,snt.py,78);
+ g.addColorStop(0,`rgba(176,86,86,${.18*a})`);
+ g.addColorStop(.6,`rgba(190,100,100,${.08*a})`);
+ g.addColorStop(1,'rgba(190,100,100,0)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(snt.px,snt.py,78,0,7);ctx.fill();
+ blushSatu(q.x,q.y-8,.38*a,96,46)}
 const bT=document.getElementById('bTalk');
 function syncB(){bT.classList.toggle('on',talking);
  document.querySelectorAll('[data-e]').forEach(b=>b.classList.toggle('on',b.dataset.e===expr))}
@@ -135,14 +120,59 @@ syncB();
 const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 // Kepala digambar per sel: wajah/leher/kerah diam persis aslinya, hanya
 // rambut samping-bawah yang ikut pendulum (jahitan tidak bisa membuka).
+// Warp per piksel (jaring segitiga dicoba dulu, jahitan diagonalnya
+// kelihatan di kulit mulus anime — cek3). Wilayahnya kecil, cuma
+// dihitung selagi pipi disentuh.
+const pipiCache={};
+function pipiMesh(img){
+ const i=snt.sisi, q=PIPI[i], amt=snt.amt, masuk=i?-1:1;
+ const X0=i?530:3*W/12, X1=i?9*W/12:530, Y0=6*H/22, Y1=11*H/22;
+ const M=7, RX0=X0-M, RX1=X1+M, RY0=Y0-M, RY1=Y1+M; // tumpang tepi anti jahitan
+ let c=pipiCache[i];
+ if(!c){ const kx=img.naturalWidth/W, ky=img.naturalHeight/H;
+  const w=Math.round((RX1-RX0)*kx), h=Math.round((RY1-RY0)*ky);
+  const asal=document.createElement('canvas'); asal.width=w; asal.height=h;
+  asal.getContext('2d').drawImage(img,RX0*kx,RY0*ky,w,h,0,0,w,h);
+  const keluar=document.createElement('canvas'); keluar.width=w; keluar.height=h;
+  c=pipiCache[i]={w,h,src:asal.getContext('2d').getImageData(0,0,w,h).data,
+   keluar,g:keluar.getContext('2d')} }
+ const {w,h,src}=c, out=c.g.createImageData(w,h), o=out.data;
+ const fx=(RX1-RX0)/w, fy=(RY1-RY0)/h;   // piksel -> koordinat kanvas
+ // faktor terpisah per kolom/baris, biar ringan di HP
+ const kolom=[], baris=[];
+ for(let px=0;px<w;px++){ const x=RX0+(px+.5)*fx, u=Math.abs(x-530)/265;
+  kolom.push({u,tekan:ss(.06,.80,u),tepi:1-ss(.90,1,u),
+   lokal:Math.exp(-(((x-q.x)/135)**2))*ss(.02,.25,u)}) }
+ for(let py=0;py<h;py++){ const y=RY0+(py+.5)*fy;
+  baris.push({tepi:ss(Y0,Y0+55,y)*(1-ss(Y1-70,Y1,y)),
+   vert:Math.exp(-(((y-(q.y+snt.dy*.3))/102)**2)),
+   lokal:Math.exp(-(((y-q.y)/115)**2))}) }
+ for(let py=0;py<h;py++){ const r=baris[py];
+  for(let px=0;px<w;px++){ const k=kolom[px], tepi=k.tepi*r.tepi;
+   const tekan=k.tekan*r.vert*tepi, lokal=k.lokal*r.lokal*tepi;
+   // peta balik: piksel tujuan mengambil asal sebelum digeser
+   let sx=px-(masuk*16*tekan+snt.dx*.42*lokal)*amt/fx;
+   let sy=py-(-3*tekan+snt.dy*.42*lokal)*amt/fy;
+   sx=Math.max(0,Math.min(w-1.001,sx)); sy=Math.max(0,Math.min(h-1.001,sy));
+   const x0=sx|0,y0=sy|0,tx=sx-x0,ty=sy-y0, d=(py*w+px)*4;
+   let R=0,G=0,B=0,Al=0;
+   for(let j=0;j<2;j++)for(let m=0;m<2;m++){
+    const bob=(m?tx:1-tx)*(j?ty:1-ty), n=((y0+j)*w+x0+m)*4, al=src[n+3]*bob;
+    R+=src[n]*al; G+=src[n+1]*al; B+=src[n+2]*al; Al+=al }
+   if(Al>0){o[d]=R/Al; o[d+1]=G/Al; o[d+2]=B/Al; o[d+3]=Al} } }
+ c.g.putImageData(out,0,0);
+ ctx.drawImage(c.keluar,RX0,RY0,RX1-RX0,RY1-RY0)}
 function kepalaWarp(img,ayun,bob){
  const NX=12,NY=22,iw=img.naturalWidth,ih=img.naturalHeight;
  if(!iw)return;
+ const mesh=Math.abs(snt.amt)>.012, i0=snt.sisi?6:3;
  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){
+  if(mesh&&j>=6&&j<11&&i>=i0&&i<i0+3)continue; // diganti pipiMesh
   const cx=(i+.5)/NX*W,cy=(j+.5)/NY*H;
   const w=ss(.36,.92,Math.abs(cx-530)/530)*ss(460,1020,cy);
   ctx.drawImage(img,i*iw/NX,j*ih/NY,iw/NX+2,ih/NY+2,
-   i*W/NX+ayun*w,j*H/NY+(bob+Math.abs(ayun)*.14)*w,W/NX+3,H/NY+3)}}
+   i*W/NX+ayun*w,j*H/NY+(bob+Math.abs(ayun)*.14)*w,W/NX+3,H/NY+3)}
+ if(mesh)pipiMesh(img)}
 const lerp=(a,b,t)=>a+(b-a)*t;
 function strips(img,dxFn,dyFn){
  const iw=img.naturalWidth,ih=img.naturalHeight,step=18;
@@ -188,13 +218,13 @@ function drawMouth(o){
  // bibir merah senyum tertutup
  const up=expr==='senyum'?10:4;
  ctx.fillStyle='#d94f43';ctx.beginPath();
- ctx.moveTo(x-66,y-6-up);
- ctx.quadraticCurveTo(x-38,y+2,x,y-4);
- ctx.quadraticCurveTo(x+38,y+2,x+66,y-6-up);
- ctx.quadraticCurveTo(x+36,y+26,x,y+28);
- ctx.quadraticCurveTo(x-36,y+26,x-66,y-6-up);ctx.fill();
+ ctx.moveTo(x-56,y-6-up);
+ ctx.quadraticCurveTo(x-32,y+2,x,y-4);
+ ctx.quadraticCurveTo(x+32,y+2,x+56,y-6-up);
+ ctx.quadraticCurveTo(x+31,y+24,x,y+26);
+ ctx.quadraticCurveTo(x-31,y+24,x-56,y-6-up);ctx.fill();
  ctx.strokeStyle='#8f2f2c';ctx.lineWidth=5;ctx.beginPath();
- ctx.moveTo(x-66,y-6-up);ctx.quadraticCurveTo(x,y+8,x+66,y-6-up);ctx.stroke();
+ ctx.moveTo(x-56,y-6-up);ctx.quadraticCurveTo(x,y+8,x+56,y-6-up);ctx.stroke();
  ctx.fillStyle='rgba(255,220,210,.85)';ctx.beginPath();ctx.ellipse(x-12,y+16,18,4,-.1,0,7);ctx.fill()}
 function brows(){
  if(expr!=='ngambek'&&expr!=='kaget')return;
@@ -242,7 +272,7 @@ function frame(){
  else if(talking){ if(t>sylT){sylT=t+.11+Math.random()*.1;
    syl='aiueok t'[Math.floor(Math.random()*8)]}
   target=VOKAL[syl]||VOKAL.t}
- else if(expr==='senyum') target={w:48,h:26,b:0};
+ else if(expr==='senyum') target={w:43,h:23,b:0};
  if(Q.get('talk')==='1'&&!uji) target=VOKAL.a;
  for(const k of ['w','h','b']) mulutKini[k]=lerp(mulutKini[k],target[k]||0,uji?1:.5);
  mouth=mulutKini.h/52;
