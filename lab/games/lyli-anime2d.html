@@ -69,14 +69,14 @@ function lihat(e){const r=cv.getBoundingClientRect();
  lookT.y=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.38)*2.4));lastTouch=performance.now()/1000}
 
 // Sentuhan sopan diperluas (21 Des, persetujuan pengguna): rambut,
-// kepala, hidung, bahu/lengan sweater, Peluk. Dada TIDAK disentuh dan
+// kepala, hidung, Peluk. Bahu/lengan dihapus atas minta pengguna
+// (21 Des: "bahunya gak perlu"). Dada TIDAK disentuh dan
 // TIDAK dideformasi jari (cuma napas alami); sentuhan di sana = "eh".
 const ak={mode:null,aktif:false,amt:0,vel:0,dx:0,dy:0,tx:0,ty:0,sx:0,sy:0,px:0,py:0,sisi:1};
 let boopMulai=-9, ehSampai=0, hugMulai=-9;
 const AKSI=Q.get('aksi');
 if(AKSI==='rambut'){Object.assign(ak,{mode:'rambut',amt:1,dx:46,tx:46,dy:12,px:250,py:620})}
 if(AKSI==='kepala'){Object.assign(ak,{mode:'kepala',amt:1,px:530,py:190})}
-if(AKSI==='bahu'){Object.assign(ak,{mode:'bahu',amt:1,sisi:1,px:880,py:1180,dx:-18,tx:-18,dy:8})}
 function keBadan(e){ if(!trf)return null; const r=cv.getBoundingClientRect();
  const d=cv.width/r.width;
  return {x:((e.clientX-r.left)*d-cv.width/2)/trf.sc+W/2,
@@ -98,12 +98,9 @@ cv.addEventListener('pointerdown',e=>{ const h=keKepala(e), bd=keBadan(e);
  if(h&&h.y>120&&h.y<930&&(h.x<345||h.x>715||h.y<360)){mulaiAk('rambut',h);
   cv.setPointerCapture&&cv.setPointerCapture(e.pointerId); return}
  if(bd&&bd.x>305&&bd.x<755&&bd.y>1005&&bd.y<1420){ehSampai=now+1.7; return} // dada: eh, tanpa deformasi
- if(bd&&bd.y>925&&bd.y<1580&&((bd.x>55&&bd.x<=305)||(bd.x>=755&&bd.x<1005))){
-  mulaiAk('bahu',bd,bd.x>530?1:0);
-  cv.setPointerCapture&&cv.setPointerCapture(e.pointerId); return}
  lihat(e)});
 cv.addEventListener('pointermove',e=>{
- if(ak.aktif){ const h=ak.mode==='bahu'?keBadan(e):keKepala(e); if(!h)return;
+ if(ak.aktif){ const h=keKepala(e); if(!h)return;
   let dx=h.x-ak.sx, dy=h.y-ak.sy; const m=Math.hypot(dx,dy), maks=ak.mode==='rambut'?70:42;
   if(m>maks){dx*=maks/m;dy*=maks/m} ak.tx=dx; ak.ty=dy; return}
  if(snt.aktif){ const h=keKepala(e); if(!h)return;
@@ -279,45 +276,6 @@ function kepalaWarp(ayun,bob){
   else ctx.drawImage(IMG.muka,0,0,W,H) }}
 const lerp=(a,b,t)=>a+(b-a)*t;
 
-// Bahu/lengan sweater: warp per piksel, wilayah aslinya di-clip keluar
-// dulu (kontur tunggal, pelajaran pipi dobel). Displacement nol di
-// tengah badan, jadi dada tidak pernah ikut terdeformasi.
-let bahuCache=null;
-function wilayahBahu(){ const y0=Math.max(880,ak.py-270), y1=Math.min(1580,ak.py+270);
- return ak.sisi?{x0:660,x1:1060,y0,y1}:{x0:0,x1:400,y0,y1} }
-function bahuMesh(img,dxFn,dyFn){
- const R=wilayahBahu(), kunci=ak.sisi+'_'+Math.round(R.y0);
- let c=bahuCache;
- if(!c||c.kunci!==kunci){ const kx=img.naturalWidth/W, ky=img.naturalHeight/H;
-  const w=Math.round((R.x1-R.x0)*kx), h=Math.round((R.y1-R.y0)*ky);
-  const asal=document.createElement('canvas'); asal.width=w; asal.height=h;
-  asal.getContext('2d').drawImage(img,R.x0*kx,R.y0*ky,w,h,0,0,w,h);
-  const keluar=document.createElement('canvas'); keluar.width=w; keluar.height=h;
-  c=bahuCache={kunci,w,h,src:asal.getContext('2d').getImageData(0,0,w,h).data,
-   keluar,g:keluar.getContext('2d')} }
- const {w,h,src}=c, out=c.g.createImageData(w,h), o=out.data;
- const fx=(R.x1-R.x0)/w, fy=(R.y1-R.y0)/h, masuk=ak.sisi?-1:1, amt=ak.amt;
- for(let py=0;py<h;py++){ const y=R.y0+(py+.5)*fy;
-  const fy2=Math.exp(-(((y-ak.py)/195)**2))*ss(R.y0,R.y0+45,y)*(1-ss(R.y1-45,R.y1,y));
-  const ox=dxFn(y), oy=dyFn(y);
-  for(let px=0;px<w;px++){ const x=R.x0+(px+.5)*fx;
-   const aman=ak.sisi?ss(745,795,x):1-ss(265,315,x); // nol di dada
-   const f=Math.exp(-(((x-ak.px)/165)**2))*fy2*aman;
-   let sx=px-((masuk*42+ak.dx*.38)*f*amt+ox)/fx;
-   let sy=py-((ak.dy*.38+4)*f*amt+oy)/fy;
-   sx=Math.max(0,Math.min(w-1.001,sx)); sy=Math.max(0,Math.min(h-1.001,sy));
-   const x0=sx|0,y0=sy|0,tx=sx-x0,ty=sy-y0,d=(py*w+px)*4;
-   let Rr=0,G=0,B=0,Al=0;
-   for(let j=0;j<2;j++)for(let m=0;m<2;m++){
-    const bob=(m?tx:1-tx)*(j?ty:1-ty), n=((y0+j)*w+x0+m)*4, al=src[n+3]*bob;
-    Rr+=src[n]*al; G+=src[n+1]*al; B+=src[n+2]*al; Al+=al }
-   if(Al>0){o[d]=Rr/Al;o[d+1]=G/Al;o[d+2]=B/Al;o[d+3]=Al} } }
- c.g.putImageData(out,0,0);
- ctx.drawImage(c.keluar,R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);
- const g=ctx.createRadialGradient(ak.px,ak.py,0,ak.px,ak.py,95);
- g.addColorStop(0,`rgba(70,45,110,${.38*Math.max(0,amt)})`);
- g.addColorStop(1,'rgba(70,45,110,0)');
- ctx.fillStyle=g;ctx.beginPath();ctx.arc(ak.px,ak.py,95,0,7);ctx.fill() }
 function hati(x,y,sk,a){ if(a<=.02)return; ctx.save();ctx.translate(x,y);ctx.scale(sk,sk);
  ctx.fillStyle=`rgba(244,130,165,${a})`;ctx.beginPath();
  ctx.moveTo(0,16);ctx.bezierCurveTo(-26,-2,-16,-24,0,-11);
@@ -457,11 +415,7 @@ function frame(){
  // BADAN: napas (atas naik, bawah diam) + condong pelan
  const bDx=y=>sway*10*Math.pow(1-ss(700,1580,y),2)+look.x*5*(1-ss(700,1580,y));
  const bDy=y=>-breath*9*Math.pow(1-ss(760,1450,y),2);
- if(ak.mode==='bahu'&&Math.abs(ak.amt)>.012){ const R=wilayahBahu();
-  ctx.save();ctx.beginPath();ctx.rect(-300,-300,1700,2200);
-  ctx.rect(R.x0+(ak.sisi?8:0),R.y0+8,(R.x1-R.x0)-8,(R.y1-R.y0)-16);ctx.clip('evenodd'); // tumpang 8px anti jahitan, displacement nol di tepi
-  strips(IMG.badan,bDx,bDy);ctx.restore(); bahuMesh(IMG.badan,bDx,bDy) }
- else strips(IMG.badan,bDx,bDy);
+ strips(IMG.badan,bDx,bDy);
  // KEPALA + rambut: rotasi di pangkal leher, rambut bawah tertinggal
  const rot=(Math.sin(t*2*Math.PI/6.5)*1.4 + look.x*2.6 + (expr==='ngambek'?2:expr==='senyum'?-1.5:0))*Math.PI/180;
  const lagTarget=-Math.cos(t*2*Math.PI/6.5)*15 - look.x*17;
