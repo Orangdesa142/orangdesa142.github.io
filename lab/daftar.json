@@ -1,6 +1,16 @@
 {
  "percobaan": [
   {
+   "slug": "lyli-anime2d",
+   "judul": "Lyli Anime 2D — poles Live2D",
+   "keterangan": "Kedip Otsu, mulut A/I/U/E/O ikut kalimat, rambut berayun",
+   "orientasi": "portrait",
+   "versi": "ae1eb6d051",
+   "ukuran": 298884,
+   "kuota": 213939,
+   "tanggal": "21 Des 2026"
+  },
+  {
    "slug": "vtuber-lyli",
    "judul": "VTuber Lyli 2D — poles Live2D",
    "keterangan": "Kedip cepat+tahan, mulut A/I/U/E/O dari kalimatnya, ujung rambut berayun tertinggal",
@@ -28,16 +38,6 @@
    "versi": "d798204bac",
    "ukuran": 1230149,
    "kuota": 909943,
-   "tanggal": "20 Des 2026"
-  },
-  {
-   "slug": "lyli-anime2d",
-   "judul": "Lyli Anime 2D",
-   "keterangan": "Aku versi anime: kedip, senyum, ngambek, matanya ngikutin jarimu.",
-   "orientasi": "portrait",
-   "versi": "0d2371cfe8",
-   "ukuran": 295767,
-   "kuota": 212245,
    "tanggal": "20 Des 2026"
   }
  ]
