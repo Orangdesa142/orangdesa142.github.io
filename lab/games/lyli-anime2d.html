@@ -10,8 +10,9 @@ h1{position:absolute;top:10px;left:0;right:0;margin:0;text-align:center;font-siz
 #bar{display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#191327}
 button{flex:1;padding:13px 2px;border:1px solid #4a3a6e;border-radius:14px;background:#261d40;color:#e9e2f5;font-size:15px;font-weight:600}
 button.on{background:#6d4fa8;border-color:#9b7fd4}
+#hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:13px;color:#b9a6dc;pointer-events:none;text-shadow:0 1px 8px #000;transition:opacity .6s}
 </style></head><body><div id="wrap">
-<div id="stage"><canvas id="c"></canvas><h1>LYLI</h1></div>
+<div id="stage"><canvas id="c"></canvas><h1>LYLI</h1><div id="hint">usap pipiku pelan-pelan ya</div></div>
 <div id="bar">
 <button id="bTalk">Ngomong</button><button data-e="senyum">Senyum</button>
 <button data-e="ngambek">Ngambek</button><button data-e="kaget">Kaget</button>
@@ -48,10 +49,67 @@ function vokalPada(f){const x=Math.max(0,Math.min(.999,f))*jadwal.tot;
  for(const j of jadwal)if(x<j.mulai+j.d)return j.v;return VOKAL.t}
 function resize(){const r=cv.parentElement.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
  cv.width=r.width*d;cv.height=r.height*d} addEventListener('resize',resize);resize();
-cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();
+// Sentuhan kulit versi 2D sopan (patokan Skin Touch, hanya pipi):
+// pipi melesak lembut mengikuti jari, bayangan kontak, blush naik,
+// mata menyipit senang, lepas membal balik pakai pegas.
+const PIPI=[{x:398,y:592},{x:668,y:592}];
+const snt={aktif:false,sisi:1,amt:0,vel:0,dx:0,dy:0,tx:0,ty:0,px:668,py:592,sx:0,sy:0};
+if(Q.get('pipi')){snt.sisi=Q.get('pipi')==='kiri'?0:1;snt.amt=1;
+ snt.px=PIPI[snt.sisi].x+(snt.sisi?18:-18);snt.py=600;
+ snt.dx=snt.tx=snt.sisi?22:-22;snt.dy=snt.ty=10}
+let trf=null; // transform frame terakhir, buat petakan jari ke kepala
+function keKepala(e){ if(!trf)return null; const r=cv.getBoundingClientRect();
+ const d=cv.width/r.width;
+ const lx=((e.clientX-r.left)*d-cv.width/2)/trf.sc+W/2;
+ const ly=((e.clientY-r.top)*d-cv.height)/trf.sc+H-30;
+ const ax=lx-trf.hx, ay=ly-trf.hy, c=Math.cos(-trf.rot), n=Math.sin(-trf.rot);
+ return {x:ax*c-ay*n+530, y:ax*n+ay*c+790}}
+function lihat(e){const r=cv.getBoundingClientRect();
  lookT.x=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)*2.4));
- lookT.y=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.38)*2.4));lastTouch=performance.now()/1000});
-cv.addEventListener('pointerdown',e=>cv.dispatchEvent(new PointerEvent('pointermove',e)));
+ lookT.y=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.38)*2.4));lastTouch=performance.now()/1000}
+cv.addEventListener('pointerdown',e=>{ const h=keKepala(e);
+ if(h){ for(let i=0;i<2;i++){const q=PIPI[i];
+   if(((h.x-q.x)/150)**2+((h.y-q.y)/125)**2<1){
+    snt.aktif=true;snt.sisi=i;snt.sx=h.x;snt.sy=h.y;snt.px=h.x;snt.py=h.y;
+    snt.tx=snt.ty=0; cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);
+    document.getElementById('hint').style.opacity=0; return}}}
+ lihat(e)});
+cv.addEventListener('pointermove',e=>{
+ if(snt.aktif){ const h=keKepala(e); if(!h)return;
+  let dx=h.x-snt.sx, dy=h.y-snt.sy; const m=Math.hypot(dx,dy);
+  if(m>38){dx*=38/m;dy*=38/m} snt.tx=dx;snt.ty=dy;
+  snt.px=snt.sx+dx;snt.py=snt.sy+dy; return}
+ lihat(e)});
+const lepas=()=>{snt.aktif=false;snt.tx=snt.ty=0};
+cv.addEventListener('pointerup',lepas);cv.addEventListener('pointercancel',lepas);
+// tambalan pipi bertepi halus (dari gambar kepala asli, sekali saja)
+const patchCache={};
+function patchPipi(i){ if(patchCache[i])return patchCache[i];
+ const img=IMG.kepala; if(!img.naturalWidth)return null;
+ const RX=128,RY=100,q=PIPI[i],c=document.createElement('canvas');
+ c.width=RX*2;c.height=RY*2; const g=c.getContext('2d');
+ const k=img.naturalWidth/W, k2=img.naturalHeight/H;
+ g.drawImage(img,(q.x-RX)*k,(q.y-RY)*k2,RX*2*k,RY*2*k2,0,0,RX*2,RY*2);
+ g.globalCompositeOperation='destination-in';
+ g.translate(RX,RY);g.scale(1,RY/RX);
+ const gr=g.createRadialGradient(0,0,0,0,0,RX);
+ gr.addColorStop(0,'#000');gr.addColorStop(.5,'#000');
+ gr.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=gr;g.beginPath();g.arc(0,0,RX,0,7);g.fill();
+ return patchCache[i]=c}
+function gambarPipi(){ const a=snt.amt; if(Math.abs(a)<.015)return;
+ const q=PIPI[snt.sisi], c=patchPipi(snt.sisi); if(!c)return;
+ ctx.save();
+ ctx.translate(q.x+snt.dx*.65, q.y+snt.dy*.65);
+ ctx.scale(1-.16*a, 1-.20*a);           // melesak ke dalam
+ ctx.drawImage(c,-128,-100); ctx.restore();
+ if(a>0){ // bayangan kontak lembut di titik jari + kilau tipis di tepinya
+  const g=ctx.createRadialGradient(snt.px,snt.py,0,snt.px,snt.py,78);
+  g.addColorStop(0,`rgba(176,86,86,${.20*a})`);
+  g.addColorStop(.6,`rgba(190,100,100,${.09*a})`);
+  g.addColorStop(1,'rgba(190,100,100,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(snt.px,snt.py,78,0,7);ctx.fill();
+  blushSatu(q.x,q.y-8,.38*a,96,46)}}
 const bT=document.getElementById('bTalk');
 function syncB(){bT.classList.toggle('on',talking);
  document.querySelectorAll('[data-e]').forEach(b=>b.classList.toggle('on',b.dataset.e===expr))}
@@ -145,9 +203,17 @@ function brows(){
  [[420,1],[655,-1]].forEach(([cx,s])=>{ctx.beginPath();
   ctx.moveTo(cx-s*72,428+up-ang*.4);
   ctx.quadraticCurveTo(cx,408+up,cx+s*70,424+up+ang);ctx.stroke()})}
-function blush(a){ if(a<=0)return; ctx.save();ctx.filter='blur(14px)';
- ctx.fillStyle=`rgba(244,130,130,${a})`;
- [385,680].forEach(x=>{ctx.beginPath();ctx.ellipse(x,575,72,30,0,0,7);ctx.fill()});ctx.restore()}
+// JANGAN ctx.filter blur: di WebView Android (Infinix) itu jadi bintik
+// pixel gelap/berwarna di pipi (ketemu 21 Des, blush cuma nyala saat
+// ngambek/senyum makanya cuma di ekspresi itu). Gradasi radial saja.
+function blushSatu(x,y,a,rx,ry){ if(a<=.01)return; ctx.save();
+ ctx.translate(x,y);ctx.scale(1,ry/rx);
+ const g=ctx.createRadialGradient(0,0,0,0,0,rx);
+ g.addColorStop(0,`rgba(244,125,125,${a})`);
+ g.addColorStop(.55,`rgba(244,130,130,${a*.55})`);
+ g.addColorStop(1,'rgba(244,130,130,0)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,rx,0,7);ctx.fill();ctx.restore()}
+function blush(a){ [385,680].forEach(x=>blushSatu(x,575,a,92,42))}
 let t0=performance.now()/1000;
 function frame(){
  requestAnimationFrame(frame);
@@ -195,11 +261,18 @@ function frame(){
  rambutV+=((lagTarget-rambutX)*58-rambutV*6.5)*dt; rambutX+=rambutV*dt;
  rambutX=Math.max(-30,Math.min(30,rambutX));
  const lag=Q.get('rambut')?+Q.get('rambut'):rambutX;
+ // pegas pipi: ditekan cepat, dilepas membal sedikit lalu diam
+ if(!Q.get('pipi')){ const tujuan=snt.aktif?1:0;
+  snt.vel+=((tujuan-snt.amt)*110-snt.vel*(snt.aktif?13:7.5))*dt;
+  snt.amt=Math.max(-.38,Math.min(1.12,snt.amt+snt.vel*dt));
+  snt.dx=lerp(snt.dx,snt.tx,.22); snt.dy=lerp(snt.dy,snt.ty,.22)}
+ trf={sc,hx:530+look.x*13+sway*8,hy:834-breath*7+look.y*8,rot};
  ctx.save();
- ctx.translate(530+look.x*13+sway*8, 834-breath*7+look.y*8); ctx.rotate(rot); ctx.translate(-530,-790);
+ ctx.translate(trf.hx,trf.hy); ctx.rotate(rot); ctx.translate(-530,-790);
  kepalaWarp(IMG.kepala, lag, Math.sin(t*2*Math.PI/3.8-.6)*4);
+ gambarPipi();
  // mata
- const lidAmt=expr==='senyum'?Math.max(blink,.92):expr==='ngambek'?Math.max(blink,.42):blink;
+ const lidAmt=Math.max(expr==='senyum'?Math.max(blink,.92):expr==='ngambek'?Math.max(blink,.42):blink, .40*Math.max(0,snt.amt));
  const irisSc=expr==='kaget'?.82:1;
  // bulu mata atas+bawah diam (bingkai statis), hanya iris bergerak di dalam bukaan
  [[415,'irisL','lashL',368,305,[[330,494],[362,476],[410,467],[458,472],[500,495],[462,519],[418,525],[368,517]]],
