@@ -1,6 +1,16 @@
 {
  "lagu": [
   {
+   "slug": "suara-lyli-senang",
+   "judul": "Suara Lyli — Senang",
+   "keterangan": "Lyli lagi senang",
+   "berkas": "suara-lyli-senang.mp3",
+   "versi": "e5066c18be",
+   "ukuran": 34605,
+   "durasi": 4,
+   "tanggal": "22 Des 2026"
+  },
+  {
    "slug": "suara-lyli-lembut",
    "judul": "Suara Lyli — Lembut",
    "keterangan": "Lyli ngomong lembut",
