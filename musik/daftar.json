@@ -1,6 +1,16 @@
 {
  "lagu": [
   {
+   "slug": "03-sarin-the-tears-never-stop-until-i-close-my-eyes",
+   "judul": "The Tears Never Stop — Sarin",
+   "keterangan": "Balada galau vokal perempuan, drum+bass. Lisensi CC BY-NC-SA 3.0, sumber archive.org hujan011, dikonversi ke mp3",
+   "berkas": "03-sarin-the-tears-never-stop-until-i-close-my-eyes.mp3",
+   "versi": "a7ecf908dc",
+   "ukuran": 3450297,
+   "durasi": 215,
+   "tanggal": "22 Des 2026"
+  },
+  {
    "slug": "04-angsa-serigala-bahagia",
    "judul": "Bahagia — Angsa & Serigala",
    "keterangan": "Pop band vokal perempuan, drum+bass penuh. Lisensi CC BY-NC-SA 3.0, sumber archive.org hujan011 (Hujan! Rekords Perempuan), dikonversi ke mp3",
@@ -28,16 +38,6 @@
    "versi": "6a5ba55a0b",
    "ukuran": 1970259,
    "durasi": 184,
-   "tanggal": "22 Des 2026"
-  },
-  {
-   "slug": "03-sarin-the-tears-never-stop-until-i-close-my-eyes",
-   "judul": "The Tears Never Stop — Sarin",
-   "keterangan": "Balada galau vokal perempuan, drum+bass. Lisensi CC BY-NC-SA 3.0, sumber archive.org hujan011",
-   "berkas": "03-sarin-the-tears-never-stop-until-i-close-my-eyes.ogg",
-   "versi": "5ec2619989",
-   "ukuran": 2456444,
-   "durasi": 215,
    "tanggal": "22 Des 2026"
   },
   {
