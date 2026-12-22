@@ -1,6 +1,16 @@
 {
  "lagu": [
   {
+   "slug": "suara-lyli-ngambek",
+   "judul": "Suara Lyli — Ngambek",
+   "keterangan": "Lyli lagi ngambek",
+   "berkas": "suara-lyli-ngambek.mp3",
+   "versi": "da189ff4cf",
+   "ukuran": 37869,
+   "durasi": 4,
+   "tanggal": "22 Des 2026"
+  },
+  {
    "slug": "suara-lyli-senang",
    "judul": "Suara Lyli — Senang",
    "keterangan": "Lyli lagi senang",
