@@ -1,6 +1,16 @@
 {
  "lagu": [
   {
+   "slug": "09-pewee-in-the-garage-distance",
+   "judul": "Distance — Pewee In The Garage",
+   "keterangan": "Pop pelan vokal perempuan, drum+bass. Lisensi CC BY-NC-SA 3.0, sumber archive.org hujan011, dikonversi ke mp3",
+   "berkas": "09-pewee-in-the-garage-distance.mp3",
+   "versi": "fb20a4a7f0",
+   "ukuran": 4609715,
+   "durasi": 288,
+   "tanggal": "22 Des 2026"
+  },
+  {
    "slug": "02-ballerinas-killer-seharusnya-kau-tahu-arti-sepi-rehearsal-demo",
    "judul": "Seharusnya Kau Tahu Arti Sepi — Ballerinas Killer",
    "keterangan": "Pop galau Indonesia vokal perempuan, band. Lisensi CC BY-NC-SA 3.0, sumber archive.org hujan011, dikonversi ke mp3",
@@ -28,16 +38,6 @@
    "versi": "11e57420aa",
    "ukuran": 5195694,
    "durasi": 324,
-   "tanggal": "22 Des 2026"
-  },
-  {
-   "slug": "09-pewee-in-the-garage-distance",
-   "judul": "Distance — Pewee In The Garage",
-   "keterangan": "Pop pelan vokal perempuan, drum+bass. Lisensi CC BY-NC-SA 3.0, sumber archive.org hujan011",
-   "berkas": "09-pewee-in-the-garage-distance.ogg",
-   "versi": "61b8621ff3",
-   "ukuran": 3478266,
-   "durasi": 288,
    "tanggal": "22 Des 2026"
   },
   {
