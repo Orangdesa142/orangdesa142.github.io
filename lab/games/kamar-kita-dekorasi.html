@@ -908,6 +908,387 @@ const BARANG={
   di(0.14,1.12,0.24,()=>bola('polos',0.032,{w:'#35322f',seg:10}));
   di(0,0.68,0.31,()=>{putarZ(45);lembut('kain',0.15,0.15,0.05,0.5,{w:'#c96f8e',seg:12})})}},
 };
+// ---------- tahap 3: ganti model perabot utuh (bukan cuma warna) ----------
+// b.m = indeks model; susunan lama tanpa b.m terbaca model 0 (bawaan).
+// MODEL[t][0] selalu null: model bawaan digambar BARANG[t].buat seperti dulu.
+const MODEL_NAMA={
+ kursi:['Empuk','Kayu','Rotan anyaman'],
+ sofa:['Klasik empuk','Modern','Chesterfield berkancing'],
+ kasur:['Empuk sandaran','Kayu papan','Besi'],
+ meja:['Persegi berlaci','Oval','Bundar'],
+ mejaKecil:['Oval nampan teh','Bundar','Persegi'],
+ lemari:['Dua pintu','Pintu geser','Terbuka'],
+ rak:['Klasik','Tangga','Kaca kuningan'],
+ rakKoleksi:['Kaca','Terbuka','Lengkung'],
+ lampu:['Kap kain','Lengkung','Tiang kayu'],
+ karpet:['Persegi berpola','Oval','Bulat'],
+ tanaman:['Pot tanah liat','Keranjang rotan','Pot putih'],
+ tv:['Kabinet','Melayang','Retro'],
+ lukisan:['Taman','Tiga panel','Oval'],
+ rakdinding:['Dua tingkat','Satu papan','Kotak kubus'],
+ jendela:['Gorden klasik','Lengkung','Geser modern'],
+ boneka:['Beruang','Kelinci','Kucing']};
+function kaki4(x,z,h,war){for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]])
+ batang('kayu',[sx*x*1.06,0,sz*z*1.08],[sx*x,h,sz*z],0.024,
+  {w:war||'#6e5540',r2:0.034,seg:10})}
+const MODEL={
+kursi:[null,w=>{ // Kayu: dudukan kayu + sandaran bilah
+  kaki4(0.23,0.2,0.46);
+  di(0,0.16,-0.2,()=>{putarZ(90);silinder('kayu',0.016,0.016,0.42,10,{w:'#8a6c52'})});
+  di(0,0.16,0.2,()=>{putarZ(90);silinder('kayu',0.016,0.016,0.42,10,{w:'#8a6c52'})});
+  di(0,0.475,0,()=>lembut('kayu',0.56,0.055,0.54,0.22,{w:'#a8876c',uvS:1}));
+  di(0,0.525,0.01,()=>lembut('kain',0.48,0.07,0.44,0.45,{w}));
+  for(const x of[-0.24,0.24])batang('kayu',[x,0.48,-0.23],[x,1.16,-0.29],0.024,
+   {w:'#6e5540',r2:0.019,seg:10});
+  di(0,1.15,-0.29,()=>lembut('kayu',0.56,0.09,0.05,0.3,{w:'#a8876c',uvS:1}));
+  for(const x of[-0.15,0,0.15])
+   batang('kayu',[x,0.56,-0.245],[x,1.11,-0.285],0.017,{w:'#8a6c52',seg:8});
+  di(0,0.83,-0.265,()=>kotak('kayu',0.5,0.05,0.035,{w:'#a8876c',uvS:1}))},
+ w=>{ // Rotan anyaman: sandaran melengkung + dudukan anyaman
+  const rotan='#b08a5e';
+  kaki4(0.24,0.21,0.44,rotan);
+  di(0,0.46,0,()=>{simpanT();skala(1,1,0.92);
+   silinder('kain',0.30,0.28,0.06,26,{w:rotan,uvS:2.6});pulihT()});
+  di(0,0.52,0,()=>lembut('kain',0.46,0.09,0.42,0.45,{w}));
+  di(0,0.86,-0.24,()=>{putarX(-8);simpanT();skala(1,1.12,1);
+   torus('kain',0.27,0.028,{w:rotan,uvS:2.6});pulihT()});
+  di(0,0.86,-0.255,()=>{putarX(-8);simpanT();skala(1,1.12,1);
+   silinder('kain',0.25,0.25,0.018,26,{w:'#c4a06e',uvS:3});pulihT()});
+  for(const sx of[-1,1]){
+   batang('kain',[sx*0.27,0.48,-0.2],[sx*0.30,0.68,-0.05],0.022,{w:rotan,seg:8});
+   batang('kain',[sx*0.30,0.68,-0.05],[sx*0.28,0.66,0.2],0.022,{w:rotan,seg:8});
+   batang('kain',[sx*0.28,0.66,0.2],[sx*0.24,0.46,0.21],0.02,{w:rotan,seg:8})}}],
+sofa:[null,w=>{ // Modern: rendah, lengan kotak, kaki logam
+  for(const[x,z]of[[-1.02,-0.36],[1.02,-0.36],[-1.02,0.36],[1.02,0.36]])
+   di(x,0.07,z,()=>silinder('polos',0.02,0.016,0.14,10,{w:'#4a3b33'}));
+  di(0,0.30,0,()=>lembut('kain',2.3,0.34,0.92,0.14,{w}));
+  di(0,0.68,0.38,()=>lembut('kain',2.3,0.62,0.20,0.16,{w}));
+  for(const x of[-1.06,1.06])di(x,0.52,0,()=>lembut('kain',0.20,0.52,0.94,0.16,{w}));
+  for(const x of[-0.48,0.48]){
+   di(x,0.50,-0.08,()=>lembut('kain',0.90,0.16,0.70,0.24,{w:shade(w,1.12)}));
+   di(x,0.72,0.24,()=>{putarX(8);lembut('kain',0.90,0.42,0.16,0.28,{w:shade(w,1.12)})})}
+  di(-0.72,0.68,0.10,()=>{putarY(-10);putarX(12);bantalKecil(0.4,0.4,MUSTARD)});
+  di(0.72,0.68,0.10,()=>{putarY(10);putarX(12);bantalKecil(0.4,0.4,ROSE)})},
+ w=>{ // Chesterfield: lengan menggulung + sandaran berkancing
+  kaki4(1.0,0.36,0.14,'#4a3423');
+  di(0,0.30,0,()=>lembut('kain',2.28,0.36,0.94,0.20,{w}));
+  di(0,0.72,0.36,()=>lembut('kain',2.28,0.78,0.26,0.26,{w}));
+  for(let ix=-4;ix<=4;ix++)for(let iy=0;iy<3;iy++)
+   di(ix*0.24+(iy%2)*0.12,0.58+iy*0.22,0.215,()=>
+    bola('kain',0.022,{w:shade(w,0.62),seg:8}));
+  for(const x of[-1.04,1.04]){
+   di(x,0.52,0,()=>lembut('kain',0.24,0.56,0.94,0.3,{w}));
+   di(x,0.82,0,()=>{putarX(90);silinder('kain',0.135,0.135,0.92,20,{w:shade(w,1.08),uvS:2})});
+   di(x,0.82,-0.47,()=>{simpanT();skala(1,1,0.45);bola('kain',0.135,{w:shade(w,1.12)});pulihT()})}
+  for(const x of[-0.46,0.46])
+   di(x,0.50,-0.08,()=>lembut('kain',0.86,0.17,0.70,0.32,{w:shade(w,1.13)}));
+  for(let i=-8;i<=8;i++)di(i*0.125,0.20,-0.475,()=>
+   bola('polos',0.013,{w:KUNINGAN,e:0.2,seg:8}));
+  di(-0.7,0.68,0.12,()=>{putarY(-12);putarX(13);bantalKecil(0.4,0.4,'#ffffff','pola')});
+  di(0.7,0.68,0.12,()=>{putarY(12);putarX(13);bantalKecil(0.4,0.4,LAVENDER)})}],
+kasur:[null,w=>{ // Kayu papan
+  const kayu='#7d5f49';
+  kaki4(0.68,0.95,0.20,kayu);
+  di(0,0.28,0,()=>kotak('kayu',1.5,0.18,2.1,{w:kayu,uvS:0.9}));
+  for(let i=-3;i<=3;i++){
+   di(i*0.20,0.85,-1.04,()=>kotak('kayu',0.17,1.15,0.06,{w:shade(kayu,1+((i+3)%2)*0.12),uvS:1}));
+   di(i*0.20,0.55,1.04,()=>kotak('kayu',0.17,0.55,0.06,{w:shade(kayu,1+((i+3)%2)*0.12),uvS:1}))}
+  di(0,1.45,-1.04,()=>kotak('kayu',1.52,0.09,0.08,{w:'#6e5540',uvS:0.9}));
+  di(0,0.86,1.04,()=>kotak('kayu',1.52,0.08,0.08,{w:'#6e5540',uvS:0.9}));
+  di(0,0.48,0,()=>lembut('kain',1.42,0.24,2.02,0.30,{w:'#f4ecdc'}));
+  di(0,0.59,0.36,()=>lembut('kain',1.46,0.13,1.42,0.38,{w}));
+  di(0,0.65,0.02,()=>lembut('selimut',1.46,0.07,0.5,0.42,{seg:16}));
+  for(const x of[-0.36,0.36])di(x,0.67,-0.72,()=>{putarX(-18);
+   lembut('kain',0.6,0.17,0.42,0.5,{w:'#fffaf0'})})},
+ w=>{ // Besi
+  const besi='#3c4048';
+  for(const[x,z,h]of[[-0.7,-1.02,1.35],[0.7,-1.02,1.35],[-0.7,1.02,0.95],[0.7,1.02,0.95]]){
+   di(x,h/2,z,()=>silinder('polos',0.028,0.028,h,12,{w:besi}));
+   di(x,h+0.04,z,()=>bola('polos',0.045,{w:KUNINGAN,e:0.15,seg:12}))}
+  for(const[z,y]of[[-1.02,1.28],[-1.02,0.72],[1.02,0.88],[1.02,0.45]])
+   di(0,y,z,()=>{putarZ(90);silinder('polos',0.02,0.02,1.4,10,{w:besi})});
+  for(let i=-5;i<=5;i++){
+   di(i*0.12,1.0,-1.02,()=>silinder('polos',0.011,0.011,0.56,8,{w:besi}));
+   di(i*0.12,0.665,1.02,()=>silinder('polos',0.011,0.011,0.43,8,{w:besi}))}
+  di(0,0.30,0,()=>kotak('polos',1.44,0.08,2.06,{w:besi}));
+  di(0,0.47,0,()=>lembut('kain',1.42,0.26,2.0,0.30,{w:'#f4ecdc'}));
+  di(0,0.59,0.36,()=>lembut('kain',1.46,0.13,1.42,0.38,{w}));
+  di(0,0.65,0.02,()=>lembut('selimut',1.46,0.07,0.5,0.42,{seg:16}));
+  for(const x of[-0.36,0.36])di(x,0.67,-0.72,()=>{putarX(-18);
+   lembut('kain',0.6,0.17,0.42,0.5,{w:'#fffaf0'})});
+  di(0,0.69,-0.44,()=>{putarX(-14);bantalKecil(0.42,0.32,shade(w,1.15))})}],
+meja:[null,w=>{ // Oval
+  di(0,0.75,0,()=>{simpanT();skala(1,1,0.58);
+   silinder('kayu',0.72,0.72,0.055,36,{w,uvS:0.9});pulihT()});
+  di(0,0.71,0,()=>{simpanT();skala(1,1,0.58);
+   silinder('kayu',0.64,0.64,0.04,32,{w:shade(w,0.8),uvS:0.9});pulihT()});
+  kaki4(0.52,0.24,0.72);
+  di(-0.38,0.79,-0.08,()=>tumpukBuku(3,41));
+  diY(0.36,0.79,0.06,40,cangkir);
+  di(0.05,0.79,-0.16,()=>{skala(0.5,0.5,0.5);tanamanIsi(0.5,43)})},
+ w=>{ // Bundar tiang tengah
+  di(0,0.75,0,()=>silinder('kayu',0.58,0.58,0.055,36,{w,uvS:0.9}));
+  di(0,0.715,0,()=>{putarX(90);torus('kayu',0.57,0.018,{w:shade(w,0.8),uvS:1})});
+  profil('kayu',[[0.001,0],[0.30,0],[0.31,0.04],[0.10,0.10],[0.075,0.35],
+   [0.11,0.55],[0.075,0.68],[0.16,0.72]],{w:shade(w,0.9),uvS:1});
+  di(-0.24,0.79,-0.1,()=>tumpukBuku(2,41));
+  diY(0.26,0.79,0.12,40,cangkir);
+  di(0.18,0.79,-0.22,()=>{skala(0.48,0.48,0.48);vasLili(45)})}],
+mejaKecil:[null,w=>{ // Bundar
+  di(0,0.44,0,()=>silinder('kayu',0.46,0.46,0.045,34,{w,uvS:0.9}));
+  di(0,0.13,0,()=>silinder('kayu',0.38,0.38,0.025,30,{w:shade(w,0.9),uvS:0.9}));
+  kaki4(0.34,0.34,0.43);
+  di(-0.16,0.465,0.05,()=>tumpukBuku(2,29));
+  di(0.2,0.465,-0.08,()=>{skala(0.55,0.55,0.55);vasLili(33)});
+  di(0.12,0.145,0.08,()=>tumpukBuku(2,37))},
+ w=>{ // Persegi berlaci
+  di(0,0.44,0,()=>lembut('kayu',1.05,0.06,0.62,0.16,{w,uvS:0.9}));
+  di(0,0.33,0,()=>kotak('kayu',0.94,0.17,0.52,{w:shade(w,0.92),uvS:0.9}));
+  di(0,0.33,0.27,()=>kotak('kayu',0.78,0.12,0.025,{w:shade(w,0.8),uvS:1}));
+  di(0,0.33,0.30,()=>bola('polos',0.024,{w:KUNINGAN,seg:12}));
+  kaki4(0.44,0.24,0.42);
+  di(-0.3,0.475,-0.05,()=>tumpukBuku(3,29));
+  diY(0.28,0.475,0.08,30,cangkir);
+  di(0.38,0.475,-0.14,()=>{skala(0.5,0.5,0.5);vasLili(33)})}],
+lemari:[null,w=>{ // Pintu geser
+  di(0,1.02,0,()=>kotak('kayu',1.2,1.92,0.55,{w:shade(w,0.82),uvS:0.8}));
+  di(0,2.02,0,()=>kotak('kayu',1.3,0.09,0.62,{w:shade(w,0.75),uvS:0.9}));
+  di(0,0.09,0,()=>kotak('kayu',1.26,0.12,0.6,{w:shade(w,0.75),uvS:0.9}));
+  di(-0.30,1.06,0.30,()=>kotak('kayu',0.58,1.74,0.035,{w,uvS:0.9}));
+  for(const y of[0.55,1.06,1.57])
+   di(-0.30,y,0.325,()=>kotak('kayu',0.46,0.40,0.018,{w:shade(w,0.86),uvS:1}));
+  di(0.30,1.06,0.335,()=>kotak('kayu',0.58,1.74,0.035,{w:shade(w,1.08),uvS:0.9}));
+  di(0.30,1.10,0.36,()=>bidang('polos',0.44,1.5,{jenis:2,w:'#cfe0ea',a:0.35,e:0.7}));
+  di(0,1.97,0.33,()=>{putarZ(90);silinder('polos',0.014,0.014,1.16,10,{w:KUNINGAN})});
+  di(0,0.15,0.33,()=>{putarZ(90);silinder('polos',0.012,0.012,1.16,10,{w:KUNINGAN})});
+  di(-0.06,1.06,0.36,()=>kotak('polos',0.025,0.42,0.025,{w:KUNINGAN}));
+  di(0.06,1.06,0.39,()=>kotak('polos',0.025,0.42,0.025,{w:KUNINGAN}))},
+ w=>{ // Terbuka: rak + gantungan baju
+  const K={w,uvS:0.9};
+  di(0,1.02,-0.26,()=>kotak('kayu',1.2,1.92,0.04,{w:shade(w,0.7),uvS:0.8}));
+  for(const x of[-0.575,0.575])di(x,1.02,0,()=>kotak('kayu',0.05,1.92,0.55,K));
+  di(0,2.0,0,()=>kotak('kayu',1.24,0.07,0.6,K));
+  di(0,0.10,0,()=>kotak('kayu',1.24,0.14,0.6,K));
+  di(0.28,1.02,0,()=>kotak('kayu',0.04,1.78,0.5,K));
+  for(const y of[0.55,1.0,1.45])di(0.45,y,0,()=>kotak('kayu',0.32,0.035,0.48,K));
+  di(-0.28,1.78,0.05,()=>{putarZ(90);silinder('polos',0.014,0.014,0.52,10,{w:KUNINGAN})});
+  const baju=['#b9788a','#7d97b4','#8aa88a','#d9ae72','#9683b8'];
+  baju.forEach((c,i)=>{const x=-0.48+i*0.11;
+   batang('polos',[x,1.78,0.05],[x,1.68,0.05],0.006,{w:KUNINGAN,seg:6});
+   di(x,1.32,0.05,()=>lembut('kain',0.10,0.72,0.16,0.3,{w:c,uvS:1.8}))});
+  for(let i=0;i<3;i++)di(-0.28,0.30+i*0.13,0.05,()=>
+   lembut('kain',0.46,0.11,0.36,0.3,{w:baju[i],uvS:1.8}));
+  for(const[y,c]of[[0.72,'#c96f8e'],[1.17,'#7d9fc4'],[1.62,'#8fbc8f']])
+   di(0.45,y,0,()=>kotak('kain',0.28,0.30,0.4,{w:c,uvS:1.6}));
+  di(0.45,0.32,0,()=>tumpukBuku(3,63))}],
+rak:[null,(w,it)=>{ // Tangga bersandar
+  const K={w,uvS:0.9},tingkat=[0.12,0.60,1.08,1.56];
+  for(const sx of[-1,1])
+   batang('kayu',[sx*0.85,0,0.20],[sx*0.85,2.12,-0.14],0.032,{w:shade(w,0.9),r2:0.026,seg:10});
+  tingkat.forEach((y,i)=>{const d=0.40-i*0.055,z=0.20-(y/2.12)*0.34-d/2+0.05;
+   di(0,y-0.02,z,()=>kotak('kayu',1.74,0.04,d,K))});
+  di(0,2.10,-0.13,()=>kotak('kayu',1.78,0.06,0.24,{w:shade(w,1.12),uvS:0.9}));
+  di(0,0.06,0.02,()=>kotak('kayu',1.74,0.12,0.42,K));
+  gambarSlot(it,tingkat,[-0.63,-0.21,0.21,0.63],0.72,0.01);
+  di(-0.55,2.14,-0.13,()=>{skala(0.8,0.8,0.8);tanamanIsi(0.62,77)});
+  di(0.45,2.14,-0.13,()=>tumpukBuku(3,79))},
+ (w,it)=>{ // Kaca kuningan
+  const tingkat=[0.12,0.60,1.08,1.56];
+  di(0,1.04,-0.17,()=>bidang('polos',1.7,2.0,{jenis:2,w:'#cfe0ea',a:0.10,e:0.65}));
+  for(const x of[-0.85,0.85])for(const z of[-0.16,0.16])
+   di(x,1.04,z,()=>silinder('polos',0.02,0.02,2.08,10,{w:KUNINGAN,e:0.15}));
+  for(const y of[...tingkat,2.06]){
+   di(0,y-0.015,0,()=>kotak('polos',1.74,0.025,0.36,
+    {jenis:2,w:'#cfe0ea',a:0.30,e:0.7}));
+   di(0,y-0.03,0.17,()=>{putarZ(90);silinder('polos',0.013,0.013,1.7,8,{w:KUNINGAN})})}
+  di(0,0.05,0,()=>kotak('kayu',1.78,0.10,0.42,{w,uvS:0.9}));
+  gambarSlot(it,tingkat,[-0.63,-0.21,0.21,0.63],0.72,0.01);
+  di(-0.55,2.10,0,()=>{skala(0.8,0.8,0.8);tanamanIsi(0.62,77)});
+  di(0.45,2.10,0,()=>tumpukBuku(3,79))}],
+rakKoleksi:[null,(w,it)=>{ // Terbuka tanpa kaca
+  const K={w,uvS:0.9},L=1.5,H=2.02,D=0.38,tingkat=[0.4575,0.9575,1.4575];
+  di(0,H/2,-D/2+0.018,()=>kotak('kayu',L,H,0.036,{w:shade(w,0.58),uvS:0.9}));
+  for(const x of[-L/2+0.03,L/2-0.03])di(x,H/2,0,()=>kotak('kayu',0.06,H,D,K));
+  di(0,H-0.03,0,()=>kotak('kayu',L,0.06,D+0.03,K));
+  di(0,H+0.03,0,()=>kotak('kayu',L+0.09,0.06,D+0.08,{w:shade(w,1.16),uvS:0.9}));
+  di(0,0.21,0,()=>kotak('kayu',L-0.04,0.42,D-0.02,K));
+  di(0,0.435,0,()=>kotak('kayu',L,0.045,D+0.02,{w:shade(w,1.12),uvS:0.9}));
+  for(const sx of[-1,1]){
+   di(sx*0.365,0.21,D/2-0.005,()=>kotak('kayu',0.66,0.34,0.025,{w:shade(w,1.06),uvS:0.95}));
+   di(sx*0.07,0.21,D/2+0.035,()=>bola('polos',0.024,{w:KUNINGAN,e:0.2,seg:12}))}
+  for(const y of tingkat.slice(1))
+   di(0,y-0.0225,0,()=>kotak('kayu',L-0.07,0.045,D-0.04,{w:shade(w,1.08),uvS:0.9}));
+  for(const y of[0.935,1.435,1.935])
+   di(0,y,0.13,()=>kotak('polos',L-0.22,0.014,0.02,{w:'#ffd9a0',e:0.95}));
+  gambarSlot(it,tingkat,[-0.48,0,0.48],1,-0.015);
+  di(-0.48,H+0.07,0,()=>tumpukBuku(3,101));
+  di(0.42,H+0.07,0,()=>{skala(0.62,0.62,0.62);vasLili(103)})},
+ (w,it)=>{ // Lengkung atas
+  MODEL.rakKoleksi[1](w,it);
+  di(0,2.06,0.10,()=>{simpanT();skala(1,0.42,1);
+   torus('kayu',0.72,0.045,{w:shade(w,1.14),uvS:1});pulihT()});
+  di(0,2.36,0.10,()=>bola('polos',0.045,{w:KUNINGAN,e:0.25,seg:12}))}],
+lampu:[null,w=>{ // Lengkung
+  profil('polos',[[0.001,0],[0.17,0],[0.175,0.02],[0.08,0.05],[0.03,0.075]],{w:'#4a3b33'});
+  di(-0.28,0.75,0,()=>silinder('polos',0.014,0.014,1.5,10,{w:KUNINGAN}));
+  let px=-0.28,py=1.5;
+  for(let i=1;i<=7;i++){const a=i/7*Math.PI/2;
+   const x=-0.28+Math.sin(a)*0.62,y=1.5+Math.sin(a)*0.34-(1-Math.cos(a))*0.10;
+   batang('polos',[px,py,0],[x,y,0],0.013,{w:KUNINGAN,seg:8});px=x;py=y}
+  di(px,py-0.10,0,()=>silinder('polos',0.008,0.008,0.20,8,{w:KUNINGAN}));
+  di(px,py-0.30,0,()=>silinder('kain',0.19,0.11,0.22,24,
+   {w:campur('#f6dfba',w,0.35),e:0.72,terbuka:true,uvS:2.4}));
+  di(px,py-0.42,0,()=>bola('polos',0.035,{w:'#fff0cd',e:1,seg:12}))},
+ w=>{ // Tiang kayu tripod
+  for(let i=0;i<3;i++){const a=i/3*Math.PI*2+0.5;
+   batang('kayu',[Math.cos(a)*0.26,0,Math.sin(a)*0.26],[0,0.85,0],0.022,
+    {w:'#7d5f49',r2:0.017,seg:10})}
+  di(0,1.12,0,()=>silinder('kayu',0.026,0.022,0.85,12,{w:'#8a6c52',uvS:1}));
+  di(0,0.88,0,()=>{putarX(90);torus('polos',0.045,0.012,{w:KUNINGAN})});
+  di(0,1.58,0,()=>silinder('kain',0.20,0.20,0.30,26,
+   {w:campur('#f6dfba',w,0.35),e:0.72,terbuka:true,uvS:2.4}));
+  di(0,1.73,0,()=>{putarX(90);torus('polos',0.20,0.007,{w:'#d9b988'})});
+  di(0,1.43,0,()=>{putarX(90);torus('polos',0.20,0.007,{w:'#d9b988'})});
+  di(0,1.56,0,()=>bola('polos',0.035,{w:'#fff0cd',e:1,seg:12}))}],
+karpet:[null,w=>{ // Oval
+  di(0,0.02,0,()=>{simpanT();skala(1.32,1,0.92);
+   silinder('karpet',1,1,0.035,40,{w:campur('#ffffff',w,0.38)});pulihT()});
+  di(0,0.045,0,()=>{putarX(90);simpanT();skala(1.32,0.92,1);
+   torus('kain',0.86,0.022,{w:campur('#cdb096',w,0.3),uvS:2});pulihT()})},
+ w=>{ // Bulat
+  di(0,0.02,0,()=>silinder('karpet',1.05,1.05,0.035,40,{w:campur('#ffffff',w,0.38)}));
+  di(0,0.045,0,()=>{putarX(90);torus('kain',0.90,0.022,
+   {w:campur('#cdb096',w,0.3),uvS:2})});
+  di(0,0.045,0,()=>{putarX(90);torus('kain',0.55,0.016,
+   {w:campur('#cdb096',w,0.45),uvS:2})})}],
+tanaman:[null,w=>{ // Keranjang rotan
+  tanamanIsi(1.05,9,'#b08a5e');
+  for(const y of[0.08,0.18,0.28])di(0,y,0,()=>{putarX(90);
+   torus('kain',0.185+y*0.12,0.016,{w:'#8a6a45',uvS:2.6})});
+  for(const sx of[-1,1])di(sx*0.22,0.36,0,()=>{simpanT();skala(0.5,1,1);
+   torus('kain',0.09,0.014,{w:'#8a6a45',uvS:2.6});pulihT()})},
+ w=>{ // Pot putih tinggi
+  di(0,0.22,0,()=>silinder('kayu',0.20,0.16,0.44,20,{w:'#e9e2d4',uvS:1.2}));
+  di(0,0.46,0,()=>{simpanT();skala(0.82,0.75,0.82);tanamanIsi(1.0,9,'#e9e2d4');pulihT()})}],
+tv:[null,w=>{ // Melayang: layar besar + bangku ramping + strip cahaya
+  di(0,1.38,-0.10,()=>kotak('polos',1.66,0.98,0.05,{w:'#17191f'}));
+  di(0,1.38,-0.07,()=>bidang('lukisan',1.54,0.86,{e:0.55}));
+  di(0,0.86,-0.06,()=>kotak('polos',1.5,0.025,0.02,{w:'#ffd9a0',e:0.9}));
+  di(0,0.42,0.02,()=>lembut('kayu',1.7,0.16,0.34,0.2,{w,uvS:0.8}));
+  for(const x of[-0.72,0.72])di(x,0.17,0.02,()=>kotak('kayu',0.06,0.34,0.28,{w:shade(w,0.8),uvS:0.9}));
+  di(0,0.56,0.10,()=>kotak('polos',0.95,0.07,0.09,{w:'#35322f'}));
+  di(-0.62,0.52,0.02,()=>tumpukBuku(2,71));
+  di(0.64,0.50,0.02,()=>{skala(0.5,0.5,0.5);vasLili(73)})},
+ w=>{ // Retro CRT + antena
+  kaki4(0.42,0.24,0.42);
+  di(0,0.44,0,()=>kotak('kayu',1.0,0.05,0.56,{w,uvS:0.9}));
+  di(0,0.82,0,()=>lembut('kain',0.98,0.72,0.58,0.20,{w:'#8a6c52',uvS:1.2}));
+  di(-0.08,0.84,0.30,()=>lembut('polos',0.68,0.54,0.06,0.28,{w:'#22242a'}));
+  di(-0.08,0.84,0.335,()=>bidang('lukisan2',0.58,0.45,{e:0.5}));
+  for(const y of[0.98,0.84,0.70])di(0.38,y,0.30,()=>
+   di(0,0,0,()=>{putarX(90);silinder('polos',0.035,0.035,0.03,14,{w:KUNINGAN})}));
+  for(const sx of[-1,1])batang('polos',[0,1.20,-0.05],[sx*0.55,1.78,-0.18],0.007,
+   {w:'#c8ccd4',seg:6});
+  di(0,1.20,-0.05,()=>bola('polos',0.035,{w:'#4a3b33',seg:10}))}],
+lukisan:[null,w=>{diY(0,1.78,0,180,()=>{ // Tiga panel
+   bingkaiLukisan('lukisan',0.52,0.88,shade(w,1.15));
+   di(-0.62,0,0,()=>bingkaiLukisan('lukisan2',0.40,0.68,shade(w,1.15)));
+   di(0.62,0,0,()=>bingkaiLukisan('lukisan2',0.40,0.68,shade(w,1.15)))})},
+ w=>{diY(0,1.78,0,180,()=>{ // Oval
+   di(0,0,-0.01,()=>{simpanT();skala(0.78,1,1);
+    silinder('lukisan',0.52,0.52,0.04,36,{e:0.22});pulihT()});
+   di(0,0,0.02,()=>{simpanT();skala(0.78,1,1);
+    torus('kayu',0.52,0.045,{w:shade(w,1.15),uvS:1.4});pulihT()})})}],
+rakdinding:[null,w=>{diY(0,0,0,180,()=>{ // Satu papan panjang
+   di(0,1.32,0.15,()=>kotak('kayu',1.5,0.055,0.32,{w,uvS:0.9}));
+   for(const x of[-0.62,0,0.62])
+    batang('kayu',[x,1.30,0.02],[x,1.08,0.26],0.018,{w:'#6e5540',seg:8});
+   di(-0.52,1.35,0.15,()=>{skala(0.42,0.42,0.42);BARANG.boneka.buat(w)});
+   di(-0.12,1.35,0.15,()=>tumpukBuku(3,51));
+   di(0.28,1.35,0.15,()=>{skala(0.5,0.5,0.5);vasLili(57)});
+   di(0.60,1.35,0.15,()=>{skala(0.45,0.45,0.45);tanamanIsi(0.5,53)})})},
+ w=>{diY(0,0,0,180,()=>{ // Kotak kubus
+   for(const[cx,cy]of[[-0.34,1.52],[0.34,1.52],[-0.34,0.92],[0.34,0.92]]){
+    di(cx,cy+0.26,0.14,()=>kotak('kayu',0.62,0.045,0.28,{w,uvS:0.9}));
+    di(cx,cy-0.26,0.14,()=>kotak('kayu',0.62,0.045,0.28,{w,uvS:0.9}));
+    for(const sx of[-1,1])di(cx+sx*0.29,cy,0.14,()=>
+     kotak('kayu',0.045,0.52,0.28,{w,uvS:0.9}))}
+   di(-0.34,1.28,0.14,()=>{skala(0.4,0.4,0.4);BARANG.boneka.buat(w)});
+   di(0.34,1.28,0.14,()=>tumpukBuku(3,51));
+   di(-0.34,0.68,0.14,()=>{skala(0.45,0.45,0.45);tanamanIsi(0.5,53)});
+   di(0.34,0.68,0.14,()=>{skala(0.5,0.5,0.5);vasLili(57)})})}],
+jendela:[null,w=>{diY(0,0,0,180,()=>{ // Lengkung
+   const kusen='#e2d2b6';
+   di(0,1.42,-0.06,()=>bidang('malam',1.9,1.95,{e:0.95}));
+   di(0,2.28,-0.05,()=>{simpanT();skala(1,0.62,1);
+    silinder('malam',0.92,0.92,0.03,36,{e:0.95});pulihT()});
+   for(const x of[-0.9,0.9])di(x,1.45,0,()=>kotak('polos',0.09,1.75,0.055,{w:kusen}));
+   di(0,2.28,0.01,()=>{simpanT();skala(1,0.62,1);
+    torus('polos',0.92,0.05,{w:kusen});pulihT()});
+   di(0,0.60,0.06,()=>kotak('kayu',1.98,0.045,0.2,{w:'#cbb59a',uvS:1.2}));
+   for(const x of[-0.3,0.3])di(x,1.55,-0.03,()=>kotak('polos',0.045,1.9,0.04,{w:kusen}));
+   di(0,1.55,-0.03,()=>kotak('polos',1.8,0.045,0.04,{w:kusen}));
+   di(-0.62,0.63,0.06,()=>{skala(0.62,0.62,0.62);vasLili(21)});
+   di(0,2.62,0.2,()=>{putarZ(90);silinder('polos',0.016,0.016,2.55,12,{w:KUNINGAN})});
+   for(const x of[-1.32,1.32])di(x,2.62,0.2,()=>bola('polos',0.038,{w:KUNINGAN,seg:12}));
+   const gorden=shade(w,0.95);
+   di(-1.06,1.30,0.2,()=>tirai('kain',0.46,2.6,{w:gorden,lipat:5,amp:0.06,geserBawah:-0.05,majuBawah:0.05}));
+   di(1.06,1.30,0.2,()=>tirai('kain',0.46,2.6,{w:gorden,lipat:5,amp:0.06,geserBawah:0.05,majuBawah:0.05}))})},
+ w=>{diY(0,0,0,180,()=>{ // Geser modern + tirai tipis
+   const kusen='#4a3b33';
+   di(0,1.47,-0.07,()=>bidang('malam',2.0,1.85,{e:0.95}));
+   for(const x of[-0.95,0.95])di(x,1.47,0,()=>kotak('polos',0.07,1.85,0.06,{w:kusen}));
+   di(0,2.42,0,()=>kotak('polos',1.97,0.07,0.06,{w:kusen}));
+   di(0,0.54,0.05,()=>kotak('kayu',2.0,0.045,0.18,{w:'#cbb59a',uvS:1.2}));
+   di(-0.46,1.47,0.015,()=>bidang('polos',0.88,1.78,{jenis:2,w:'#aebfe0',a:0.10,e:0.6}));
+   di(0.46,1.47,-0.025,()=>bidang('polos',0.88,1.78,{jenis:2,w:'#aebfe0',a:0.10,e:0.6}));
+   di(-0.02,1.47,0.03,()=>kotak('polos',0.05,1.8,0.05,{w:kusen}));
+   di(0.06,1.47,0.06,()=>kotak('polos',0.025,0.4,0.025,{w:KUNINGAN}));
+   di(0,1.47,0.12,()=>tirai('kain',1.85,1.95,
+    {w:campur('#ffffff',w,0.22),lipat:9,amp:0.035}));
+   di(-0.62,0.57,0.06,()=>{skala(0.62,0.62,0.62);vasLili(21)});
+   di(0.68,0.57,0.06,()=>tumpukBuku(2,17))})}],
+boneka:[null,w=>{ // Kelinci telinga panjang
+  di(-0.22,0.13,0.08,()=>{putarY(-18);lembut('kain',0.28,0.26,0.46,0.5,{w})});
+  di(0.22,0.13,0.08,()=>{putarY(18);lembut('kain',0.28,0.26,0.46,0.5,{w})});
+  di(0,0.44,0,()=>lembut('kain',0.58,0.68,0.48,0.5,{w}));
+  di(0,0.42,0.21,()=>lembut('kain',0.38,0.5,0.16,0.5,{w:'#fff3e0'}));
+  di(-0.38,0.5,0.04,()=>{putarZ(16);lembut('kain',0.22,0.52,0.24,0.5,{w})});
+  di(0.38,0.5,0.04,()=>{putarZ(-16);lembut('kain',0.22,0.52,0.24,0.5,{w})});
+  di(0,0.98,0,()=>lembut('kain',0.52,0.5,0.48,0.5,{w}));
+  for(const sx of[-1,1]){
+   di(sx*0.16,1.48,-0.02,()=>{putarZ(sx*-9);lembut('kain',0.17,0.62,0.09,0.5,{w})});
+   di(sx*0.16,1.48,0.035,()=>{putarZ(sx*-9);lembut('kain',0.09,0.48,0.05,0.5,{w:'#f6c9d4'})})}
+  di(0,0.90,0.23,()=>lembut('kain',0.28,0.2,0.12,0.5,{w:'#fff3e0'}));
+  di(0,0.96,0.30,()=>lembut('kain',0.09,0.06,0.05,0.5,{w:'#c96f8e'}));
+  di(0,0.85,0.30,()=>kotak('polos',0.07,0.09,0.02,{w:'#ffffff'}));
+  di(-0.13,1.08,0.23,()=>bola('polos',0.032,{w:'#35322f',seg:10}));
+  di(0.13,1.08,0.23,()=>bola('polos',0.032,{w:'#35322f',seg:10}));
+  di(0,0.64,0.30,()=>{putarZ(45);lembut('kain',0.14,0.14,0.05,0.5,{w:'#c96f8e',seg:12})})},
+ w=>{ // Kucing
+  di(-0.22,0.13,0.08,()=>{putarY(-18);lembut('kain',0.28,0.26,0.44,0.5,{w})});
+  di(0.22,0.13,0.08,()=>{putarY(18);lembut('kain',0.28,0.26,0.44,0.5,{w})});
+  di(0,0.44,0,()=>lembut('kain',0.58,0.68,0.48,0.5,{w}));
+  di(0,0.42,0.21,()=>lembut('kain',0.38,0.5,0.16,0.5,{w:'#fff3e0'}));
+  di(-0.38,0.5,0.04,()=>{putarZ(16);lembut('kain',0.22,0.52,0.24,0.5,{w})});
+  di(0.38,0.5,0.04,()=>{putarZ(-16);lembut('kain',0.22,0.52,0.24,0.5,{w})});
+  di(0,0.98,0,()=>lembut('kain',0.56,0.5,0.48,0.5,{w}));
+  for(const sx of[-1,1]){
+   di(sx*0.20,1.28,0,()=>{putarZ(45);lembut('kain',0.20,0.20,0.10,0.4,{w})});
+   di(sx*0.20,1.28,0.05,()=>{putarZ(45);lembut('kain',0.11,0.11,0.05,0.4,{w:'#f6c9d4'})});
+   for(let i=0;i<3;i++)batang('polos',[sx*0.10,0.92-i*0.035,0.27],
+    [sx*0.34,0.95-i*0.05,0.30],0.004,{w:'#e9dcc2',seg:5})}
+  di(0,0.90,0.23,()=>lembut('kain',0.28,0.2,0.12,0.5,{w:'#fff3e0'}));
+  di(0,0.96,0.30,()=>lembut('kain',0.09,0.06,0.05,0.5,{w:'#c96f8e'}));
+  di(-0.14,1.08,0.23,()=>bola('polos',0.034,{w:'#35322f',seg:10}));
+  di(0.14,1.08,0.23,()=>bola('polos',0.034,{w:'#35322f',seg:10}));
+  di(0.38,0.28,-0.18,()=>{putarY(-30);putarX(35);
+   torus('kain',0.24,0.055,{w:shade(w,0.9),uvS:1.8})});
+  di(0,0.64,0.30,()=>{putarZ(45);lembut('kain',0.14,0.14,0.05,0.5,{w:'#c96f8e',seg:12})})}],
+};
+function modelDari(it){ // indeks model aman; lama tanpa m = 0 bawaan
+ const daftar=MODEL_NAMA[it.t];if(!daftar)return 0;
+ const m=it.m|0;return m>0&&m<daftar.length?m:0}
 // ---------- keadaan ----------
 const KUNCI='kamar-kita-v1';
 let S=null;
@@ -1043,7 +1424,8 @@ function bangun(){
   simpanT();geser(b.x,0,b.z);putarY(b.r*90);
   if(def.bay)blob(def.bay[0],def.bay[1],0.78);
   const idx=((b.w%PALET.length)+PALET.length)%PALET.length;
-  def.buat(b.t==='jendela'&&S.gorden>=0?PALET[S.gorden%PALET.length]
+  const md=modelDari(b)>0?MODEL[b.t][modelDari(b)]:null;
+  (md||def.buat)(b.t==='jendela'&&S.gorden>=0?PALET[S.gorden%PALET.length]
    :PERABOT_KAYU.has(b.t)?PALET_KAYU[idx]:PALET[idx],b);
   pulihT()}
  if(tampilPilih&&pilih>=0&&S.barang[pilih]){
@@ -1270,6 +1652,7 @@ function bukaOpsiPerabot(i){
  const judul=document.createElement('b');judul.textContent=BARANG[it.t].nama;
  opsiEl.appendChild(judul);
  tombolOpsi('🎨 Warna',bukaPalet);
+ if(MODEL_NAMA[it.t])tombolOpsi('🪑 Model',bukaModel);
  if(it.t==='rak'||it.t==='rakKoleksi')
   tombolOpsi('🏆 Isi rak',bukaIsi);
  if(it.t==='jendela')tombolOpsi('🎨 Tema',bukaTema);
@@ -1417,6 +1800,23 @@ function bukaPilihSlot(idx){
  daftar.appendChild(kembali);
  isiEl.appendChild(daftar);
  bukaPanel(isiEl);tampilPilih=true}
+// ---------- ganti model perabot utuh ----------
+function bukaModel(){
+ const it=S.barang[pilih];if(!it||!MODEL_NAMA[it.t])return;
+ const nama=BARANG[it.t].nama.replace(/^\S+\s/,'');
+ kepalaSheet(isiEl,'🪑 Model '+nama.toLowerCase(),
+  ()=>{if(pilih>=0)bukaOpsiPerabot(pilih);else tutupPanel()});
+ ketSheet(isiEl,'Bentuknya berubah utuh, bukan cuma warna. '+
+  'Tempat, putaran, dan warnanya tetap.');
+ const daftar=document.createElement('div');daftar.className='daftarItem';
+ MODEL_NAMA[it.t].forEach((nm,i)=>{
+  const aktif=modelDari(it)===i;
+  barisItem(daftar,(aktif?'✓ ':'')+nm,
+   i===0?'Model bawaan':'Model lain',null,aktif?'Dipakai':'Pakai',()=>{
+    it.m=i;simpan();
+    pesan('Model '+nama+': '+nm);bukaModel()})});
+ isiEl.appendChild(daftar);
+ bukaPanel(isiEl);tampilPilih=true}
 // ---------- palet warna perabot ----------
 const paletNama=document.getElementById('paletNama');
 function bukaPalet(){
@@ -1492,10 +1892,23 @@ if(location.search.includes('uji=1')){
  // kosongkan slot: item kembali
  gantiSlot(rakUji,0,null);
  const kameraKembali=jumlahKoleksi('p:kameraTua');
+ // tahap 3: ganti model utuh tersimpan; tanpa m = bawaan; koleksi aman
+ const kursiKol={t:'kursi',x:0,z:0.6,r:1,w:4,kol:1,sumber:'Contoh'};
+ S.barang.push(kursiKol);
+ const kolSebelum=jumlahKoleksi('f:kursi');
+ kursiKol.m=2; // rotan
+ const sofaUji=S.barang.find(b=>b.t==='sofa');if(sofaUji)sofaUji.m=2;
+ const lamaTanpaModel=modelDari({t:'kursi'});
+ const modelNgawur=modelDari({t:'kursi',m:99});
  S.dinding=6;S.panel=3;S.lantai=2;S.gorden=4;S.barang[0].w=5;simpan();
  const baca=JSON.parse(localStorage.getItem(KUNCI));
  const rakBaca=baca.barang[n0+2],kacaBaca=baca.barang[n0+1];
- const ok=baca.barang.length===n0+3&&
+ const kursiBaca=baca.barang[baca.barang.length-1];
+ const ok=baca.barang.length===n0+4&&
+  kursiBaca.m===2&&kursiBaca.kol===1&&kursiBaca.r===1&&kursiBaca.w===4&&
+  jumlahKoleksi('f:kursi')===kolSebelum&&
+  lamaTanpaModel===0&&modelNgawur===0&&
+  (!sofaUji||baca.barang.find(b=>b.t==='sofa').m===2)&&
   slotMigrasi.length===16&&slotMigrasi[0]==='pialaEmas'&&
   Array.isArray(rakBaca.slot)&&rakBaca.slot.length===16&&
   rakBaca.slot[0]===null&&rakBaca.slot[1]==='medaliPerak'&&
@@ -1546,6 +1959,37 @@ if(contoh.startsWith('koleksi')){
   {t:'tanaman',x:1.35,z:-1.9,r:0,w:2}];
  kamera={x:0.15,z:0.62,yaw:Math.PI,pitch:-0.03};
  if(contoh==='koleksi-dekor'){pilih=1;bukaIsi()}}
+
+if(contoh.startsWith('model-')){
+ const jenis=contoh.slice(6);
+ const dasar=[{t:'karpet',x:0.15,z:-0.55,r:0,w:9},
+  {t:'lampu',x:-2.35,z:-1.95,r:0,w:3},
+  {t:'tanaman',x:2.55,z:-1.95,r:0,w:2}];
+ if(jenis==='kursi'||jenis==='panel'){
+  S.barang=[...dasar,
+   {t:'kursi',x:-1.15,z:-1.55,r:0,w:1,m:0},
+   {t:'kursi',x:0.15,z:-1.55,r:0,w:4,m:1},
+   {t:'kursi',x:1.45,z:-1.55,r:0,w:6,m:2}];
+  kamera={x:0.15,z:0.75,yaw:Math.PI,pitch:-0.06};
+  if(jenis==='panel'){pilih=3;bukaModel()}}
+ if(jenis==='sofa'){
+  S.barang=[...dasar,
+   {t:'sofa',x:-1.25,z:-1.75,r:2,w:2,m:1},
+   {t:'sofa',x:1.45,z:-1.75,r:2,w:0,m:2}];
+  kamera={x:0.1,z:1.15,yaw:Math.PI,pitch:-0.05}}
+ if(jenis==='kasur-meja'){
+  S.barang=[...dasar,
+   {t:'kasur',x:-1.55,z:-1.05,r:1,w:0,m:2},
+   {t:'meja',x:0.75,z:-1.75,r:0,w:3,m:1},
+   {t:'meja',x:2.05,z:-0.55,r:0,w:5,m:2},
+   {t:'kursi',x:0.75,z:-0.85,r:0,w:1,m:1}];
+  kamera={x:0.1,z:1.35,yaw:Math.PI,pitch:-0.08}}
+ if(jenis==='rak-lemari'){
+  S.barang=[...dasar,
+   {t:'rak',x:-1.55,z:-1.95,r:0,w:1,m:1,slot:['pialaEmas','buku','kameraTua',null,'buku','medaliEmas','buku','vasAntik',null,'jamAntik','buku','pialaPerak','buku','buku','vasBunga','buku']},
+   {t:'lemari',x:0.55,z:-1.95,r:0,w:3,m:2},
+   {t:'lampu',x:1.85,z:-1.7,r:0,w:3,m:1}];
+  kamera={x:0.1,z:1.25,yaw:Math.PI,pitch:-0.04}}}
 if(contoh==='tema'){
  S.dinding=5;S.panel=5;S.lantai=4;S.gorden=9;
  const i=S.barang.findIndex(b=>b.t==='sofa');
