@@ -19,8 +19,22 @@ button:active{transform:scale(.96)} button.on{background:#9a4a72;border-color:#e
 #joy i{position:absolute;left:32px;top:32px;width:40px;height:40px;border-radius:50%;background:rgba(255,240,220,.75)}
 #pesan{position:fixed;left:50%;top:58px;transform:translateX(-50%);background:rgba(28,20,36,.85);padding:7px 14px;border-radius:999px;font-size:12.5px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 body.dekor #katalog{display:flex} body.dekor #joy{display:none} body.dekor #alat.ada{display:flex}
-#warna{position:fixed;left:10px;bottom:calc(76px + env(safe-area-inset-bottom,0px));display:none;gap:6px;flex-wrap:wrap;max-width:46vw}
-body.dekor #warna{display:flex} #warna button{font-size:12px;padding:7px 10px}
+#warna{position:fixed;left:10px;bottom:calc(76px + env(safe-area-inset-bottom,0px));display:none}
+body.dekor #warna{display:block} #warna button{font-size:13px;padding:10px 14px}
+.swatch{flex:0 0 auto;width:34px;height:34px;border-radius:50%;padding:0;border:2px solid rgba(255,240,220,.55);box-shadow:inset 0 -6px 10px rgba(0,0,0,.25)}
+.swatch.on{border-color:#ffd166;box-shadow:0 0 0 2px #ffd166,inset 0 -6px 10px rgba(0,0,0,.25)}
+#palet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(122px + env(safe-area-inset-bottom,0px));display:none;align-items:center;gap:7px;max-width:96vw;overflow-x:auto;padding:8px 10px;border-radius:18px;background:rgba(28,20,36,.85);scrollbar-width:none}
+#palet::-webkit-scrollbar{display:none}
+body.dekor #palet.ada{display:flex}
+#palet b{flex:0 0 auto;font-size:12.5px;white-space:nowrap}
+#tema{position:fixed;left:10px;bottom:calc(124px + env(safe-area-inset-bottom,0px));display:none;flex-direction:column;gap:7px;padding:10px 12px;border-radius:18px;background:rgba(28,20,36,.88);max-width:94vw}
+body.dekor #tema.buka{display:flex}
+#tema .baris{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none}
+#tema .baris::-webkit-scrollbar{display:none}
+#tema .baris b{flex:0 0 58px;font-size:12.5px}
+#tema .swatch{width:27px;height:27px}
+#tema .asli{flex:0 0 auto;width:auto;height:27px;border-radius:999px;padding:0 9px;font-size:11.5px}
+#tema.buka~#palet{display:none!important}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 58%,rgba(16,10,20,.38) 100%)}
 </style></head><body>
 <canvas id="c"></canvas><div id="vig"></div>
@@ -28,7 +42,14 @@ body.dekor #warna{display:flex} #warna button{font-size:12px;padding:7px 10px}
 <button id="bMode">🎨 Dekorasi</button><button id="bMalam">🌙 Malam</button><button id="bReset">↺ Ulang</button></div>
 <div id="pesan"></div>
 <div id="joy"><i></i></div>
-<div id="warna"><button data-w="dinding">🎨 Dinding</button><button data-w="lantai">🪵 Lantai</button></div>
+<div id="warna"><button id="bTema">🎨 Tema Kamar</button></div>
+<div id="tema">
+<div class="baris" data-tema="dinding"><b>🖼️ Dinding</b></div>
+<div class="baris" data-tema="panel"><b>🧱 Panel</b></div>
+<div class="baris" data-tema="lantai"><b>🪵 Lantai</b></div>
+<div class="baris" data-tema="gorden"><b>🪟 Gorden</b></div>
+</div>
+<div id="palet"><b id="paletNama">Warna</b></div>
 <div id="alat"><button data-a="kiri">⬅</button><button data-a="kanan">➡</button><button data-a="depan">⬆</button><button data-a="belakang">⬇</button><button data-a="putar">🔄 Putar</button><button data-a="warna">🌈 Warna</button><button data-a="hapus">🗑 Hapus</button></div>
 <div id="katalog"></div>
 <script>
@@ -75,8 +96,20 @@ function campur(a,b,t){const A=C(a),B=C(b);
  return'#'+A.map((v,i)=>Math.round((v+(B[i]-v)*t)*255).toString(16).padStart(2,'0')).join('')}
 const PALET=['#b9788a','#7d97b4','#8aa88a','#d9ae72','#9683b8','#c97e64','#74a8a4','#e3dac8',
  '#37655e','#6d425c','#cf9a4e','#a58fc0'];
-const DINDING=['#f2e3d5','#dfe9f2','#e6f0dd','#f6dfdf','#e9e2f4','#3d405b'];
-const LANTAI=['#b08968','#8a6642','#cbb59a','#7f8c8d','#5d4a36'];
+const NAMA_KAIN=['Merah muda','Biru lembut','Hijau lembut','Kuning lembut','Ungu','Terakota',
+ 'Toska','Krem','Hijau tua','Plum','Mustard','Lavender'];
+// perabot kayu memakai nada kayu pada indeks yang sama (susunan lama tetap terbaca)
+const PALET_KAYU=['#a97c50','#8a6642','#7d5f49','#c39a6b','#6e5540','#9c6b4a','#b08968','#cbb59a',
+ '#5d4a36','#7a4a3a','#a8876c','#8f7a68'];
+const NAMA_KAYU=['Kayu muda','Kayu cokelat','Kayu tua','Kayu terang','Kayu gelap','Kayu merah',
+ 'Kayu madu','Kayu krem','Kayu sangat gelap','Mahoni','Kayu pasir','Kayu abu'];
+const PERABOT_KAYU=new Set(['rak','mejaKecil','meja','lemari','tv','rakdinding','lukisan']);
+const DINDING=['#f2e3d5','#dfe9f2','#e6f0dd','#f6dfdf','#e9e2f4','#3d405b','#f6e3c8','#d8e6dd'];
+const NAMA_DINDING=['Krem hangat','Biru lembut','Hijau lembut','Merah muda','Lavender','Biru tua','Peach','Sage terang'];
+const PANEL=['#7f8b74','#e7d9c0','#8a6c52','#7d97b4','#a96a7a','#47604f','#6d5a7a','#c9a06a'];
+const NAMA_PANEL=['Sage','Krem','Cokelat','Biru abu','Rose tua','Hijau tua','Ungu tua','Emas lembut'];
+const LANTAI=['#b08968','#8a6642','#cbb59a','#7f8c8d','#5d4a36','#e0c8a8'];
+const NAMA_LANTAI=['Cokelat','Gelap','Terang','Abu kayu','Sangat gelap','Putih kayu'];
 const KREM='#e7d9c0',SAGE='#7f8b74',KAYU_TUA='#9c7d64',KUNINGAN='#c79a55',
  TEAL='#37655e',LAVENDER='#a58fc0',MUSTARD='#cf9a4e',ROSE='#c98a94',PUTIH='#efe7d8';
 // ---------- tekstur prosedural (canvas, nol aset luar) ----------
@@ -462,8 +495,8 @@ function vasLili(benih){
    for(const d of[0,60,120])diY(0,0,0,d,()=>bidang('lili',0.20,0.20,{jenis:1}))});
   if(i%2===0)di(x*0.5,0.38+r()*0.08,z*0.5,()=>{putarY(-a*180/Math.PI);putarZ(52);
    simpanT();skala(1,0.16,0.35);bola('polos',0.085,{w:'#46664a'});pulihT()})}}
-function tanamanIsi(tinggi,benih){
- profil('polos',[[0.001,0],[0.15,0],[0.17,0.03],[0.20,0.26],[0.225,0.30],[0.225,0.345],[0.20,0.345]],{w:'#a9674c'});
+function tanamanIsi(tinggi,benih,pot){
+ profil('polos',[[0.001,0],[0.15,0],[0.17,0.03],[0.20,0.26],[0.225,0.30],[0.225,0.345],[0.20,0.345]],{w:pot||'#a9674c'});
  di(0,0.335,0,()=>silinder('polos',0.195,0.195,0.02,18,{w:'#33241a'}));
  const r=acak(benih||9);
  for(let i=0;i<4;i++)diY(0,0.30+tinggi/2,0,i*47+r()*22,()=>{
@@ -507,11 +540,11 @@ const BARANG={
   di(1.155,0.60,-0.16,()=>{putarZ(4);lembut('selimut',0.045,0.42,0.56,0.4,{seg:14})});
   di(0.845,0.65,-0.16,()=>{putarZ(-5);lembut('selimut',0.045,0.30,0.56,0.4,{seg:14})})}},
  rak:{nama:'📚 Rak buku',jenis:'lantai',bay:[2.1,0.75],buat:w=>{
-  const K={w:'#7d5f49',uvS:0.9},L=1.74,H=2.08,D=0.32;
-  di(0,H/2,-D/2+0.015,()=>kotak('kayu',L,H,0.03,{w:'#5e4634',uvS:0.9}));
+  const K={w,uvS:0.9},L=1.74,H=2.08,D=0.32;
+  di(0,H/2,-D/2+0.015,()=>kotak('kayu',L,H,0.03,{w:shade(w,0.72),uvS:0.9}));
   for(const x of[-L/2+0.025,L/2-0.025])di(x,H/2,0,()=>kotak('kayu',0.05,H,D,K));
   di(0,H-0.025,0,()=>kotak('kayu',L,0.05,D+0.03,K));
-  di(0,H+0.035,0,()=>kotak('kayu',L+0.08,0.045,D+0.07,{w:'#8a6c52',uvS:0.9}));
+  di(0,H+0.035,0,()=>kotak('kayu',L+0.08,0.045,D+0.07,{w:shade(w,1.15),uvS:0.9}));
   di(0,0.06,0,()=>kotak('kayu',L,0.12,D,K));
   di(0,H/2+0.04,-0.01,()=>kotak('kayu',0.04,H-0.16,D-0.05,K));
   const tingkat=[0.12,0.60,1.08,1.56];
@@ -536,9 +569,9 @@ const BARANG={
   di(-0.55,H+0.06,0,()=>{skala(0.8,0.8,0.8);tanamanIsi(0.62,77)});
   di(0.45,H+0.06,0,()=>tumpukBuku(3,79))}},
  mejaKecil:{nama:'☕ Meja kecil',jenis:'lantai',bay:[1.5,0.95],buat:w=>{ // meja kopi oval + nampan teh
-  di(0,0.415,0,()=>{simpanT();skala(1,1,0.56);silinder('kayu',0.60,0.60,0.045,36,{w:'#a8876c',uvS:0.9});pulihT()});
-  di(0,0.385,0,()=>{simpanT();skala(1,1,0.56);silinder('kayu',0.55,0.55,0.03,32,{w:'#7d5f49',uvS:0.9});pulihT()});
-  di(0,0.115,0,()=>{simpanT();skala(1,1,0.54);silinder('kayu',0.52,0.52,0.025,32,{w:'#8a6c52',uvS:0.9});pulihT()});
+  di(0,0.415,0,()=>{simpanT();skala(1,1,0.56);silinder('kayu',0.60,0.60,0.045,36,{w,uvS:0.9});pulihT()});
+  di(0,0.385,0,()=>{simpanT();skala(1,1,0.56);silinder('kayu',0.55,0.55,0.03,32,{w:shade(w,0.8),uvS:0.9});pulihT()});
+  di(0,0.115,0,()=>{simpanT();skala(1,1,0.54);silinder('kayu',0.52,0.52,0.025,32,{w:shade(w,0.9),uvS:0.9});pulihT()});
   for(const[x,z]of[[-0.48,0.20],[0.48,0.20],[-0.48,-0.20],[0.48,-0.20]])
    batang('kayu',[x*1.08,0,z*1.18],[x,0.40,z],0.022,{w:'#6e5540',r2:0.030,seg:10});
   di(-0.16,0.445,0.02,()=>{
@@ -585,11 +618,11 @@ const BARANG={
   di(0.36,0.66,-0.72,()=>{putarX(-18);lembut('kain',0.6,0.17,0.42,0.5,{w:'#fffaf0'})});
   di(0,0.68,-0.44,()=>{putarX(-14);bantalKecil(0.42,0.32,shade(w,1.15))})}},
  meja:{nama:'🪑 Meja',jenis:'lantai',bay:[1.6,0.95],buat:w=>{
-  di(0,0.76,0,()=>kotak('kayu',1.34,0.06,0.74,{w:'#a8876c',uvS:0.9}));
+  di(0,0.76,0,()=>kotak('kayu',1.34,0.06,0.74,{w,uvS:0.9}));
   di(0,0.64,0.3,()=>kotak('kayu',1.1,0.16,0.05,{w:'#7d5f49',uvS:0.9}));
   di(0,0.64,-0.3,()=>kotak('kayu',1.1,0.16,0.05,{w:'#7d5f49',uvS:0.9}));
   for(const x of[-0.3,0.3]){
-   di(x,0.64,0.335,()=>kotak('kayu',0.48,0.12,0.025,{w,uvS:1.1}));
+   di(x,0.64,0.335,()=>kotak('kayu',0.48,0.12,0.025,{w:shade(w,0.82),uvS:1.1}));
    di(x,0.64,0.37,()=>bola('polos',0.028,{w:KUNINGAN,seg:12}))}
   for(const[x,z]of[[-0.58,-0.28],[0.58,-0.28],[-0.58,0.28],[0.58,0.28]])
    batang('kayu',[x*1.05,0,z*1.08],[x,0.73,z],0.026,{w:'#6e5540',r2:0.038,seg:10});
@@ -622,14 +655,14 @@ const BARANG={
   di(0,0.02,0,()=>{putarX(-90);bidang('karpet',2.6,1.82,{w:campur('#ffffff',w,0.38)})});
   for(const sz of[-1,1])for(let i=-5;i<=5;i++)
    di(i*0.22,0.015,sz*0.96,()=>kotak('kain',0.05,0.014,0.1,{w:'#cdb096',uvS:2}))}},
- tanaman:{nama:'🪴 Tanaman',jenis:'lantai',bay:[0.7,0.7],buat:w=>{tanamanIsi(1.05,9)}},
+ tanaman:{nama:'🪴 Tanaman',jenis:'lantai',bay:[0.7,0.7],buat:w=>{tanamanIsi(1.05,9,w)}},
  tv:{nama:'📺 TV',jenis:'lantai',bay:[1.9,0.75],buat:w=>{
   for(const[x,z]of[[-0.68,0.14],[0.68,0.14],[-0.68,-0.14],[0.68,-0.14]])
    batang('kayu',[x,0,z],[x,0.14,z],0.024,{w:'#6e5540',r2:0.03,seg:10});
-  di(0,0.44,0,()=>kotak('kayu',1.52,0.6,0.38,{w:'#8a6c52',uvS:0.8}));
-  di(0,0.765,0,()=>kotak('kayu',1.6,0.045,0.44,{w:'#a8876c',uvS:0.8}));
+  di(0,0.44,0,()=>kotak('kayu',1.52,0.6,0.38,{w,uvS:0.8}));
+  di(0,0.765,0,()=>kotak('kayu',1.6,0.045,0.44,{w:shade(w,1.18),uvS:0.8}));
   for(const x of[-0.385,0.385]){
-   di(x,0.42,0.195,()=>kotak('kayu',0.7,0.5,0.02,{w:'#7d5f49',uvS:0.9}));
+   di(x,0.42,0.195,()=>kotak('kayu',0.7,0.5,0.02,{w:shade(w,0.8),uvS:0.9}));
    di(x,0.42,0.208,()=>kotak('kayu',0.6,0.41,0.012,{w:shade(w,1.1),uvS:0.9}));
    di(x+(x<0?0.3:-0.3),0.44,0.23,()=>bola('polos',0.02,{w:KUNINGAN,seg:12}))}
   di(0,0.83,0,()=>kotak('polos',0.34,0.09,0.24,{w:'#35322f'}));
@@ -637,10 +670,10 @@ const BARANG={
   di(0,1.32,0.005,()=>bidang('lukisan',1.38,0.78,{e:0.5}));
   di(0,0.9,0.14,()=>kotak('polos',0.9,0.07,0.09,{w:'#35322f'}))}},
  lukisan:{nama:'🖼️ Lukisan',jenis:'dinding',buat:w=>{diY(0,1.78,0,180,()=>{
-   bingkaiLukisan(PALET.indexOf(w)%2?'lukisan2':'lukisan',1.36,0.88,shade(w,1.15))})}},
+   bingkaiLukisan(PALET_KAYU.indexOf(w)%2?'lukisan2':'lukisan',1.36,0.88,shade(w,1.15))})}},
  rakdinding:{nama:'🧸 Rak dinding',jenis:'dinding',buat:w=>{diY(0,0,0,180,()=>{
    for(const y of[1.45,1.05]){
-    di(0,y,0.14,()=>kotak('kayu',1.14,0.05,0.3,{w:'#a8876c',uvS:0.9}));
+    di(0,y,0.14,()=>kotak('kayu',1.14,0.05,0.3,{w,uvS:0.9}));
     for(const x of[-0.45,0.45])batang('kayu',[x,y-0.02,0.02],[x,y-0.2,0.24],0.018,{w:'#6e5540',seg:8})}
    di(-0.36,1.475,0.14,()=>{skala(0.42,0.42,0.42);BARANG.boneka.buat(w)});
    di(0.05,1.475,0.14,()=>tumpukBuku(2,51));
@@ -693,7 +726,7 @@ const BARANG={
 // ---------- keadaan ----------
 const KUNCI='kamar-kita-v1';
 let S=null;
-function bawaan(){return{dinding:0,lantai:0,malam:true,barang:[
+function bawaan(){return{dinding:0,panel:0,lantai:0,gorden:-1,malam:true,barang:[
  {t:'karpet',x:0.55,z:-0.65,r:0,w:9},
  {t:'sofa',x:0.95,z:-1.82,r:2,w:8},
  {t:'lukisan',x:0.95,z:-2.3,r:2,w:3},
@@ -708,6 +741,11 @@ function bawaan(){return{dinding:0,lantai:0,malam:true,barang:[
  {t:'kursi',x:2.2,z:0.95,r:0,w:1}]}}
 try{S=JSON.parse(localStorage.getItem(KUNCI))||bawaan()}catch(e){S=bawaan()}
 if(!S.barang)S=bawaan();
+// susunan lama belum punya panel/gorden: beri bawaan, jangan buang susunannya
+if(S.panel===undefined)S.panel=0;
+if(S.gorden===undefined)S.gorden=-1;
+if(S.dinding===undefined)S.dinding=0;
+if(S.lantai===undefined)S.lantai=0;
 let mode='jalan',pilih=-1,kamera={x:-0.4,z:2.05,yaw:Math.PI+0.18,pitch:-0.10};
 const Q=new URLSearchParams(location.search);
 if(Q.get('kamera')){const a=Q.get('kamera').split(',').map(Number);
@@ -722,14 +760,15 @@ function segmenDinding(x0,x1,tint){
  di((x0+x1)/2,(0.92+2.85)/2,0,()=>bidang('dinding',w,2.85-0.92,
   {w:tint,uv:[x0*0.85,0.92*0.85,x1*0.85,2.85*0.85]}));
  di((x0+x1)/2,0.46,0,()=>bidang('kain',w,0.92,
-  {w:SAGE,uv:[x0*2.4,0,x1*2.4,0.92*2.4]}))}
+  {w:PANEL[S.panel%PANEL.length],uv:[x0*2.4,0,x1*2.4,0.92*2.4]}))}
 function lis(x0,x1,y,h,d,war){if(x1-x0<0.02)return;
  di((x0+x1)/2,y,(d||0.024)/2,()=>kotak('polos',x1-x0,h,d||0.024,{w:war||KREM}))}
 function panelBawah(x0,x1){
+ const trim=shade(PANEL[S.panel%PANEL.length],1.22);
  for(let x=x0+0.14;x+0.62<x1;x+=0.82){
-  lis(x,x+0.62,0.80,0.028,0.014,'#93a086');lis(x,x+0.62,0.20,0.028,0.014,'#93a086');
-  di(x+0.014,0.50,0.007,()=>kotak('polos',0.028,0.63,0.014,{w:'#93a086'}));
-  di(x+0.606,0.50,0.007,()=>kotak('polos',0.028,0.63,0.014,{w:'#93a086'}))}}
+  lis(x,x+0.62,0.80,0.028,0.014,trim);lis(x,x+0.62,0.20,0.028,0.014,trim);
+  di(x+0.014,0.50,0.007,()=>kotak('polos',0.028,0.63,0.014,{w:trim}));
+  di(x+0.606,0.50,0.007,()=>kotak('polos',0.028,0.63,0.014,{w:trim}))}}
 function dindingPenuh(L,tint){
  segmenDinding(-L/2,L/2,tint);
  lis(-L/2,L/2,0.065,0.13,0.03);lis(-L/2,L/2,0.135,0.025,0.038);
@@ -771,7 +810,9 @@ function bangun(){
   if(b.t==='jendela'&&!adaJendela){posJendela=[b.x,1.65,b.z+0.3];adaJendela=true}
   simpanT();geser(b.x,0,b.z);putarY(b.r*90);
   if(def.bay)blob(def.bay[0],def.bay[1],0.78);
-  def.buat(PALET[b.w%PALET.length]);
+  const idx=((b.w%PALET.length)+PALET.length)%PALET.length;
+  def.buat(b.t==='jendela'&&S.gorden>=0?PALET[S.gorden%PALET.length]
+   :PERABOT_KAYU.has(b.t)?PALET_KAYU[idx]:PALET[idx]);
   pulihT()}
  if(mode==='dekor'&&pilih>=0&&S.barang[pilih]){
   const b=S.barang[pilih];
@@ -808,7 +849,7 @@ let kunciGeo='',malamT=S.malam?1:0;
 const bufSprite=gl.createBuffer();
 function gambar(){
  malamT+=((S.malam?1:0)-malamT)*0.06;
- const k=JSON.stringify(S.barang)+'|'+S.dinding+'|'+S.lantai+'|'+mode+'|'+pilih;
+ const k=JSON.stringify(S.barang)+'|'+S.dinding+'|'+S.panel+'|'+S.lantai+'|'+S.gorden+'|'+mode+'|'+pilih;
  if(k!==kunciGeo){kunciGeo=k;bangun()}
  const m=mul(new Float32Array(perspektif(1.15,cv.width/cv.height,.05,30)),
              new Float32Array(pandang()));
@@ -937,7 +978,27 @@ for(const[k,def]of Object.entries(BARANG)){
    jepit(item);S.barang.push(item);pilih=S.barang.length-1;simpan();segarAlat();
    pesan(def.nama+' ditambah — seret buat geser')};
  katalog.appendChild(b)}
-function segarAlat(){document.getElementById('alat').classList.toggle('ada',pilih>=0)}
+function segarAlat(){document.getElementById('alat').classList.toggle('ada',pilih>=0);segarPalet()}
+// ---------- palet warna perabot terpilih ----------
+const paletEl=document.getElementById('palet'),paletNama=document.getElementById('paletNama');
+let paletTampil=true;
+function segarPalet(){
+ const it=S.barang[pilih];
+ paletEl.classList.toggle('ada',!!it&&paletTampil);
+ if(!it)return;
+ const kayu=PERABOT_KAYU.has(it.t);
+ paletNama.textContent='🎨 '+BARANG[it.t].nama.replace(/^\S+\s/,'');
+ paletEl.querySelectorAll('.swatch').forEach((b,i)=>{
+  b.style.background=kayu?PALET_KAYU[i]:PALET[i];
+  b.title=kayu?NAMA_KAYU[i]:NAMA_KAIN[i];
+  b.classList.toggle('on',i===((it.w%PALET.length)+PALET.length)%PALET.length)})}
+for(let i=0;i<PALET.length;i++){
+ const b=document.createElement('button');b.className='swatch';
+ b.onclick=()=>{const it=S.barang[pilih];if(!it)return;
+  it.w=i;simpan();segarPalet();
+  pesan('Warna '+BARANG[it.t].nama.replace(/^\S+\s/,'')+': '+
+   (PERABOT_KAYU.has(it.t)?NAMA_KAYU[i]:NAMA_KAIN[i]))};
+ paletEl.appendChild(b)}
 document.querySelectorAll('#alat button').forEach(b=>b.onclick=()=>{
  if(pilih<0)return;const it=S.barang[pilih],a=b.dataset.a,lang=.25;
  const cy=Math.cos(kamera.yaw),sy=Math.sin(kamera.yaw);
@@ -946,14 +1007,33 @@ document.querySelectorAll('#alat button').forEach(b=>b.onclick=()=>{
  if(a==='depan'){it.x+=sy*lang;it.z+=cy*lang}
  if(a==='belakang'){it.x-=sy*lang;it.z-=cy*lang}
  if(a==='putar')it.r=(it.r+1)%4;
- if(a==='warna')it.w=(it.w+1)%PALET.length;
+ if(a==='warna'){paletTampil=!paletTampil;segarPalet()}
  if(a==='hapus'){S.barang.splice(pilih,1);pilih=-1;pesan('Dihapus')}
  if(S.barang[pilih])jepit(S.barang[pilih]);
  simpan();segarAlat()});
-document.querySelectorAll('#warna button').forEach(b=>b.onclick=()=>{
- if(b.dataset.w==='dinding'){S.dinding=(S.dinding+1)%DINDING.length;pesan('Warna dinding diganti')}
- else{S.lantai=(S.lantai+1)%LANTAI.length;pesan('Warna lantai diganti')}
- simpan()});
+// ---------- tema kamar: dinding, panel, lantai, gorden ----------
+const TEMA={dinding:[DINDING,NAMA_DINDING,'Dinding'],panel:[PANEL,NAMA_PANEL,'Panel'],
+ lantai:[LANTAI,NAMA_LANTAI,'Lantai'],gorden:[PALET,NAMA_KAIN,'Gorden']};
+const temaEl=document.getElementById('tema');
+function segarTema(){
+ temaEl.querySelectorAll('.baris').forEach(baris=>{
+  const k=baris.dataset.tema;
+  baris.querySelectorAll('button').forEach(b=>{
+   b.classList.toggle('on',Number(b.dataset.i)===S[k])})})}
+temaEl.querySelectorAll('.baris').forEach(baris=>{
+ const k=baris.dataset.tema,[warna,nama,label]=TEMA[k];
+ if(k==='gorden'){const b=document.createElement('button');
+  b.className='asli';b.textContent='Asli';b.dataset.i=-1;
+  b.onclick=()=>{S.gorden=-1;simpan();segarTema();pesan('Gorden ikut warna jendela')};
+  baris.appendChild(b)}
+ warna.forEach((w,i)=>{const b=document.createElement('button');
+  b.className='swatch';b.style.background=w;b.title=nama[i];b.dataset.i=i;
+  b.onclick=()=>{S[k]=i;simpan();segarTema();pesan(label+': '+nama[i])};
+  baris.appendChild(b)})});
+segarTema();
+document.getElementById('bTema').onclick=()=>{
+ const buka=temaEl.classList.toggle('buka');
+ document.getElementById('bTema').classList.toggle('on',buka)};
 const bMode=document.getElementById('bMode');
 bMode.onclick=()=>{
  mode=mode==='jalan'?'dekor':'jalan';
@@ -962,18 +1042,28 @@ bMode.onclick=()=>{
  bMode.classList.toggle('on',mode==='dekor');
  document.getElementById('sub').textContent=mode==='dekor'?
   'Pencet furnitur di bawah, lalu seret':'Geser layar buat lihat sekeliling';
- if(mode==='jalan')pilih=-1,segarAlat()};
+ if(mode==='jalan'){pilih=-1;segarAlat();temaEl.classList.remove('buka')}};
 const bMalam=document.getElementById('bMalam');
 function segarMalam(){bMalam.textContent=S.malam?'☀️ Siang':'🌙 Malam'}
 bMalam.onclick=()=>{S.malam=!S.malam;simpan();segarMalam()};segarMalam();
 document.getElementById('bReset').onclick=()=>{
  if(confirm('Ulang kamar dari awal? Susunanmu hilang.')){
-  S=bawaan();pilih=-1;simpan();segarAlat();segarMalam();pesan('Kamar diulang')}};
+  S=bawaan();pilih=-1;simpan();segarAlat();segarTema();segarMalam();pesan('Kamar diulang')}};
 // uji otomatis (?uji=1): tambah barang, simpan, baca ulang
 if(location.search.includes('uji=1')){
  const n0=S.barang.length;
- S.barang.push({t:'tv',x:0,z:-1.8,r:0,w:1});simpan();
+ S.barang.push({t:'tv',x:0,z:-1.8,r:0,w:1});
+ S.dinding=6;S.panel=3;S.lantai=2;S.gorden=4;S.barang[0].w=5;simpan();
  const baca=JSON.parse(localStorage.getItem(KUNCI));
- document.title='UJI '+(baca.barang.length===n0+1?'OK':'GAGAL')+' '+baca.barang.length;
- mode='dekor';document.body.classList.add('dekor');pilih=S.barang.length-1;segarAlat()}
+ const ok=baca.barang.length===n0+1&&baca.dinding===6&&baca.panel===3&&
+  baca.lantai===2&&baca.gorden===4&&baca.barang[0].w===5;
+ document.title='UJI '+(ok?'OK':'GAGAL')+' '+baca.barang.length;
+ mode='dekor';document.body.classList.add('dekor');pilih=S.barang.length-1;segarAlat();segarTema()}
+// contoh visual buat cek screenshot (?contoh=tema): tema diganti, sofa dipilih
+if(Q.get('contoh')==='tema'){
+ S.dinding=5;S.panel=5;S.lantai=4;S.gorden=9;
+ const i=S.barang.findIndex(b=>b.t==='sofa');
+ if(i>=0)S.barang[i].w=9;
+ mode='dekor';document.body.classList.add('dekor');pilih=i;
+ temaEl.classList.add('buka');segarAlat();segarTema()}
 </script></body></html>
