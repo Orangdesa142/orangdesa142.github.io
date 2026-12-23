@@ -1,6 +1,16 @@
 {
  "percobaan": [
   {
+   "slug": "kamar-kita-dekorasi",
+   "judul": "Kamar Kita — Dekorasi",
+   "keterangan": "Game dekorasi kamar orang-pertama, tahap 1",
+   "orientasi": "landscape",
+   "versi": "f4b91ee83b",
+   "ukuran": 18887,
+   "kuota": 7460,
+   "tanggal": "23 Des 2026"
+  },
+  {
    "slug": "lyli-anime2d",
    "judul": "Lyli Anime 2D",
    "keterangan": "Lengan dan dada beda lapisan: napas cuma torso, lengan sweater sendiri. Pipi elastis, rambut, kepala, hidung, Peluk.",
