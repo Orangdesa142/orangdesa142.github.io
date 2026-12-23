@@ -38,10 +38,26 @@ body.adaPanel #joy,body.adaPanel #petunjuk{display:none}
 #tema .baris b{flex:0 0 58px;font-size:12.5px}
 #tema .swatch{width:27px;height:27px}
 #tema .asli{flex:0 0 auto;width:auto;height:27px;border-radius:999px;padding:0 9px;font-size:11.5px}
-#isi{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));display:none;align-items:center;gap:7px;padding:9px 11px;border-radius:18px;background:rgba(28,20,36,.88);white-space:nowrap;max-width:97vw;overflow-x:auto;scrollbar-width:none;z-index:5}
-#isi::-webkit-scrollbar{display:none}
-#isi.ada{display:flex} #isi b{font-size:13px} #isi button{padding:10px 13px;font-size:13px}
-#isiTombol{display:flex;gap:7px}
+#isi,#koleksi{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));display:none;flex-direction:column;gap:8px;padding:11px 13px;border-radius:18px;background:rgba(28,20,36,.92);width:min(660px,97vw);max-height:82vh;overflow-y:auto;scrollbar-width:none;z-index:5}
+#isi::-webkit-scrollbar,#koleksi::-webkit-scrollbar{display:none}
+#isi.ada,#koleksi.ada{display:flex}
+.sheetKepala{display:flex;align-items:center;gap:8px}
+.sheetKepala b{font-size:14px;margin-right:auto}
+.sheetKepala button{padding:8px 12px}
+.sheetKet{font-size:12px;opacity:.85;line-height:1.45}
+#slotGrid{display:grid;gap:7px}
+#slotGrid button{min-height:54px;border-radius:14px;padding:7px 4px;font-size:12px;line-height:1.35}
+#slotGrid button.kosong{opacity:.62;border-style:dashed}
+#slotGrid .tingkat{grid-column:1/-1;font-size:11.5px;opacity:.75;margin-top:2px}
+.daftarItem{display:flex;flex-direction:column;gap:7px}
+.barisItem{display:flex;align-items:center;gap:9px;background:rgba(255,240,220,.07);border:1px solid rgba(255,225,190,.18);border-radius:14px;padding:8px 10px}
+.barisItem .info{flex:1;min-width:0}
+.barisItem .nama{font-size:13.5px;font-weight:650}
+.barisItem .sub{font-size:11.5px;opacity:.8;margin-top:1px}
+.barisItem .jumlah{font-size:13px;font-weight:700;background:rgba(255,209,102,.18);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.barisItem button{padding:10px 14px;font-size:13px;white-space:nowrap}
+.chip{display:inline-block;font-size:10.5px;border-radius:999px;padding:1px 7px;background:rgba(163,143,192,.35);margin-left:5px;vertical-align:1px}
+.judulBagian{font-size:12.5px;font-weight:700;opacity:.9;margin-top:3px}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 58%,rgba(16,10,20,.38) 100%)}
 </style></head><body>
 <canvas id="c"></canvas><div id="vig"></div>
@@ -60,7 +76,8 @@ body.adaPanel #joy,body.adaPanel #petunjuk{display:none}
 <div class="baris" data-tema="gorden"><b>🪟 Gorden</b></div>
 </div>
 <div id="palet"><b id="paletNama">Warna</b></div>
-<div id="isi"><b id="isiNama">🏆 Isi rak</b><span id="isiTombol"></span><button id="isiTutup">✕</button></div>
+<div id="isi"></div>
+<div id="koleksi"></div>
 <div id="katalog"></div>
 <script>
 "use strict";
@@ -621,6 +638,53 @@ function gulunganAntik(){
   di(dx,dy,dz,()=>{putarZ(90+rz);silinder('kain',0.038,0.038,0.34,16,{w:'#e9dcc2',uvS:1.6});
    di(0,0.10,0,()=>{putarX(90);torus('polos',0.039,0.007,{w:'#a63d4a'})})});
  di(0.13,0.02,0.10,()=>{putarX(90);silinder('polos',0.045,0.045,0.012,18,{w:PERUNGGU,e:0.2})})}
+// ---------- pajangan koleksi: dipasang 1/1 ke slot rak ----------
+function bukuBaris(){
+ const r=acak(47),bw=0.36;
+ di(0,0.14,0.005,()=>kotak('buku',bw,0.28,0.20,{uv:[r()*3,0,r()*3+bw/1.15,1]}))}
+const PAJANGAN={
+ pialaEmas:{nama:'🏆 Piala emas',buat:()=>piala(EMAS,0.9)},
+ pialaPerak:{nama:'🏆 Piala perak',buat:()=>piala(PERAK,0.9)},
+ pialaPerunggu:{nama:'🏆 Piala perunggu',buat:()=>piala(PERUNGGU,0.88)},
+ medaliEmas:{nama:'🥇 Medali emas',buat:()=>medali(EMAS)},
+ medaliPerak:{nama:'🥈 Medali perak',buat:()=>medali(PERAK)},
+ medaliPerunggu:{nama:'🥉 Medali perunggu',buat:()=>medali(PERUNGGU)},
+ vasAntik:{nama:'🏺 Vas antik',buat:()=>vasAntik('#31556b',EMAS)},
+ vasRose:{nama:'🏺 Vas antik rose',buat:()=>vasAntik('#8a4a5a',KUNINGAN)},
+ jamAntik:{nama:'🕰️ Jam antik',buat:()=>jamAntik()},
+ kameraTua:{nama:'📷 Kamera tua',buat:()=>kameraTua()},
+ tekoAntik:{nama:'🫖 Teko antik',buat:()=>tekoAntik()},
+ patung:{nama:'🗿 Patung kecil',buat:()=>patungKecil()},
+ glob:{nama:'🌐 Glob antik',buat:()=>globAntik()},
+ petiKoin:{nama:'🪙 Peti koin emas',buat:()=>koinAntik()},
+ gulungan:{nama:'📜 Gulungan antik',buat:()=>gulunganAntik()},
+ vasBunga:{nama:'💐 Vas bunga lili',buat:()=>vasLili(113)},
+ buku:{nama:'📚 Buku-buku',buat:()=>bukuBaris()},
+};
+// pola tema lama -> isi slot yang setara (migrasi sekali, susunan tidak hilang)
+const POLA_SLOT={
+ rak:[['buku'], // 0 Buku
+  ['pialaEmas','medaliPerak','pialaPerak','medaliEmas','pialaPerunggu','pialaEmas','medaliPerunggu','pialaPerak'],
+  ['vasAntik','jamAntik','kameraTua','tekoAntik','patung','glob','vasRose','petiKoin'],
+  ['pialaEmas','buku','jamAntik','vasBunga','kameraTua','medaliEmas','buku','glob']],
+ rakKoleksi:[
+  ['pialaEmas','jamAntik','vasAntik','kameraTua','pialaPerak','tekoAntik','patung','medaliEmas','glob'],
+  ['pialaPerunggu','medaliPerak','pialaEmas','medaliEmas','pialaEmas','medaliPerunggu','pialaPerak','pialaEmas','pialaPerunggu'],
+  ['vasAntik','jamAntik','kameraTua','tekoAntik','patung','glob','gulungan','vasRose','petiKoin']]};
+const SLOT_DEF={rak:{baris:4,kolom:4},rakKoleksi:{baris:3,kolom:3}};
+function slotDari(it){ // pastikan it.slot ada; tema lama dimigrasi jadi slot
+ const def=SLOT_DEF[it.t];if(!def)return[];
+ const n=def.baris*def.kolom;
+ if(!Array.isArray(it.slot)||it.slot.length!==n){
+  const pola=(POLA_SLOT[it.t]||[])[it.isi||0]||[];
+  it.slot=Array.from({length:n},(_,i)=>pola.length?pola[i%pola.length]:null);
+  delete it.isi}
+ return it.slot}
+function gambarSlot(it,tingkat,xs,sk,z){
+ const slot=slotDari(it),kolom=xs.length;
+ tingkat.forEach((y,ti)=>xs.forEach((x,xi)=>{
+  const id=slot[ti*kolom+xi],p=id&&PAJANGAN[id];
+  if(p)di(x,y,z,()=>{skala(sk,sk,sk);p.buat()})}))}
 // ---------- katalog furnitur (bentuk empuk ala Rumah Kita) ----------
 const BARANG={
  sofa:{nama:'🛋️ Sofa',jenis:'lantai',bay:[2.7,1.35],buat:w=>{ // muka ke -z
@@ -642,7 +706,7 @@ const BARANG={
   di(1.155,0.60,-0.16,()=>{putarZ(4);lembut('selimut',0.045,0.42,0.56,0.4,{seg:14})});
   di(0.845,0.65,-0.16,()=>{putarZ(-5);lembut('selimut',0.045,0.30,0.56,0.4,{seg:14})})}},
  rak:{nama:'📚 Rak buku',jenis:'lantai',bay:[2.1,0.75],buat:(w,it)=>{
-  const K={w,uvS:0.9},L=1.74,H=2.08,D=0.32,isi=(it&&it.isi)||0;
+  const K={w,uvS:0.9},L=1.74,H=2.08,D=0.32;
   di(0,H/2,-D/2+0.015,()=>kotak('kayu',L,H,0.03,{w:shade(w,0.72),uvS:0.9}));
   for(const x of[-L/2+0.025,L/2-0.025])di(x,H/2,0,()=>kotak('kayu',0.05,H,D,K));
   di(0,H-0.025,0,()=>kotak('kayu',L,0.05,D+0.03,K));
@@ -651,40 +715,12 @@ const BARANG={
   di(0,H/2+0.04,-0.01,()=>kotak('kayu',0.04,H-0.16,D-0.05,K));
   const tingkat=[0.12,0.60,1.08,1.56];
   for(const y of tingkat.slice(1))di(0,y-0.018,0,()=>kotak('kayu',L-0.06,0.036,D-0.03,K));
-  if(!isi){ // isi bawaan: buku
-  const r=acak(47);
-  tingkat.forEach((y,ti)=>{
-   for(const sisi of[-1,1]){
-    const x0=sisi<0?-L/2+0.06:0.035,x1=sisi<0?-0.035:L/2-0.06;
-    const pola=(ti*2+(sisi>0?1:0))%4;
-    if(pola===3){
-     di(x0+0.17,y,0.01,()=>tumpukBuku(4,50+ti*3+(sisi>0?1:0)));
-     if(ti===1&&sisi>0)di(x1-0.20,y+0.15,0.02,()=>{putarY(-9);bingkaiLukisan('lukisan2',0.24,0.17)});
-     else if(ti===2&&sisi<0)di(x1-0.17,y,0.02,()=>{skala(0.55,0.55,0.55);tanamanIsi(0.55,71)});
-     else di(x1-0.16,y,0.02,()=>{skala(0.7,0.7,0.7);vasLili(60+ti)});
-     const bw=0.20;di(x0+0.42,y+0.135,0.005,()=>kotak('buku',bw,0.27,0.19,{uv:[r(),0,r()+bw/1.15,1]}));
-    }else{
-     const miring=pola===1?0.10:0,bw=(x1-x0)-miring-0.02,off=r()*3;
-     di(x0+bw/2+0.01,y+0.14,0.005,()=>kotak('buku',bw,0.28,0.20,{uv:[off,0,off+bw/1.15,1]}));
-     if(miring)di(x1-0.055,y+0.125,0.005,()=>{putarZ(-13);
-      kotak('polos',0.038,0.27,0.19,{w});
-      di(0,0.09,0.098,()=>kotak('polos',0.040,0.02,0.004,{w:'#deb86e'}))})}}});
-  }else{ // rak yang sudah ada tinggal diisi koleksi
-   const P=[()=>piala(EMAS,0.82),()=>medali(PERAK),()=>piala(PERAK,0.86),()=>medali(EMAS),
-            ()=>piala(PERUNGGU,0.8),()=>piala(EMAS,0.92),()=>medali(PERUNGGU),()=>piala(PERAK,0.8)];
-   const A=[()=>vasAntik('#31556b',EMAS),()=>jamAntik(),()=>kameraTua(),()=>tekoAntik(),
-            ()=>patungKecil(),()=>globAntik(),()=>vasAntik('#8a4a5a',KUNINGAN),()=>koinAntik()];
-   const Cmp=[()=>piala(EMAS,0.84),()=>tumpukBuku(3,111),()=>jamAntik(),()=>vasLili(113),
-            ()=>kameraTua(),()=>medali(EMAS),()=>tumpukBuku(4,117),()=>globAntik()];
-   const set=isi===1?P:isi===2?A:Cmp;
-   tingkat.forEach((y,ti)=>{[-0.63,-0.21,0.21,0.63].forEach((x,xi)=>{
-    const fn=set[(ti*4+xi)%set.length];
-    di(x,y,0.01,()=>{skala(0.72,0.72,0.72);fn()})})})}
+  gambarSlot(it,tingkat,[-0.63,-0.21,0.21,0.63],0.72,0.01);
   di(-0.55,H+0.06,0,()=>{skala(0.8,0.8,0.8);tanamanIsi(0.62,77)});
   di(0.45,H+0.06,0,()=>tumpukBuku(3,79))}},
 
  rakKoleksi:{nama:'🏆 Rak koleksi',jenis:'lantai',bay:[1.85,0.85],buat:(w,it)=>{
-  const K={w,uvS:0.9},L=1.5,H=2.02,D=0.38,isi=(it&&it.isi)||0;
+  const K={w,uvS:0.9},L=1.5,H=2.02,D=0.38;
   di(0,H/2,-D/2+0.018,()=>kotak('kayu',L,H,0.036,{w:shade(w,0.58),uvS:0.9}));
   for(const x of[-L/2+0.03,L/2-0.03])di(x,H/2,0,()=>kotak('kayu',0.06,H,D,K));
   di(0,H-0.03,0,()=>kotak('kayu',L,0.06,D+0.03,K));
@@ -705,18 +741,7 @@ const BARANG={
    di(0,y-0.0225,0,()=>kotak('kayu',L-0.07,0.045,D-0.04,{w:shade(w,1.08),uvS:0.9}));
   for(const y of[0.935,1.435,1.935])
    di(0,y,0.13,()=>kotak('polos',L-0.22,0.014,0.02,{w:'#ffd9a0',e:0.95}));
-  const susun=[
-   [()=>piala(EMAS,0.98),()=>jamAntik(),()=>vasAntik('#31556b',EMAS)],
-   [()=>kameraTua(),()=>piala(PERAK,1.02),()=>tekoAntik()],
-   [()=>patungKecil(),()=>medali(EMAS),()=>globAntik()]];
-  if(isi===1){susun[0]=[()=>piala(PERUNGGU,0.9),()=>medali(PERAK),()=>piala(EMAS,0.94)];
-   susun[1]=[()=>medali(EMAS),()=>piala(EMAS,1.12),()=>medali(PERUNGGU)];
-   susun[2]=[()=>piala(PERAK,0.94),()=>piala(EMAS,0.98),()=>piala(PERUNGGU,0.9)]}
-  if(isi===2){susun[0]=[()=>vasAntik('#31556b',EMAS),()=>jamAntik(),()=>kameraTua()];
-   susun[1]=[()=>tekoAntik(),()=>patungKecil(),()=>globAntik()];
-   susun[2]=[()=>gulunganAntik(),()=>vasAntik('#8a4a5a',KUNINGAN),()=>koinAntik()]}
-  tingkat.forEach((y,ti)=>{[-0.48,0,0.48].forEach((x,xi)=>
-   di(x,y,-0.015,susun[ti][xi]))});
+  gambarSlot(it,tingkat,[-0.48,0,0.48],1,-0.015);
   // pintu kaca dua daun + rangka kuningan (kaca sangat bening, isi tetap terbaca)
   for(const sx of[-1,1]){
    di(sx*0.368,1.20,D/2-0.012,()=>bidang('polos',0.70,1.47,
@@ -886,7 +911,15 @@ const BARANG={
 // ---------- keadaan ----------
 const KUNCI='kamar-kita-v1';
 let S=null;
-function bawaan(){return{dinding:0,panel:0,lantai:0,gorden:-1,malam:true,barang:[
+// Koleksi pemain: kunci 'p:<pajangan>' / 'f:<perabot>' -> {n:jumlah,s:sumber}.
+// Gacha/lelang belum dibangun; item awal berlabel Contoh buat mencoba sistemnya.
+function koleksiContoh(){return{
+ 'p:pialaEmas':{n:1,s:'Contoh'},'p:kameraTua':{n:1,s:'Contoh'},
+ 'p:vasAntik':{n:1,s:'Contoh'},'p:medaliEmas':{n:1,s:'Contoh'},
+ 'p:jamAntik':{n:1,s:'Contoh'},'p:buku':{n:2,s:'Contoh'},
+ 'f:kursi':{n:1,s:'Contoh'}}}
+function bawaan(){return{dinding:0,panel:0,lantai:0,gorden:-1,malam:true,
+ koleksi:koleksiContoh(),barang:[
  {t:'karpet',x:0.55,z:-0.65,r:0,w:9},
  {t:'sofa',x:0.95,z:-1.82,r:2,w:8},
  {t:'lukisan',x:0.95,z:-2.3,r:2,w:3},
@@ -906,14 +939,53 @@ if(S.panel===undefined)S.panel=0;
 if(S.gorden===undefined)S.gorden=-1;
 if(S.dinding===undefined)S.dinding=0;
 if(S.lantai===undefined)S.lantai=0;
+if(!S.koleksi||typeof S.koleksi!=='object')S.koleksi=koleksiContoh();
+// tema isi rak lama dimigrasi jadi slot 1/1, susunan pengguna tidak hilang
+for(const b of S.barang)if(SLOT_DEF[b.t])slotDari(b);
 let pilih=-1,tampilPilih=false,kamera={x:-0.4,z:2.05,yaw:Math.PI+0.18,pitch:-0.10};
 const Q=new URLSearchParams(location.search);
 if(Q.get('kamera')){const a=Q.get('kamera').split(',').map(Number);
  if(a.length===4&&a.every(isFinite))kamera={x:a[0],z:a[1],yaw:a[2],pitch:a[3]}}
-function simpan(){try{localStorage.setItem(KUNCI,JSON.stringify(S))}catch(e){}}
+function simpan(){
+ for(const b of S.barang)if(SLOT_DEF[b.t])slotDari(b);
+ try{localStorage.setItem(KUNCI,JSON.stringify(S))}catch(e){}}
 let pesanT=null;
 function pesan(t){const e=document.getElementById('pesan');e.textContent=t;e.style.opacity=1;
  clearTimeout(pesanT);pesanT=setTimeout(()=>e.style.opacity=0,1800)}
+// ---------- koleksi: tambah/kurang, pasang, hapus kembali, ganti slot ----------
+function jumlahKoleksi(kunci){const e=S.koleksi[kunci];return e?e.n:0}
+function tambahKoleksi(kunci,n,sumber){
+ const e=S.koleksi[kunci]||(S.koleksi[kunci]={n:0,s:sumber||'Koleksi'});
+ e.n+=n;if(sumber&&!e.s)e.s=sumber;return e.n}
+function kurangKoleksi(kunci){
+ const e=S.koleksi[kunci];if(!e||e.n<1)return false;e.n--;return true}
+function namaKoleksi(kunci){
+ if(kunci.startsWith('p:')){const p=PAJANGAN[kunci.slice(2)];return p?p.nama:kunci}
+ const d=BARANG[kunci.slice(2)];return d?d.nama:kunci}
+function pasangPerabotKoleksi(t){ // dari Koleksi ke kamar, jumlah berkurang
+ const kunci='f:'+t,def=BARANG[t];if(!def||!kurangKoleksi(kunci))return -1;
+ const dinding=def.jenis==='dinding';
+ const item={t,x:dinding?0:kamera.x+Math.sin(kamera.yaw)*1.4,
+  z:dinding?-2.28:kamera.z+Math.cos(kamera.yaw)*1.4,
+  r:dinding?2:(Math.round(kamera.yaw/(Math.PI/2))+2)%4,
+  w:Math.floor(Math.random()*PALET.length),kol:1,
+  sumber:(S.koleksi[kunci]||{}).s||'Koleksi'};
+ if(SLOT_DEF[t])slotDari(item);
+ jepit(item);S.barang.push(item);simpan();
+ return S.barang.length-1}
+function hapusPerabot(i){ // item koleksi + isi slot rak kembali ke Koleksi
+ const it=S.barang[i];if(!it)return'';
+ let kembali=false;
+ if(SLOT_DEF[it.t])for(const id of slotDari(it))
+  if(id&&PAJANGAN[id]){tambahKoleksi('p:'+id,1,'Dari rak');kembali=true}
+ if(it.kol){tambahKoleksi('f:'+it.t,1,it.sumber);kembali=true}
+ S.barang.splice(i,1);simpan();
+ return kembali?'koleksi':'hapus'}
+function gantiSlot(it,idx,idBaru){ // pasang 1 item: lama kembali, baru berkurang
+ const slot=slotDari(it),lama=slot[idx]||null;
+ if(idBaru&&idBaru!==lama&&!kurangKoleksi('p:'+idBaru))return false;
+ if(lama&&lama!==idBaru)tambahKoleksi('p:'+lama,1,'Dari rak');
+ slot[idx]=idBaru||null;simpan();return true}
 // ---------- kulit ruangan ----------
 function segmenDinding(x0,x1,tint){
  const w=x1-x0;
@@ -1178,9 +1250,10 @@ setInterval(()=>{
 // ---------- panel opsi ketuk-tahan ----------
 const opsiEl=document.getElementById('opsi'),katalog=document.getElementById('katalog'),
  paletEl=document.getElementById('palet'),isiEl=document.getElementById('isi'),
+ koleksiEl=document.getElementById('koleksi'),
  temaEl=document.getElementById('tema');
 function tutupPanel(){
- for(const el of[opsiEl,katalog,paletEl,isiEl])el.classList.remove('ada');
+ for(const el of[opsiEl,katalog,paletEl,isiEl,koleksiEl])el.classList.remove('ada');
  temaEl.classList.remove('buka');
  document.body.classList.remove('adaPanel');
  if(!pindah)tampilPilih=false}
@@ -1204,14 +1277,16 @@ function bukaOpsiPerabot(i){
   pesan(BARANG[it.t].nama+' diputar')});
  tombolOpsi('✋ Pindah',()=>{tutupPanel();pindah=true;tampilPilih=true;
   pesan('Seret buat memindah '+BARANG[it.t].nama.replace(/^\S+\s/,''))});
- tombolOpsi('🗑 Hapus',()=>{S.barang.splice(pilih,1);pilih=-1;
-  tutupPanel();simpan();pesan('Dihapus')});
+ tombolOpsi('🗑 Hapus',()=>{const nama=BARANG[it.t].nama;
+  const hasil=hapusPerabot(pilih);pilih=-1;tutupPanel();
+  pesan(hasil==='koleksi'?nama+' kembali ke 🎒 Koleksi':'Dihapus')});
  tombolOpsi('✕',()=>{pilih=-1;tutupPanel()});
  bukaPanel(opsiEl);tampilPilih=true}
 function bukaOpsiKosong(){
  pilih=-1;tampilPilih=false;opsiEl.innerHTML='';
  const judul=document.createElement('b');judul.textContent='Tempat kosong';
  opsiEl.appendChild(judul);
+ tombolOpsi('🎒 Koleksi saya',bukaKoleksi);
  tombolOpsi('➕ Tambah perabot',bukaKatalog);
  tombolOpsi('🎨 Tema kamar',bukaTema);
  tombolOpsi('✕',tutupPanel);
@@ -1228,31 +1303,120 @@ for(const[k,def]of Object.entries(BARANG)){
     z:dinding?-2.28:kamera.z+Math.cos(kamera.yaw)*1.4,
     r:dinding?2:(Math.round(kamera.yaw/(Math.PI/2))+2)%4,
     w:Math.floor(Math.random()*PALET.length)};
-   if(k==='rak')item.isi=0;
+   if(SLOT_DEF[k])slotDari(item);
    jepit(item);S.barang.push(item);simpan();
    pesan(def.nama+' ditambah');
    bukaOpsiPerabot(S.barang.length-1)};
  katalog.appendChild(b)}
 {const b=document.createElement('button');b.textContent='✕ Tutup';
  b.onclick=tutupPanel;katalog.appendChild(b)}
-// ---------- isi rak: rak buku Buku/Piala/Antik/Campur, rak kaca Campur/Piala/Antik ----------
-const ISI_RAK=[[0,'📚 Buku'],[1,'🏆 Piala'],[2,'🏺 Antik'],[3,'Campur']];
-const ISI_KOLEKSI=[[0,'Campur'],[1,'🏆 Piala'],[2,'🏺 Antik']];
-function bukaIsi(){
- const it=S.barang[pilih];if(!it)return;
- const daftar=it.t==='rak'?ISI_RAK:ISI_KOLEKSI;
- document.getElementById('isiNama').textContent='🏆 Isi '+
-  BARANG[it.t].nama.replace(/^\S+\s/,'').toLowerCase();
- const wadah=document.getElementById('isiTombol');wadah.innerHTML='';
- for(const[nilai,label]of daftar){
-  const b=document.createElement('button');b.textContent=label;
-  b.classList.toggle('on',nilai===((it.isi||0)%daftar.length));
-  b.onclick=()=>{it.isi=nilai;simpan();bukaIsi();
-   pesan('Isi rak: '+label.replace(/^\S+\s/,''))};
-  wadah.appendChild(b)}
+// ---------- koleksi saya + isi rak per slot 1/1 ----------
+function kepalaSheet(el,judul,tutupFn){
+ el.innerHTML='';
+ const kepala=document.createElement('div');kepala.className='sheetKepala';
+ const b=document.createElement('b');b.textContent=judul;kepala.appendChild(b);
+ const x=document.createElement('button');x.textContent='✕ Tutup';
+ x.onclick=tutupFn;kepala.appendChild(x);el.appendChild(kepala)}
+function ketSheet(el,teks){
+ const d=document.createElement('div');d.className='sheetKet';
+ d.textContent=teks;el.appendChild(d)}
+function barisItem(wadah,nama,sub,jumlah,labelTombol,fn){
+ const baris=document.createElement('div');baris.className='barisItem';
+ const info=document.createElement('div');info.className='info';
+ const n=document.createElement('div');n.className='nama';n.textContent=nama;
+ info.appendChild(n);
+ if(sub){const s2=document.createElement('div');s2.className='sub';
+  s2.innerHTML=sub;info.appendChild(s2)}
+ baris.appendChild(info);
+ if(jumlah!==null){const j=document.createElement('span');
+  j.className='jumlah';j.textContent='×'+jumlah;baris.appendChild(j)}
+ if(labelTombol){const btn=document.createElement('button');
+  btn.textContent=labelTombol;btn.onclick=fn;baris.appendChild(btn)}
+ wadah.appendChild(baris);return baris}
+function chipSumber(sumber){
+ return sumber?'<span class="chip">'+sumber+'</span>':''}
+function bukaKoleksi(){
+ kepalaSheet(koleksiEl,'🎒 Koleksi saya',tutupPanel);
+ ketSheet(koleksiEl,'Barang dari gacha dan lelang masuk ke sini. '+
+  'Gacha/lelangnya belum dibuat — yang berlabel Contoh buat mencoba dulu.');
+ const entri=Object.entries(S.koleksi).filter(([,e])=>e.n>0);
+ const perabot=entri.filter(([k])=>k.startsWith('f:'));
+ const pajangan=entri.filter(([k])=>k.startsWith('p:'));
+ if(!entri.length)ketSheet(koleksiEl,'Koleksimu masih kosong.');
+ if(perabot.length){
+  const j=document.createElement('div');j.className='judulBagian';
+  j.textContent='🪑 Perabot — pasang ke kamar';koleksiEl.appendChild(j);
+  const daftar=document.createElement('div');daftar.className='daftarItem';
+  for(const[kunci,e]of perabot){
+   const t=kunci.slice(2);
+   barisItem(daftar,namaKoleksi(kunci),
+    'Dari '+(e.s||'koleksi')+chipSumber(e.s),e.n,'Pasang',()=>{
+     const i=pasangPerabotKoleksi(t);
+     if(i>=0){pesan(namaKoleksi(kunci)+' dipasang dari Koleksi');
+      bukaOpsiPerabot(i)}else bukaKoleksi()})}
+  koleksiEl.appendChild(daftar)}
+ if(pajangan.length){
+  const j=document.createElement('div');j.className='judulBagian';
+  j.textContent='🏆 Pajangan — pasang 1/1 ke slot rak';koleksiEl.appendChild(j);
+  const daftar=document.createElement('div');daftar.className='daftarItem';
+  for(const[kunci,e]of pajangan)
+   barisItem(daftar,namaKoleksi(kunci),
+    'Ketuk tahan rak → 🏆 Isi rak → pilih slot'+chipSumber(e.s),e.n,
+    'Ke rak',()=>{tutupPanel();
+     pesan('Ketuk tahan raknya, lalu 🏆 Isi rak')});
+  koleksiEl.appendChild(daftar)}
+ bukaPanel(koleksiEl)}
+function bukaIsi(){ // grid slot rak: ketuk satu slot, isi 1/1
+ const it=S.barang[pilih];if(!it||!SLOT_DEF[it.t])return;
+ const slot=slotDari(it),def=SLOT_DEF[it.t];
+ kepalaSheet(isiEl,'🏆 Isi '+BARANG[it.t].nama.replace(/^\S+\s/,'').toLowerCase(),
+  ()=>{if(pilih>=0)bukaOpsiPerabot(pilih);else tutupPanel()});
+ ketSheet(isiEl,'Ketuk satu slot buat memasang atau mengganti isinya, '+
+  'satu-satu. Item lama kembali ke 🎒 Koleksi.');
+ const grid=document.createElement('div');grid.id='slotGrid';
+ grid.style.gridTemplateColumns='repeat('+def.kolom+',1fr)';
+ for(let baris=def.baris-1;baris>=0;baris--){ // tingkat atas tampil duluan
+  const label=document.createElement('div');label.className='tingkat';
+  label.textContent='Tingkat '+(baris+1);grid.appendChild(label);
+  for(let kol=0;kol<def.kolom;kol++){
+   const idx=baris*def.kolom+kol,id=slot[idx];
+   const btn=document.createElement('button');
+   btn.className=id?'':'kosong';
+   btn.textContent=id&&PAJANGAN[id]?PAJANGAN[id].nama:'＋ Kosong';
+   btn.onclick=()=>bukaPilihSlot(idx);
+   grid.appendChild(btn)}}
+ isiEl.appendChild(grid);
  bukaPanel(isiEl);tampilPilih=true}
-document.getElementById('isiTutup').onclick=()=>{
- if(pilih>=0)bukaOpsiPerabot(pilih);else tutupPanel()};
+function bukaPilihSlot(idx){
+ const it=S.barang[pilih];if(!it)return;
+ const slot=slotDari(it),sekarang=slot[idx];
+ kepalaSheet(isiEl,'Pilih isi slot',bukaIsi);
+ ketSheet(isiEl,sekarang&&PAJANGAN[sekarang]
+  ?'Sekarang isinya '+PAJANGAN[sekarang].nama+
+   '. Diganti atau dikosongkan, item itu kembali ke 🎒 Koleksi.'
+  :'Slot ini kosong. Pilih pajangan dari 🎒 Koleksi saya:');
+ const daftar=document.createElement('div');daftar.className='daftarItem';
+ const punya=Object.entries(S.koleksi)
+  .filter(([k,e])=>k.startsWith('p:')&&e.n>0);
+ if(!punya.length)
+  ketSheet(isiEl,'Belum ada pajangan di Koleksi. Nanti dapatnya dari gacha/lelang.');
+ for(const[kunci,e]of punya){
+  const id=kunci.slice(2);
+  barisItem(daftar,namaKoleksi(kunci),'Dari '+(e.s||'koleksi')+
+   chipSumber(e.s),e.n,'Pasang',()=>{
+    if(gantiSlot(it,idx,id)){
+     pesan(PAJANGAN[id].nama+' dipasang di slot');bukaIsi()}
+    else bukaPilihSlot(idx)})}
+ if(sekarang)
+  barisItem(daftar,'🧹 Kosongkan slot',
+   PAJANGAN[sekarang]?PAJANGAN[sekarang].nama+' kembali ke Koleksi':'',
+   null,'Kosongkan',()=>{
+    gantiSlot(it,idx,null);pesan('Slot dikosongkan');bukaIsi()});
+ const kembali=document.createElement('button');
+ kembali.textContent='← Kembali ke slot';kembali.onclick=bukaIsi;
+ daftar.appendChild(kembali);
+ isiEl.appendChild(daftar);
+ bukaPanel(isiEl);tampilPilih=true}
 // ---------- palet warna perabot ----------
 const paletNama=document.getElementById('paletNama');
 function bukaPalet(){
@@ -1302,20 +1466,50 @@ document.getElementById('bReset').onclick=()=>{
  if(confirm('Ulang kamar dari awal? Susunanmu hilang.')){
   S=bawaan();pilih=-1;pindah=false;tutupPanel();simpan();
   segarTema();segarMalam();pesan('Kamar diulang')}};
-// uji otomatis (?uji=1): tambah barang + isi rak, simpan, baca ulang
+// uji otomatis (?uji=1): koleksi berkurang/bertambah, slot 1/1, simpan+baca
 if(location.search.includes('uji=1')){
  const n0=S.barang.length;
+ // migrasi tema lama jadi slot
+ const rakUji={t:'rak',x:-1.6,z:-1.8,r:0,w:3,isi:1};
+ const slotMigrasi=slotDari(rakUji).slice();
  S.barang.push({t:'tv',x:0,z:-1.8,r:0,w:1});
  S.barang.push({t:'rakKoleksi',x:1.6,z:-1.8,r:0,w:2,isi:2});
- S.barang.push({t:'rak',x:-1.6,z:-1.8,r:0,w:3,isi:1});
+ S.barang.push(rakUji);
+ // pasang perabot dari koleksi: jumlah berkurang, hapus: kembali
+ tambahKoleksi('f:kursi',1,'Contoh');
+ const kursiAwal=jumlahKoleksi('f:kursi');
+ const iKursi=pasangPerabotKoleksi('kursi');
+ const kursiPasang=jumlahKoleksi('f:kursi');
+ const hasilHapus=hapusPerabot(iKursi);
+ const kursiKembali=jumlahKoleksi('f:kursi');
+ // ganti slot 1/1: lama kembali ke koleksi, baru berkurang
+ tambahKoleksi('p:kameraTua',1,'Contoh');
+ const kameraAwal=jumlahKoleksi('p:kameraTua');
+ const lamaSlot=rakUji.slot[0],lamaAwal=jumlahKoleksi('p:'+lamaSlot);
+ const gantiOk=gantiSlot(rakUji,0,'kameraTua');
+ const kameraSesudah=jumlahKoleksi('p:kameraTua');
+ const lamaSesudah=jumlahKoleksi('p:'+lamaSlot);
+ // kosongkan slot: item kembali
+ gantiSlot(rakUji,0,null);
+ const kameraKembali=jumlahKoleksi('p:kameraTua');
  S.dinding=6;S.panel=3;S.lantai=2;S.gorden=4;S.barang[0].w=5;simpan();
  const baca=JSON.parse(localStorage.getItem(KUNCI));
- const ok=baca.barang.length===n0+3&&baca.barang[n0+1].t==='rakKoleksi'&&
-  baca.barang[n0+1].isi===2&&baca.barang[n0+2].t==='rak'&&
-  baca.barang[n0+2].isi===1&&baca.dinding===6&&baca.panel===3&&
-  baca.lantai===2&&baca.gorden===4&&baca.barang[0].w===5;
+ const rakBaca=baca.barang[n0+2],kacaBaca=baca.barang[n0+1];
+ const ok=baca.barang.length===n0+3&&
+  slotMigrasi.length===16&&slotMigrasi[0]==='pialaEmas'&&
+  Array.isArray(rakBaca.slot)&&rakBaca.slot.length===16&&
+  rakBaca.slot[0]===null&&rakBaca.slot[1]==='medaliPerak'&&
+  Array.isArray(kacaBaca.slot)&&kacaBaca.slot.length===9&&
+  kacaBaca.slot[0]==='vasAntik'&&
+  iKursi>=0&&kursiPasang===kursiAwal-1&&hasilHapus==='koleksi'&&
+  kursiKembali===kursiAwal&&gantiOk&&
+  kameraSesudah===kameraAwal-1&&lamaSesudah===lamaAwal+1&&
+  kameraKembali===kameraAwal&&
+  baca.koleksi['f:kursi'].n===kursiKembali&&
+  baca.dinding===6&&baca.panel===3&&baca.lantai===2&&
+  baca.gorden===4&&baca.barang[0].w===5;
  document.title='UJI '+(ok?'OK':'GAGAL')+' '+baca.barang.length;
- bukaOpsiPerabot(S.barang.length-1);segarTema()}
+ pilih=n0+2;bukaIsi();segarTema()}
 // contoh visual buat cek screenshot
 const contoh=Q.get('contoh')||'';
 if(contoh==='bersih'){/* layar bersih + petunjuk */}
@@ -1323,6 +1517,20 @@ if(contoh==='opsi'){const i=S.barang.findIndex(b=>b.t==='sofa');
  if(i>=0)bukaOpsiPerabot(i)}
 if(contoh==='kosong')bukaOpsiKosong();
 if(contoh==='katalog')bukaKatalog();
+if(contoh==='koleksi-saya')bukaKoleksi();
+if(contoh==='slot'||contoh==='pilih-slot'||contoh==='campur1'){
+ S.barang=[{t:'karpet',x:0.15,z:-0.7,r:0,w:9},
+  {t:'rak',x:0.15,z:-1.95,r:0,w:1,slot:[
+   'pialaEmas','buku','kameraTua',null,
+   'buku','medaliEmas','buku','vasAntik',
+   null,'jamAntik','buku','pialaPerak',
+   'buku','buku','vasBunga','buku']},
+  {t:'lampu',x:-1.25,z:-1.9,r:0,w:3},
+  {t:'tanaman',x:1.5,z:-1.95,r:0,w:2}];
+ kamera={x:0.15,z:0.45,yaw:Math.PI,pitch:-0.02};
+ pilih=1;
+ if(contoh==='slot')bukaIsi();
+ if(contoh==='pilih-slot')bukaPilihSlot(2)}
 if(contoh.startsWith('rak-')){
  const isi={ 'rak-buku':0,'rak-piala':1,'rak-antik':2,'rak-campur':3 }[contoh]||0;
  S.barang=[{t:'karpet',x:0.15,z:-0.7,r:0,w:9},
