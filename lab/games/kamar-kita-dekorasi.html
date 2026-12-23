@@ -125,7 +125,7 @@ function pandang(){
  const cy=Math.cos(kamera.yaw),sy=Math.sin(kamera.yaw),cp=Math.cos(kamera.pitch),sp=Math.sin(kamera.pitch);
  // arah pandang
  const fx=sy*cp,fy=sp,fz=cy*cp;
- const rx=cy,rz=-sy; // kanan (y=0)
+ const rx=-cy,rz=sy; // kanan (y=0)
  const ux=-sy*sp,uy=cp,uz=-cy*sp; // atas
  const ex=kamera.x,ey=1.55,ez=kamera.z;
  return[rx,ux,-fx,0, 0,uy,-fy,0, rz,uz,-fz,0,
@@ -159,7 +159,7 @@ cv.addEventListener('pointermove',e=>{
  if(mode==='dekor'&&pilih>=0&&seret.gerak){
    const b=S.barang[pilih],sk=.006;
    const cy=Math.cos(kamera.yaw),sy=Math.sin(kamera.yaw);
-   b.x+= (dx*cy - dy*sy)*sk; b.z+= (-dx*sy - dy*cy)*sk; jepit(b);
+   b.x+= (-dx*cy - dy*sy)*sk; b.z+= (dx*sy - dy*cy)*sk; jepit(b);
  }else{
    kamera.yaw-=dx*.005;kamera.pitch=Math.max(-.9,Math.min(.9,kamera.pitch-dy*.005));
  }
@@ -209,7 +209,7 @@ setInterval(()=>{
  if(kunci.w)mz+=1;if(kunci.s)mz-=1;if(kunci.a)mx-=1;if(kunci.d)mx+=1;
  if(!mx&&!mz)return;
  const cy=Math.cos(kamera.yaw),sy=Math.sin(kamera.yaw),sp=.045;
- kamera.x+=(mx*cy+mz*sy)*sp;kamera.z+=(-mx*sy+mz*cy)*sp;
+ kamera.x+=(-mx*cy+mz*sy)*sp;kamera.z+=(mx*sy+mz*cy)*sp;
  kamera.x=Math.max(-2.75,Math.min(2.75,kamera.x));kamera.z=Math.max(-2.05,Math.min(2.25,kamera.z));
 },33);
 // ---------- UI ----------
@@ -228,8 +228,8 @@ function segarAlat(){document.getElementById('alat').classList.toggle('ada',pili
 document.querySelectorAll('#alat button').forEach(b=>b.onclick=()=>{
  if(pilih<0)return;const it=S.barang[pilih],a=b.dataset.a,lang=.25;
  const cy=Math.cos(kamera.yaw),sy=Math.sin(kamera.yaw);
- if(a==='kiri'){it.x-=cy*lang;it.z+=sy*lang}
- if(a==='kanan'){it.x+=cy*lang;it.z-=sy*lang}
+ if(a==='kiri'){it.x+=cy*lang;it.z-=sy*lang}
+ if(a==='kanan'){it.x-=cy*lang;it.z+=sy*lang}
  if(a==='depan'){it.x+=sy*lang;it.z+=cy*lang}
  if(a==='belakang'){it.x-=sy*lang;it.z-=cy*lang}
  if(a==='putar')it.r=(it.r+1)%4;
