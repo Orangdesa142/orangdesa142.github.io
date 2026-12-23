@@ -1,7 +1,7 @@
 {
  "percobaan": [
   {
-   "slug": "game-dekorasi-v1",
+   "slug": "kamar-kita-dekorasi",
    "judul": "Kamar Kita Dekorasi",
    "keterangan": "Ketuk tahan benda buat mengubah: warna, model perabot utuh, isi rak 1/1, Koleksi saya",
    "orientasi": "landscape",
@@ -11,13 +11,13 @@
    "tanggal": "23 Des 2026"
   },
   {
-   "slug": "kamar-kita-dekorasi",
+   "slug": "game-dekorasi-v1",
    "judul": "Kamar Kita Dekorasi",
-   "keterangan": "Ketuk tahan benda buat mengubah. Koleksi saya + isi rak 1/1 per slot.",
+   "keterangan": "Ketuk tahan benda buat mengubah: warna, model perabot utuh, isi rak 1/1, Koleksi saya",
    "orientasi": "landscape",
-   "versi": "06f8dc90ee",
-   "ukuran": 94842,
-   "kuota": 30344,
+   "versi": "8748378117",
+   "ukuran": 120707,
+   "kuota": 36150,
    "tanggal": "23 Des 2026"
   },
   {
