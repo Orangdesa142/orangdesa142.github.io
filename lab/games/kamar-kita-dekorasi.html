@@ -10,51 +10,57 @@ button:active{transform:scale(.96)} button.on{background:#9a4a72;border-color:#e
 #atas{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:10px;right:10px;display:flex;gap:7px;align-items:center;pointer-events:none}
 #atas>*{pointer-events:auto} #judul{margin-right:auto;text-shadow:0 1px 8px #000}
 #judul b{font-size:16px} #judul div{font-size:10.5px;opacity:.85}
-#katalog{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:none;gap:7px;overflow-x:auto;padding:8px;border-radius:18px;background:rgba(28,20,36,.78);scrollbar-width:none}
+#katalog{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:none;gap:7px;overflow-x:auto;padding:8px;border-radius:18px;background:rgba(28,20,36,.85);scrollbar-width:none;z-index:5}
 #katalog::-webkit-scrollbar{display:none}
-#katalog button{flex:0 0 auto;border-radius:14px;padding:9px 11px;font-size:12.5px}
-#alat{position:fixed;right:10px;bottom:calc(76px + env(safe-area-inset-bottom,0px));display:none;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:62vw}
-#alat button{padding:8px 11px;font-size:12.5px}
+#katalog.ada{display:flex}
+#katalog button{flex:0 0 auto;border-radius:14px;padding:10px 12px;font-size:13px}
+#opsi{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));display:none;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center;max-width:97vw;padding:9px 11px;border-radius:18px;background:rgba(28,20,36,.88);z-index:5}
+#opsi.ada{display:flex} #opsi b{flex:0 0 auto;font-size:13px;white-space:nowrap}
+#opsi button{padding:10px 13px;font-size:13px}
+#petunjuk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:rgba(28,20,36,.78);padding:8px 15px;border-radius:999px;font-size:12.5px;pointer-events:none;white-space:nowrap;z-index:4}
+#tahan{position:fixed;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:3px solid #ffd166;background:rgba(255,209,102,.18);opacity:0;transform:scale(.35);pointer-events:none;z-index:6}
+#tahan.on{opacity:1;transform:scale(1);transition:transform .45s linear,opacity .12s}
+body.adaPanel #joy,body.adaPanel #petunjuk{display:none}
 #joy{position:fixed;left:18px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.28);touch-action:none}
 #joy i{position:absolute;left:32px;top:32px;width:40px;height:40px;border-radius:50%;background:rgba(255,240,220,.75)}
 #pesan{position:fixed;left:50%;top:58px;transform:translateX(-50%);background:rgba(28,20,36,.85);padding:7px 14px;border-radius:999px;font-size:12.5px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
-body.dekor #katalog{display:flex} body.dekor #joy{display:none} body.dekor #alat.ada{display:flex}
-#warna{position:fixed;left:10px;bottom:calc(76px + env(safe-area-inset-bottom,0px));display:none}
-body.dekor #warna{display:block} #warna button{font-size:13px;padding:10px 14px}
 .swatch{flex:0 0 auto;width:34px;height:34px;border-radius:50%;padding:0;border:2px solid rgba(255,240,220,.55);box-shadow:inset 0 -6px 10px rgba(0,0,0,.25)}
 .swatch.on{border-color:#ffd166;box-shadow:0 0 0 2px #ffd166,inset 0 -6px 10px rgba(0,0,0,.25)}
-#palet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(122px + env(safe-area-inset-bottom,0px));display:none;align-items:center;gap:7px;max-width:96vw;overflow-x:auto;padding:8px 10px;border-radius:18px;background:rgba(28,20,36,.85);scrollbar-width:none}
+#palet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));display:none;align-items:center;gap:7px;max-width:97vw;overflow-x:auto;padding:9px 11px;border-radius:18px;background:rgba(28,20,36,.88);scrollbar-width:none;z-index:5}
 #palet::-webkit-scrollbar{display:none}
-body.dekor #palet.ada{display:flex}
+#palet.ada{display:flex} #palet .tutup{flex:0 0 auto}
 #palet b{flex:0 0 auto;font-size:12.5px;white-space:nowrap}
-#tema{position:fixed;left:10px;bottom:calc(124px + env(safe-area-inset-bottom,0px));display:none;flex-direction:column;gap:7px;padding:10px 12px;border-radius:18px;background:rgba(28,20,36,.88);max-width:94vw}
-body.dekor #tema.buka{display:flex}
+#tema{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));display:none;flex-direction:column;gap:7px;padding:10px 12px;border-radius:18px;background:rgba(28,20,36,.90);max-width:97vw;z-index:5}
+#tema.buka{display:flex}
+#tema .kepala{display:flex;align-items:center;gap:8px} #tema .kepala b{font-size:13px;margin-right:auto}
 #tema .baris{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none}
 #tema .baris::-webkit-scrollbar{display:none}
 #tema .baris b{flex:0 0 58px;font-size:12.5px}
 #tema .swatch{width:27px;height:27px}
 #tema .asli{flex:0 0 auto;width:auto;height:27px;border-radius:999px;padding:0 9px;font-size:11.5px}
-#tema.buka~#palet{display:none!important}
-#isi{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(176px + env(safe-area-inset-bottom,0px));display:none;align-items:center;gap:7px;padding:8px 10px;border-radius:18px;background:rgba(28,20,36,.88);white-space:nowrap}
-body.dekor #isi.ada{display:flex} #isi b{font-size:12.5px} #isi button{padding:8px 12px;font-size:12.5px}
-#tema.buka~#isi{display:none!important}
+#isi{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));display:none;align-items:center;gap:7px;padding:9px 11px;border-radius:18px;background:rgba(28,20,36,.88);white-space:nowrap;max-width:97vw;overflow-x:auto;scrollbar-width:none;z-index:5}
+#isi::-webkit-scrollbar{display:none}
+#isi.ada{display:flex} #isi b{font-size:13px} #isi button{padding:10px 13px;font-size:13px}
+#isiTombol{display:flex;gap:7px}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 58%,rgba(16,10,20,.38) 100%)}
 </style></head><body>
 <canvas id="c"></canvas><div id="vig"></div>
 <div id="atas"><div id="judul"><b>🛏️ Kamar Kita</b><div id="sub">Geser layar buat lihat sekeliling</div></div>
-<button id="bMode">🎨 Dekorasi</button><button id="bMalam">🌙 Malam</button><button id="bReset">↺ Ulang</button></div>
+<button id="bMalam">🌙 Malam</button><button id="bReset">↺ Ulang</button></div>
 <div id="pesan"></div>
 <div id="joy"><i></i></div>
-<div id="warna"><button id="bTema">🎨 Tema Kamar</button></div>
+<div id="petunjuk">👆 Ketuk tahan benda buat mengubah</div>
+<div id="tahan"></div>
+<div id="opsi"></div>
 <div id="tema">
+<div class="kepala"><b>🎨 Tema Kamar</b><button id="temaTutup">✕ Tutup</button></div>
 <div class="baris" data-tema="dinding"><b>🖼️ Dinding</b></div>
 <div class="baris" data-tema="panel"><b>🧱 Panel</b></div>
 <div class="baris" data-tema="lantai"><b>🪵 Lantai</b></div>
 <div class="baris" data-tema="gorden"><b>🪟 Gorden</b></div>
 </div>
 <div id="palet"><b id="paletNama">Warna</b></div>
-<div id="isi"><b>🏆 Isi rak</b><button data-isi="0">Campur</button><button data-isi="1">🏆 Piala</button><button data-isi="2">🏺 Antik</button></div>
-<div id="alat"><button data-a="kiri">⬅</button><button data-a="kanan">➡</button><button data-a="depan">⬆</button><button data-a="belakang">⬇</button><button data-a="putar">🔄 Putar</button><button data-a="warna">🌈 Warna</button><button data-a="hapus">🗑 Hapus</button></div>
+<div id="isi"><b id="isiNama">🏆 Isi rak</b><span id="isiTombol"></span><button id="isiTutup">✕</button></div>
 <div id="katalog"></div>
 <script>
 "use strict";
@@ -635,8 +641,8 @@ const BARANG={
   di(1.0,0.815,-0.16,()=>lembut('selimut',0.34,0.055,0.58,0.4,{seg:16}));
   di(1.155,0.60,-0.16,()=>{putarZ(4);lembut('selimut',0.045,0.42,0.56,0.4,{seg:14})});
   di(0.845,0.65,-0.16,()=>{putarZ(-5);lembut('selimut',0.045,0.30,0.56,0.4,{seg:14})})}},
- rak:{nama:'📚 Rak buku',jenis:'lantai',bay:[2.1,0.75],buat:w=>{
-  const K={w,uvS:0.9},L=1.74,H=2.08,D=0.32;
+ rak:{nama:'📚 Rak buku',jenis:'lantai',bay:[2.1,0.75],buat:(w,it)=>{
+  const K={w,uvS:0.9},L=1.74,H=2.08,D=0.32,isi=(it&&it.isi)||0;
   di(0,H/2,-D/2+0.015,()=>kotak('kayu',L,H,0.03,{w:shade(w,0.72),uvS:0.9}));
   for(const x of[-L/2+0.025,L/2-0.025])di(x,H/2,0,()=>kotak('kayu',0.05,H,D,K));
   di(0,H-0.025,0,()=>kotak('kayu',L,0.05,D+0.03,K));
@@ -645,6 +651,7 @@ const BARANG={
   di(0,H/2+0.04,-0.01,()=>kotak('kayu',0.04,H-0.16,D-0.05,K));
   const tingkat=[0.12,0.60,1.08,1.56];
   for(const y of tingkat.slice(1))di(0,y-0.018,0,()=>kotak('kayu',L-0.06,0.036,D-0.03,K));
+  if(!isi){ // isi bawaan: buku
   const r=acak(47);
   tingkat.forEach((y,ti)=>{
    for(const sisi of[-1,1]){
@@ -662,6 +669,17 @@ const BARANG={
      if(miring)di(x1-0.055,y+0.125,0.005,()=>{putarZ(-13);
       kotak('polos',0.038,0.27,0.19,{w});
       di(0,0.09,0.098,()=>kotak('polos',0.040,0.02,0.004,{w:'#deb86e'}))})}}});
+  }else{ // rak yang sudah ada tinggal diisi koleksi
+   const P=[()=>piala(EMAS,0.82),()=>medali(PERAK),()=>piala(PERAK,0.86),()=>medali(EMAS),
+            ()=>piala(PERUNGGU,0.8),()=>piala(EMAS,0.92),()=>medali(PERUNGGU),()=>piala(PERAK,0.8)];
+   const A=[()=>vasAntik('#31556b',EMAS),()=>jamAntik(),()=>kameraTua(),()=>tekoAntik(),
+            ()=>patungKecil(),()=>globAntik(),()=>vasAntik('#8a4a5a',KUNINGAN),()=>koinAntik()];
+   const Cmp=[()=>piala(EMAS,0.84),()=>tumpukBuku(3,111),()=>jamAntik(),()=>vasLili(113),
+            ()=>kameraTua(),()=>medali(EMAS),()=>tumpukBuku(4,117),()=>globAntik()];
+   const set=isi===1?P:isi===2?A:Cmp;
+   tingkat.forEach((y,ti)=>{[-0.63,-0.21,0.21,0.63].forEach((x,xi)=>{
+    const fn=set[(ti*4+xi)%set.length];
+    di(x,y,0.01,()=>{skala(0.72,0.72,0.72);fn()})})})}
   di(-0.55,H+0.06,0,()=>{skala(0.8,0.8,0.8);tanamanIsi(0.62,77)});
   di(0.45,H+0.06,0,()=>tumpukBuku(3,79))}},
 
@@ -888,7 +906,7 @@ if(S.panel===undefined)S.panel=0;
 if(S.gorden===undefined)S.gorden=-1;
 if(S.dinding===undefined)S.dinding=0;
 if(S.lantai===undefined)S.lantai=0;
-let mode='jalan',pilih=-1,kamera={x:-0.4,z:2.05,yaw:Math.PI+0.18,pitch:-0.10};
+let pilih=-1,tampilPilih=false,kamera={x:-0.4,z:2.05,yaw:Math.PI+0.18,pitch:-0.10};
 const Q=new URLSearchParams(location.search);
 if(Q.get('kamera')){const a=Q.get('kamera').split(',').map(Number);
  if(a.length===4&&a.every(isFinite))kamera={x:a[0],z:a[1],yaw:a[2],pitch:a[3]}}
@@ -956,7 +974,7 @@ function bangun(){
   def.buat(b.t==='jendela'&&S.gorden>=0?PALET[S.gorden%PALET.length]
    :PERABOT_KAYU.has(b.t)?PALET_KAYU[idx]:PALET[idx],b);
   pulihT()}
- if(mode==='dekor'&&pilih>=0&&S.barang[pilih]){
+ if(tampilPilih&&pilih>=0&&S.barang[pilih]){
   const b=S.barang[pilih];
   di(b.x,0.05,b.z,()=>{putarX(-90);
    bidang('polos',1.7,1.7,{jenis:2,w:'#ffd166',a:0.30,e:0.7})})}
@@ -991,7 +1009,7 @@ let kunciGeo='',malamT=S.malam?1:0;
 const bufSprite=gl.createBuffer();
 function gambar(){
  malamT+=((S.malam?1:0)-malamT)*0.06;
- const k=JSON.stringify(S.barang)+'|'+S.dinding+'|'+S.panel+'|'+S.lantai+'|'+S.gorden+'|'+mode+'|'+pilih;
+ const k=JSON.stringify(S.barang)+'|'+S.dinding+'|'+S.panel+'|'+S.lantai+'|'+S.gorden+'|'+pilih+'|'+tampilPilih;
  if(k!==kunciGeo){kunciGeo=k;bangun()}
  const m=mul(new Float32Array(perspektif(1.15,cv.width/cv.height,.05,30)),
              new Float32Array(pandang()));
@@ -1045,25 +1063,47 @@ function gambar(){
   gl.depthMask(true);gl.disable(gl.BLEND)}
  requestAnimationFrame(gambar)}
 requestAnimationFrame(gambar);
-// ---------- kontrol (tidak berubah) ----------
-let seret=null,joyV={x:0,y:0};
-cv.addEventListener('pointerdown',e=>{seret={x:e.clientX,y:e.clientY,id:e.pointerId,gerak:false};
- cv.setPointerCapture(e.pointerId)});
+// ---------- kontrol: geser menoleh, ketuk tahan buat mengubah ----------
+// Tidak ada menu Dekorasi tetap. Ketuk tahan perabot/dinding/tempat kosong
+// -> panel opsi muncul. Geser biasa tetap menoleh, joystick tetap jalan.
+let seret=null,joyV={x:0,y:0},pindah=false;
+const tahanEl=document.getElementById('tahan');
+function tahanMati(){if(seret&&seret.timer)clearTimeout(seret.timer);
+ tahanEl.classList.remove('on')}
+cv.addEventListener('pointerdown',e=>{
+ if(!pindah)tutupPanel();
+ seret={x:e.clientX,y:e.clientY,awalX:e.clientX,awalY:e.clientY,
+        id:e.pointerId,gerak:false,timer:null};
+ cv.setPointerCapture(e.pointerId);
+ if(!pindah){ // lingkaran tanda ketuk-tahan, batal kalau digeser
+  tahanEl.style.left=e.clientX+'px';tahanEl.style.top=e.clientY+'px';
+  tahanEl.classList.remove('on');void tahanEl.offsetWidth;
+  tahanEl.classList.add('on');
+  seret.timer=setTimeout(()=>{if(!seret||seret.gerak)return;
+   tahanEl.classList.remove('on');
+   if(navigator.vibrate)navigator.vibrate(30);
+   seret.tahan=true;ketukTahan(e.clientX,e.clientY)},450)}});
 cv.addEventListener('pointermove',e=>{
  if(!seret||e.pointerId!==seret.id)return;
  const dx=e.clientX-seret.x,dy=e.clientY-seret.y;
- if(Math.abs(dx)+Math.abs(dy)>4)seret.gerak=true;
- if(mode==='dekor'&&pilih>=0&&seret.gerak){
+ if(Math.hypot(e.clientX-seret.awalX,e.clientY-seret.awalY)>11){
+  if(!seret.gerak)tahanMati();
+  seret.gerak=true}
+ if(pindah&&pilih>=0&&seret.gerak){
    const b=S.barang[pilih],sk=.006;
    const cy=Math.cos(kamera.yaw),sy=Math.sin(kamera.yaw);
    b.x+=(-dx*cy-dy*sy)*sk;b.z+=(dx*sy-dy*cy)*sk;jepit(b);
- }else{
+ }else if(seret.gerak&&!seret.tahan){
    kamera.yaw-=dx*.005;kamera.pitch=Math.max(-.9,Math.min(.9,kamera.pitch-dy*.005))}
  seret.x=e.clientX;seret.y=e.clientY});
-cv.addEventListener('pointerup',e=>{
- if(seret&&!seret.gerak&&mode==='dekor')sentuhPilih(e.clientX,e.clientY);
- if(seret&&seret.gerak&&mode==='dekor')simpan();
- seret=null});
+function lepas(e){
+ if(!seret||e.pointerId!==seret.id)return;
+ tahanMati();
+ if(pindah){if(seret.gerak)simpan();pindah=false;
+  if(pilih>=0)bukaOpsiPerabot(pilih)}
+ seret=null}
+cv.addEventListener('pointerup',lepas);
+cv.addEventListener('pointercancel',lepas);
 function jepit(b){
  const def=BARANG[b.t];
  if(def&&def.jenis==='dinding'){
@@ -1080,12 +1120,40 @@ function proyeksi(x,y,z){
  for(let i=0;i<4;i++)o[i]=m[i]*v[0]+m[4+i]*v[1]+m[8+i]*v[2]+m[12+i]*v[3];
  if(o[3]<=0)return null;
  return[(o[0]/o[3]*.5+.5)*innerWidth,(-o[1]/o[3]*.5+.5)*innerHeight]}
-function sentuhPilih(px,py){
- let best=-1,bd=90;
- S.barang.forEach((b,i)=>{const p=proyeksi(b.x,.7,b.z);if(!p)return;
-  const d=Math.hypot(p[0]-px,p[1]-py);if(d<bd){bd=d;best=i}});
- pilih=best;segarAlat();
- if(best>=0)pesan(BARANG[S.barang[best].t].nama+' dipilih — seret buat geser')}
+// benda apa di titik layar ini: perabot terdekat, dinding, atau tempat kosong
+function targetDi(px,py){
+ let best=-1,bd=92;
+ S.barang.forEach((b,i)=>{
+  for(const y of[0.35,0.85,1.4]){const p=proyeksi(b.x,y,b.z);if(!p)continue;
+   const d=Math.hypot(p[0]-px,p[1]-py);if(d<bd){bd=d;best=i}}});
+ if(best>=0)return{jenis:'perabot',i:best};
+ // sinar kamera -> dinding/langit-langit = tema, lantai kosong = tambah
+ const cy=Math.cos(kamera.yaw),sy=Math.sin(kamera.yaw),
+       cp=Math.cos(kamera.pitch),sp=Math.sin(kamera.pitch);
+ const f=[sy*cp,sp,cy*cp],r=[-cy,0,sy],u=[-sy*sp,cp,-cy*sp];
+ const nx=px/innerWidth*2-1,ny=-(py/innerHeight*2-1),tg=Math.tan(1.15/2);
+ const asp=innerWidth/innerHeight;
+ const d=[0,1,2].map(i=>f[i]+r[i]*nx*tg*asp+u[i]*ny*tg);
+ const e=[kamera.x,1.55,kamera.z];let tMin=1e9,kena='kosong';
+ const cek=(t,jenis,ok)=>{if(t>0.05&&t<tMin&&ok){tMin=t;kena=jenis}};
+ if(d[1]<-0.001){const t=-e[1]/d[1],x=e[0]+d[0]*t,z=e[2]+d[2]*t;
+  cek(t,'kosong',Math.abs(x)<3.2&&Math.abs(z)<2.4)}
+ if(d[1]>0.001)cek((2.85-e[1])/d[1],'tema',true);
+ for(const[sumbu,batas]of[[2,-2.4],[2,2.4],[0,-3.2],[0,3.2]]){
+  if(Math.abs(d[sumbu])<0.001)continue;
+  const t=(batas-e[sumbu])/d[sumbu];
+  const x=e[0]+d[0]*t,y=e[1]+d[1]*t,z=e[2]+d[2]*t;
+  cek(t,'tema',y>0&&y<2.85&&Math.abs(x)<=3.25&&Math.abs(z)<=2.45)}
+ return{jenis:kena}}
+function ketukTahan(px,py){
+ try{localStorage.setItem('kamar-kita-petunjuk','1')}catch(e){}
+ document.getElementById('petunjuk').style.display='none';
+ const t=targetDi(px,py);
+ if(t.jenis==='perabot')bukaOpsiPerabot(t.i);
+ else if(t.jenis==='tema'){pilih=-1;tampilPilih=false;bukaTema()}
+ else bukaOpsiKosong()}
+try{if(localStorage.getItem('kamar-kita-petunjuk'))
+ document.getElementById('petunjuk').style.display='none'}catch(e){}
 const joy=document.getElementById('joy'),joyKnob=joy.querySelector('i');
 let joyId=null;
 joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyGerak(e)});
@@ -1107,9 +1175,52 @@ setInterval(()=>{
  kamera.x+=(-mx*cy+mz*sy)*sp;kamera.z+=(mx*sy+mz*cy)*sp;
  kamera.x=Math.max(-2.75,Math.min(2.75,kamera.x));
  kamera.z=Math.max(-2.05,Math.min(2.25,kamera.z))},33);
-// ---------- UI ----------
-const katalog=document.getElementById('katalog');
+// ---------- panel opsi ketuk-tahan ----------
+const opsiEl=document.getElementById('opsi'),katalog=document.getElementById('katalog'),
+ paletEl=document.getElementById('palet'),isiEl=document.getElementById('isi'),
+ temaEl=document.getElementById('tema');
+function tutupPanel(){
+ for(const el of[opsiEl,katalog,paletEl,isiEl])el.classList.remove('ada');
+ temaEl.classList.remove('buka');
+ document.body.classList.remove('adaPanel');
+ if(!pindah)tampilPilih=false}
+function bukaPanel(el){
+ tutupPanel();el.classList.add(el===temaEl?'buka':'ada');
+ document.body.classList.add('adaPanel')}
+function tombolOpsi(label,fn){
+ const b=document.createElement('button');b.textContent=label;b.onclick=fn;
+ opsiEl.appendChild(b);return b}
+function bukaOpsiPerabot(i){
+ pilih=i;tampilPilih=true;
+ const it=S.barang[i];if(!it)return;
+ opsiEl.innerHTML='';
+ const judul=document.createElement('b');judul.textContent=BARANG[it.t].nama;
+ opsiEl.appendChild(judul);
+ tombolOpsi('🎨 Warna',bukaPalet);
+ if(it.t==='rak'||it.t==='rakKoleksi')
+  tombolOpsi('🏆 Isi rak',bukaIsi);
+ if(it.t==='jendela')tombolOpsi('🎨 Tema',bukaTema);
+ tombolOpsi('🔄 Putar',()=>{it.r=(it.r+1)%4;jepit(it);simpan();
+  pesan(BARANG[it.t].nama+' diputar')});
+ tombolOpsi('✋ Pindah',()=>{tutupPanel();pindah=true;tampilPilih=true;
+  pesan('Seret buat memindah '+BARANG[it.t].nama.replace(/^\S+\s/,''))});
+ tombolOpsi('🗑 Hapus',()=>{S.barang.splice(pilih,1);pilih=-1;
+  tutupPanel();simpan();pesan('Dihapus')});
+ tombolOpsi('✕',()=>{pilih=-1;tutupPanel()});
+ bukaPanel(opsiEl);tampilPilih=true}
+function bukaOpsiKosong(){
+ pilih=-1;tampilPilih=false;opsiEl.innerHTML='';
+ const judul=document.createElement('b');judul.textContent='Tempat kosong';
+ opsiEl.appendChild(judul);
+ tombolOpsi('➕ Tambah perabot',bukaKatalog);
+ tombolOpsi('🎨 Tema kamar',bukaTema);
+ tombolOpsi('✕',tutupPanel);
+ bukaPanel(opsiEl)}
+// katalog hanya muncul saat mau menambah; rak koleksi kaca tidak di katalog
+// (yang sudah ada di susunan tetap tampil + bisa diisi)
+function bukaKatalog(){bukaPanel(katalog)}
 for(const[k,def]of Object.entries(BARANG)){
+ if(k==='rakKoleksi')continue;
  const b=document.createElement('button');b.textContent=def.nama;
  b.onclick=()=>{
    const dinding=def.jenis==='dinding';
@@ -1117,57 +1228,55 @@ for(const[k,def]of Object.entries(BARANG)){
     z:dinding?-2.28:kamera.z+Math.cos(kamera.yaw)*1.4,
     r:dinding?2:(Math.round(kamera.yaw/(Math.PI/2))+2)%4,
     w:Math.floor(Math.random()*PALET.length)};
-   if(k==='rakKoleksi')item.isi=0;
-   jepit(item);S.barang.push(item);pilih=S.barang.length-1;simpan();segarAlat();
-   pesan(def.nama+' ditambah — seret buat geser')};
+   if(k==='rak')item.isi=0;
+   jepit(item);S.barang.push(item);simpan();
+   pesan(def.nama+' ditambah');
+   bukaOpsiPerabot(S.barang.length-1)};
  katalog.appendChild(b)}
-function segarAlat(){document.getElementById('alat').classList.toggle('ada',pilih>=0);
- segarPalet();segarIsi()}
-const isiEl=document.getElementById('isi');
-function segarIsi(){const it=S.barang[pilih],tampil=!!it&&it.t==='rakKoleksi';
- isiEl.classList.toggle('ada',tampil);if(!tampil)return;
- isiEl.querySelectorAll('button').forEach(b=>
-  b.classList.toggle('on',Number(b.dataset.isi)===((it.isi||0)%3)))}
-isiEl.querySelectorAll('button').forEach(b=>b.onclick=()=>{
- const it=S.barang[pilih];if(!it||it.t!=='rakKoleksi')return;
- it.isi=Number(b.dataset.isi);simpan();segarIsi();
- pesan('Isi rak koleksi: '+['Campur','Piala','Antik'][it.isi])});
-// ---------- palet warna perabot terpilih ----------
-const paletEl=document.getElementById('palet'),paletNama=document.getElementById('paletNama');
-let paletTampil=true;
-function segarPalet(){
- const it=S.barang[pilih];
- paletEl.classList.toggle('ada',!!it&&paletTampil);
- if(!it)return;
+{const b=document.createElement('button');b.textContent='✕ Tutup';
+ b.onclick=tutupPanel;katalog.appendChild(b)}
+// ---------- isi rak: rak buku Buku/Piala/Antik/Campur, rak kaca Campur/Piala/Antik ----------
+const ISI_RAK=[[0,'📚 Buku'],[1,'🏆 Piala'],[2,'🏺 Antik'],[3,'Campur']];
+const ISI_KOLEKSI=[[0,'Campur'],[1,'🏆 Piala'],[2,'🏺 Antik']];
+function bukaIsi(){
+ const it=S.barang[pilih];if(!it)return;
+ const daftar=it.t==='rak'?ISI_RAK:ISI_KOLEKSI;
+ document.getElementById('isiNama').textContent='🏆 Isi '+
+  BARANG[it.t].nama.replace(/^\S+\s/,'').toLowerCase();
+ const wadah=document.getElementById('isiTombol');wadah.innerHTML='';
+ for(const[nilai,label]of daftar){
+  const b=document.createElement('button');b.textContent=label;
+  b.classList.toggle('on',nilai===((it.isi||0)%daftar.length));
+  b.onclick=()=>{it.isi=nilai;simpan();bukaIsi();
+   pesan('Isi rak: '+label.replace(/^\S+\s/,''))};
+  wadah.appendChild(b)}
+ bukaPanel(isiEl);tampilPilih=true}
+document.getElementById('isiTutup').onclick=()=>{
+ if(pilih>=0)bukaOpsiPerabot(pilih);else tutupPanel()};
+// ---------- palet warna perabot ----------
+const paletNama=document.getElementById('paletNama');
+function bukaPalet(){
+ const it=S.barang[pilih];if(!it)return;
  const kayu=PERABOT_KAYU.has(it.t);
  paletNama.textContent='🎨 '+BARANG[it.t].nama.replace(/^\S+\s/,'');
  paletEl.querySelectorAll('.swatch').forEach((b,i)=>{
   b.style.background=kayu?PALET_KAYU[i]:PALET[i];
   b.title=kayu?NAMA_KAYU[i]:NAMA_KAIN[i];
-  b.classList.toggle('on',i===((it.w%PALET.length)+PALET.length)%PALET.length)})}
+  b.classList.toggle('on',i===((it.w%PALET.length)+PALET.length)%PALET.length)});
+ bukaPanel(paletEl);tampilPilih=true}
 for(let i=0;i<PALET.length;i++){
  const b=document.createElement('button');b.className='swatch';
  b.onclick=()=>{const it=S.barang[pilih];if(!it)return;
-  it.w=i;simpan();segarPalet();
+  it.w=i;simpan();bukaPalet();
   pesan('Warna '+BARANG[it.t].nama.replace(/^\S+\s/,'')+': '+
    (PERABOT_KAYU.has(it.t)?NAMA_KAYU[i]:NAMA_KAIN[i]))};
  paletEl.appendChild(b)}
-document.querySelectorAll('#alat button').forEach(b=>b.onclick=()=>{
- if(pilih<0)return;const it=S.barang[pilih],a=b.dataset.a,lang=.25;
- const cy=Math.cos(kamera.yaw),sy=Math.sin(kamera.yaw);
- if(a==='kiri'){it.x+=cy*lang;it.z-=sy*lang}
- if(a==='kanan'){it.x-=cy*lang;it.z+=sy*lang}
- if(a==='depan'){it.x+=sy*lang;it.z+=cy*lang}
- if(a==='belakang'){it.x-=sy*lang;it.z-=cy*lang}
- if(a==='putar')it.r=(it.r+1)%4;
- if(a==='warna'){paletTampil=!paletTampil;segarPalet()}
- if(a==='hapus'){S.barang.splice(pilih,1);pilih=-1;pesan('Dihapus')}
- if(S.barang[pilih])jepit(S.barang[pilih]);
- simpan();segarAlat()});
+{const b=document.createElement('button');b.className='tutup';b.textContent='✕';
+ b.onclick=()=>{if(pilih>=0)bukaOpsiPerabot(pilih);else tutupPanel()};
+ paletEl.appendChild(b)}
 // ---------- tema kamar: dinding, panel, lantai, gorden ----------
 const TEMA={dinding:[DINDING,NAMA_DINDING,'Dinding'],panel:[PANEL,NAMA_PANEL,'Panel'],
  lantai:[LANTAI,NAMA_LANTAI,'Lantai'],gorden:[PALET,NAMA_KAIN,'Gorden']};
-const temaEl=document.getElementById('tema');
 function segarTema(){
  temaEl.querySelectorAll('.baris').forEach(baris=>{
   const k=baris.dataset.tema;
@@ -1184,49 +1293,54 @@ temaEl.querySelectorAll('.baris').forEach(baris=>{
   b.onclick=()=>{S[k]=i;simpan();segarTema();pesan(label+': '+nama[i])};
   baris.appendChild(b)})});
 segarTema();
-document.getElementById('bTema').onclick=()=>{
- const buka=temaEl.classList.toggle('buka');
- document.getElementById('bTema').classList.toggle('on',buka)};
-const bMode=document.getElementById('bMode');
-bMode.onclick=()=>{
- mode=mode==='jalan'?'dekor':'jalan';
- document.body.classList.toggle('dekor',mode==='dekor');
- bMode.textContent=mode==='dekor'?'🚶 Jalan':'🎨 Dekorasi';
- bMode.classList.toggle('on',mode==='dekor');
- document.getElementById('sub').textContent=mode==='dekor'?
-  'Pencet furnitur di bawah, lalu seret':'Geser layar buat lihat sekeliling';
- if(mode==='jalan'){pilih=-1;segarAlat();temaEl.classList.remove('buka')}};
+function bukaTema(){segarTema();bukaPanel(temaEl)}
+document.getElementById('temaTutup').onclick=tutupPanel;
 const bMalam=document.getElementById('bMalam');
 function segarMalam(){bMalam.textContent=S.malam?'☀️ Siang':'🌙 Malam'}
 bMalam.onclick=()=>{S.malam=!S.malam;simpan();segarMalam()};segarMalam();
 document.getElementById('bReset').onclick=()=>{
  if(confirm('Ulang kamar dari awal? Susunanmu hilang.')){
-  S=bawaan();pilih=-1;simpan();segarAlat();segarTema();segarMalam();pesan('Kamar diulang')}};
-// uji otomatis (?uji=1): tambah barang, simpan, baca ulang
+  S=bawaan();pilih=-1;pindah=false;tutupPanel();simpan();
+  segarTema();segarMalam();pesan('Kamar diulang')}};
+// uji otomatis (?uji=1): tambah barang + isi rak, simpan, baca ulang
 if(location.search.includes('uji=1')){
  const n0=S.barang.length;
  S.barang.push({t:'tv',x:0,z:-1.8,r:0,w:1});
  S.barang.push({t:'rakKoleksi',x:1.6,z:-1.8,r:0,w:2,isi:2});
+ S.barang.push({t:'rak',x:-1.6,z:-1.8,r:0,w:3,isi:1});
  S.dinding=6;S.panel=3;S.lantai=2;S.gorden=4;S.barang[0].w=5;simpan();
  const baca=JSON.parse(localStorage.getItem(KUNCI));
- const ok=baca.barang.length===n0+2&&baca.barang[n0+1].t==='rakKoleksi'&&
-  baca.barang[n0+1].isi===2&&baca.dinding===6&&baca.panel===3&&
+ const ok=baca.barang.length===n0+3&&baca.barang[n0+1].t==='rakKoleksi'&&
+  baca.barang[n0+1].isi===2&&baca.barang[n0+2].t==='rak'&&
+  baca.barang[n0+2].isi===1&&baca.dinding===6&&baca.panel===3&&
   baca.lantai===2&&baca.gorden===4&&baca.barang[0].w===5;
  document.title='UJI '+(ok?'OK':'GAGAL')+' '+baca.barang.length;
- mode='dekor';document.body.classList.add('dekor');pilih=S.barang.length-1;segarAlat();segarTema()}
-// contoh visual buat cek screenshot (?contoh=tema): tema diganti, sofa dipilih
-if((Q.get('contoh')||'').startsWith('koleksi')){
+ bukaOpsiPerabot(S.barang.length-1);segarTema()}
+// contoh visual buat cek screenshot
+const contoh=Q.get('contoh')||'';
+if(contoh==='bersih'){/* layar bersih + petunjuk */}
+if(contoh==='opsi'){const i=S.barang.findIndex(b=>b.t==='sofa');
+ if(i>=0)bukaOpsiPerabot(i)}
+if(contoh==='kosong')bukaOpsiKosong();
+if(contoh==='katalog')bukaKatalog();
+if(contoh.startsWith('rak-')){
+ const isi={ 'rak-buku':0,'rak-piala':1,'rak-antik':2,'rak-campur':3 }[contoh]||0;
+ S.barang=[{t:'karpet',x:0.15,z:-0.7,r:0,w:9},
+  {t:'rak',x:0.15,z:-1.95,r:0,w:1,isi},
+  {t:'lampu',x:-1.25,z:-1.9,r:0,w:3},
+  {t:'tanaman',x:1.5,z:-1.95,r:0,w:2}];
+ kamera={x:0.15,z:0.45,yaw:Math.PI,pitch:-0.02};
+ pilih=1;bukaIsi()}
+if(contoh.startsWith('koleksi')){
  S.barang=[{t:'karpet',x:0.15,z:-0.7,r:0,w:9},
   {t:'rakKoleksi',x:0.15,z:-1.78,r:0,w:9,isi:Number(Q.get('isi')||0)},
   {t:'lampu',x:-1.05,z:-1.85,r:0,w:3},
   {t:'tanaman',x:1.35,z:-1.9,r:0,w:2}];
  kamera={x:0.15,z:0.62,yaw:Math.PI,pitch:-0.03};
- if(Q.get('contoh')==='koleksi-dekor'){mode='dekor';
-  document.body.classList.add('dekor');pilih=1;segarAlat()}}
-if(Q.get('contoh')==='tema'){
+ if(contoh==='koleksi-dekor'){pilih=1;bukaIsi()}}
+if(contoh==='tema'){
  S.dinding=5;S.panel=5;S.lantai=4;S.gorden=9;
  const i=S.barang.findIndex(b=>b.t==='sofa');
  if(i>=0)S.barang[i].w=9;
- mode='dekor';document.body.classList.add('dekor');pilih=i;
- temaEl.classList.add('buka');segarAlat();segarTema()}
+ bukaTema()}
 </script></body></html>
