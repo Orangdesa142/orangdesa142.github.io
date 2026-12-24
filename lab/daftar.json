@@ -3,11 +3,11 @@
   {
    "slug": "bodycam-kita",
    "judul": "Bodycam Kita",
-   "keterangan": "Bodycam v16: gambar senjata diperkecil, bayangan berat dibuang biar tidak glitch",
+   "keterangan": "Bodycam v17: senjata diperkecil digeser naik biar tangan kanan utuh",
    "orientasi": "landscape",
-   "versi": "edf37fe878",
+   "versi": "f7fcf0a278",
    "ukuran": 642993,
-   "kuota": 175893,
+   "kuota": 175890,
    "tanggal": "24 Des 2026"
   },
   {
