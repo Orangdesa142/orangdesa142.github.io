@@ -1,6 +1,16 @@
 {
  "percobaan": [
   {
+   "slug": "bodycam-kita",
+   "judul": "Bodycam Kita",
+   "keterangan": "Prototipe trik kamera bodycam: pandangan sempit, goyang langkah, noise, timestamp REC",
+   "orientasi": "landscape",
+   "versi": "cfce4dc102",
+   "ukuran": 7781,
+   "kuota": 3038,
+   "tanggal": "24 Des 2026"
+  },
+  {
    "slug": "browser-lagu",
    "judul": "Browser Lagu Lyli",
    "keterangan": "Cari dan download lagu gratis yang sah dari Jamendo, Free Music Archive, Pixabay Music",
