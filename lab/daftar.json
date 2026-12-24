@@ -3,11 +3,11 @@
   {
    "slug": "bodycam-kita",
    "judul": "Bodycam Kita",
-   "keterangan": "Bodycam v8: noise dan tekstur dikembalikan seperti versi bagus, hanya tangan senjata yang diubah",
+   "keterangan": "Bodycam v9: senjata aksen pasir, tangan diperbesar, label v9 di timestamp",
    "orientasi": "landscape",
-   "versi": "bf78942e95",
-   "ukuran": 613739,
-   "kuota": 152892,
+   "versi": "323c26efb7",
+   "ukuran": 613742,
+   "kuota": 152893,
    "tanggal": "24 Des 2026"
   },
   {
