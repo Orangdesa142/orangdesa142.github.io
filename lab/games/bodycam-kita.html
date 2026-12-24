@@ -3,7 +3,7 @@
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:monospace}
 #ui{position:fixed;inset:0;pointer-events:none;color:#fff}
 #vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.75) 100%)}
-#noise{position:absolute;inset:0;opacity:.14;mix-blend-mode:overlay}
+#noise{position:absolute;inset:0;width:100%;height:100%;opacity:.12;mix-blend-mode:overlay}
 #stamp{position:absolute;top:14px;left:16px;font-size:15px;text-shadow:1px 1px 2px #000}
 #rec{position:absolute;top:14px;right:16px;font-size:15px;color:#ff4444}
 #hint{position:absolute;bottom:16px;width:100%;text-align:center;font-size:14px;text-shadow:1px 1px 2px #000}
@@ -27,7 +27,7 @@ const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,inner
 function tex(base,line,n){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
 x.fillStyle=base;x.fillRect(0,0,256,256);
 for(let i=0;i<2600;i++){x.fillStyle='rgba('+(Math.random()<.5?'0,0,0':'255,255,255')+','+(Math.random()*.09)+')';x.fillRect(Math.random()*256,Math.random()*256,2,2);}
-for(let i=0;i<26;i++){x.fillStyle='rgba(30,28,24,'+(Math.random()*.16)+')';x.beginPath();x.ellipse(Math.random()*256,Math.random()*256,12+Math.random()*46,6+Math.random()*26,Math.random()*3,0,7);x.fill();}
+for(let i=0;i<26;i++){x.fillStyle='rgba(30,28,24,'+(Math.random()*.10)+')';x.beginPath();x.ellipse(Math.random()*256,Math.random()*256,5+Math.random()*16,3+Math.random()*9,Math.random()*3,0,7);x.fill();}
 x.strokeStyle='rgba(20,18,16,.5)';x.lineWidth=1;
 for(let i=0;i<7;i++){let a=Math.random()*256,b=Math.random()*256;x.beginPath();x.moveTo(a,b);
 for(let j=0;j<6;j++){a+=(Math.random()-.5)*44;b+=Math.random()*30;x.lineTo(a,b);}x.stroke();}
@@ -60,7 +60,7 @@ bulb.position.copy(lamp.position);scene.add(bulb);
 const gun=new THREE.Group();
 const dark=new THREE.MeshStandardMaterial({color:0x1b1c1e,roughness:.42,metalness:.65});
 const dark2=new THREE.MeshStandardMaterial({color:0x2a2b2d,roughness:.6,metalness:.4});
-const glove=new THREE.MeshStandardMaterial({color:0x33302a,roughness:.95});
+const glove=new THREE.MeshStandardMaterial({color:0x5a5344,roughness:.95});
 const skin=new THREE.MeshStandardMaterial({color:0xb98a68,roughness:.75});
 function part(geo,mat,x,y,z,rx,ry,rz){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);gun.add(m);return m;}
 part(new THREE.BoxGeometry(.065,.105,.5),dark,0,0,.02);                 // receiver
@@ -94,7 +94,8 @@ const palm2=part(new THREE.SphereGeometry(.052,12,10),glove,.005,-.15,.18);palm2
 part(new THREE.CylinderGeometry(.038,.042,.09,10),skin,-.02,-.1,-.28,Math.PI/2.3);
 const arm=part(new THREE.CylinderGeometry(.052,.07,.55,12),new THREE.MeshStandardMaterial({color:0x3a4038,roughness:.95}),.07,-.26,.34,Math.PI/2.35);
 const arm2=part(new THREE.CylinderGeometry(.05,.068,.6,12),new THREE.MeshStandardMaterial({color:0x353b33,roughness:.95}),-.14,-.3,-.05,Math.PI/2.1,0,.5);
-gun.position.set(.17,-.19,-.55);gun.rotation.y=.03;cam.add(gun);scene.add(cam);
+gun.position.set(.15,-.17,-.62);gun.rotation.y=.05;gun.scale.set(.82,.82,.82);cam.add(gun);
+const camLight=new THREE.PointLight(0xfff2dd,.85,3.2);camLight.position.set(0,.05,.1);cam.add(camLight);scene.add(cam);
 // gerak
 let yaw=0,pitch=0,px=0,pz=7,walk=false,lx=0,ly=0,t0=performance.now(),step=0;
 addEventListener('touchstart',e=>{walk=true;lx=e.touches[0].clientX;ly=e.touches[0].clientY;},{passive:true});
@@ -121,7 +122,7 @@ const bob=walk?Math.sin(step*2)*.035:Math.sin(t*1.4)*.006;
 const sway=walk?Math.sin(step)*.02:Math.sin(t*.8)*.004;
 cam.position.set(px,1.62+bob,pz);
 cam.rotation.order='YXZ';cam.rotation.y=yaw+sway*.4;cam.rotation.x=pitch+bob*.5;cam.rotation.z=sway;
-gun.position.y=-.19+(walk?Math.sin(step*2)*.012:Math.sin(t*1.4)*.003);
+gun.position.y=-.17+(walk?Math.sin(step*2)*.012:Math.sin(t*1.4)*.003);
 gun.rotation.z=sway*.7;
 lamp.intensity=1.45+Math.random()*.14-(Math.random()<.02?.55:0);
 ren.render(scene,cam);}
