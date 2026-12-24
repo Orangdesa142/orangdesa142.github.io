@@ -21,6 +21,10 @@ const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,inner
 function tex(base,line,n){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
 x.fillStyle=base;x.fillRect(0,0,256,256);
 for(let i=0;i<2600;i++){x.fillStyle='rgba('+(Math.random()<.5?'0,0,0':'255,255,255')+','+(Math.random()*.09)+')';x.fillRect(Math.random()*256,Math.random()*256,2,2);}
+for(let i=0;i<26;i++){x.fillStyle='rgba(30,28,24,'+(Math.random()*.16)+')';x.beginPath();x.ellipse(Math.random()*256,Math.random()*256,12+Math.random()*46,6+Math.random()*26,Math.random()*3,0,7);x.fill();}
+x.strokeStyle='rgba(20,18,16,.5)';x.lineWidth=1;
+for(let i=0;i<7;i++){let a=Math.random()*256,b=Math.random()*256;x.beginPath();x.moveTo(a,b);
+for(let j=0;j<6;j++){a+=(Math.random()-.5)*44;b+=Math.random()*30;x.lineTo(a,b);}x.stroke();}
 x.strokeStyle=line;x.lineWidth=3;for(let i=0;i<=n;i++){x.beginPath();x.moveTo(i*256/n,0);x.lineTo(i*256/n,256);x.stroke();x.beginPath();x.moveTo(0,i*256/n);x.lineTo(256,i*256/n);x.stroke();}
 const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
 const wallT=tex('#6b6f66','#4a4d45',2);wallT.repeat.set(6,1.4);
@@ -36,7 +40,7 @@ wall(8,3.4,-4,1.7,-4,0);wall(8,3.4,5,1.7,3,Math.PI/2);wall(6,3.4,2,1.7,-8,0);
 // pintu gelap + peti
 const door=new THREE.Mesh(new THREE.BoxGeometry(1.2,2.4,.1),new THREE.MeshStandardMaterial({color:0x2c2620,roughness:.9}));
 door.position.set(3,1.2,-11.8);scene.add(door);
-const crateM=new THREE.MeshStandardMaterial({color:0x6e5a3e,roughness:.9});
+const woodT=tex('#7a623f','#4c3a22',3);const crateM=new THREE.MeshStandardMaterial({map:woodT,roughness:.92});
 [[-6,-8,1.1],[6.5,-6,1.3],[-7,5,1],[4,7,1.2],[0,-6,.8]].forEach(p=>{
 const c=new THREE.Mesh(new THREE.BoxGeometry(p[2],p[2],p[2]),crateM);
 c.position.set(p[0],p[2]/2,p[1]);c.rotation.y=Math.random();c.castShadow=c.receiveShadow=true;scene.add(c);});
@@ -48,19 +52,42 @@ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.09,10,10),new THREE.MeshBasi
 bulb.position.copy(lamp.position);scene.add(bulb);
 // senjata + tangan di depan kamera
 const gun=new THREE.Group();
-const dark=new THREE.MeshStandardMaterial({color:0x17181a,roughness:.55,metalness:.5});
-const skin=new THREE.MeshStandardMaterial({color:0xb98a68,roughness:.8});
-const body=new THREE.Mesh(new THREE.BoxGeometry(.07,.11,.62),dark);gun.add(body);
-const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.3,10),dark);
-barrel.rotation.x=Math.PI/2;barrel.position.set(0,.035,-.44);gun.add(barrel);
-const scope=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.16,12),dark);
-scope.rotation.x=Math.PI/2;scope.position.set(0,.1,-.08);gun.add(scope);
-const mag=new THREE.Mesh(new THREE.BoxGeometry(.05,.2,.09),dark);mag.position.set(0,-.14,-.05);mag.rotation.x=.25;gun.add(mag);
-const grip=new THREE.Mesh(new THREE.BoxGeometry(.055,.16,.07),dark);grip.position.set(0,-.12,.16);grip.rotation.x=.4;gun.add(grip);
-const hand1=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),skin);hand1.scale.set(1,.8,1.5);hand1.position.set(0,-.1,-.3);gun.add(hand1);
-const hand2=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),skin);hand2.scale.set(1,.8,1.4);hand2.position.set(.01,-.15,.17);gun.add(hand2);
-const arm=new THREE.Mesh(new THREE.CylinderGeometry(.05,.065,.5,10),new THREE.MeshStandardMaterial({color:0x3a4038,roughness:.95}));
-arm.rotation.x=Math.PI/2.4;arm.position.set(.06,-.22,.3);gun.add(arm);
+const dark=new THREE.MeshStandardMaterial({color:0x1b1c1e,roughness:.42,metalness:.65});
+const dark2=new THREE.MeshStandardMaterial({color:0x2a2b2d,roughness:.6,metalness:.4});
+const glove=new THREE.MeshStandardMaterial({color:0x33302a,roughness:.95});
+const skin=new THREE.MeshStandardMaterial({color:0xb98a68,roughness:.75});
+function part(geo,mat,x,y,z,rx,ry,rz){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);gun.add(m);return m;}
+part(new THREE.BoxGeometry(.065,.105,.5),dark,0,0,.02);                 // receiver
+part(new THREE.BoxGeometry(.055,.075,.34),dark2,0,.005,-.38);           // handguard
+for(let i=0;i<7;i++)part(new THREE.BoxGeometry(.07,.02,.018),dark,0,.055,-.52+i*.045); // rail atas
+for(let i=0;i<5;i++)part(new THREE.BoxGeometry(.075,.05,.014),dark,0,0,-.5+i*.07);     // rusuk handguard
+part(new THREE.CylinderGeometry(.016,.016,.22,10),dark,0,.03,-.66,Math.PI/2);           // laras
+part(new THREE.CylinderGeometry(.024,.024,.07,10),dark2,0,.03,-.79,Math.PI/2);          // muzzle
+part(new THREE.CylinderGeometry(.032,.032,.17,14),dark,0,.105,-.06,Math.PI/2);          // scope
+part(new THREE.CylinderGeometry(.036,.036,.03,14),dark2,0,.105,.015,Math.PI/2);
+part(new THREE.CircleGeometry(.027,14),new THREE.MeshBasicMaterial({color:0x7fb4c9}),0,.105,-.148,0,Math.PI);
+part(new THREE.BoxGeometry(.04,.05,.05),dark,0,.055,-.06);              // dudukan scope
+part(new THREE.BoxGeometry(.045,.19,.085),dark2,0,-.145,-.04,.28);      // magasin melengkung
+part(new THREE.BoxGeometry(.05,.15,.065),dark,0,-.125,.17,.42);         // grip
+part(new THREE.TorusGeometry(.045,.008,8,16,Math.PI),dark,0,-.085,.07,0,0,Math.PI); // pelindung pelatuk
+part(new THREE.BoxGeometry(.012,.05,.02),dark2,0,-.07,.075,.3);         // pelatuk
+part(new THREE.BoxGeometry(.06,.09,.16),dark2,0,-.01,.3);               // popor
+part(new THREE.BoxGeometry(.02,.03,.06),dark,.045,.03,.1);              // tuas kokang samping
+// tangan bersarung jari-jari terpisah menggenggam handguard
+function finger(x,y,z,rx,rz,len){const f=new THREE.Group();
+const a=new THREE.Mesh(new THREE.CapsuleGeometry?new THREE.CapsuleGeometry(.013,len,3,8):new THREE.CylinderGeometry(.013,.013,len,8),glove);
+f.add(a);f.position.set(x,y,z);f.rotation.set(rx,0,rz);gun.add(f);return f;}
+for(let i=0;i<4;i++)finger(-.035,-.045,-.47+i*.045,0,1.15,.055);        // jari kiri melingkari handguard
+finger(.04,-.02,-.42,.5,-.9,.05);                                       // ibu jari kanan
+const palm1=part(new THREE.SphereGeometry(.052,12,10),glove,-.01,-.07,-.4);palm1.scale.set(1.15,.75,1.7);
+// tangan kanan di grip
+for(let i=0;i<4;i++)finger(.035,-.1-i*.028,.185,.9,-.5,.05);
+finger(-.035,-.09,.16,.4,.9,.05);
+const palm2=part(new THREE.SphereGeometry(.052,12,10),glove,.005,-.15,.18);palm2.scale.set(1,.9,1.5);
+// pergelangan kulit + lengan baju
+part(new THREE.CylinderGeometry(.038,.042,.09,10),skin,-.02,-.1,-.28,Math.PI/2.3);
+const arm=part(new THREE.CylinderGeometry(.052,.07,.55,12),new THREE.MeshStandardMaterial({color:0x3a4038,roughness:.95}),.07,-.26,.34,Math.PI/2.35);
+const arm2=part(new THREE.CylinderGeometry(.05,.068,.6,12),new THREE.MeshStandardMaterial({color:0x353b33,roughness:.95}),-.14,-.3,-.05,Math.PI/2.1,0,.5);
 gun.position.set(.17,-.19,-.55);gun.rotation.y=.03;cam.add(gun);scene.add(cam);
 // gerak
 let yaw=0,pitch=0,px=0,pz=7,walk=false,lx=0,ly=0,t0=performance.now(),step=0;
