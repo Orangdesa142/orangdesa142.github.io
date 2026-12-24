@@ -3,11 +3,11 @@
   {
    "slug": "bodycam-kita",
    "judul": "Bodycam Kita",
-   "keterangan": "Bodycam v7: noise dikurangi jauh biar tidak burik",
+   "keterangan": "Bodycam v8: noise dan tekstur dikembalikan seperti versi bagus, hanya tangan senjata yang diubah",
    "orientasi": "landscape",
-   "versi": "0a4d1d2bce",
-   "ukuran": 613761,
-   "kuota": 152896,
+   "versi": "bf78942e95",
+   "ukuran": 613739,
+   "kuota": 152892,
    "tanggal": "24 Des 2026"
   },
   {
