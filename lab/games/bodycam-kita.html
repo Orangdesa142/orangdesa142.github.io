@@ -3,7 +3,7 @@
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:monospace}
 #ui{position:fixed;inset:0;pointer-events:none;color:#fff}
 #vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.75) 100%)}
-#noise{position:absolute;inset:0;width:100%;height:100%;opacity:.12;mix-blend-mode:overlay}
+#noise{position:absolute;inset:0;width:100%;height:100%;opacity:.045;mix-blend-mode:overlay}
 #stamp{position:absolute;top:14px;left:16px;font-size:15px;text-shadow:1px 1px 2px #000}
 #rec{position:absolute;top:14px;right:16px;font-size:15px;color:#ff4444}
 #hint{position:absolute;bottom:16px;width:100%;text-align:center;font-size:14px;text-shadow:1px 1px 2px #000}
@@ -108,7 +108,7 @@ pitch=Math.max(-.6,Math.min(.6,pitch));lx=e.clientX;ly=e.clientY;});
 addEventListener('mouseup',()=>walk=false);
 // noise + timestamp
 const nc=document.getElementById('noise'),nx=nc.getContext('2d');
-function noise(){nc.width=innerWidth/3;nc.height=innerHeight/3;const d=nx.createImageData(nc.width,nc.height);
+function noise(){nc.width=innerWidth/2;nc.height=innerHeight/2;const d=nx.createImageData(nc.width,nc.height);
 for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}
 nx.putImageData(d,0,0);}
 setInterval(noise,90);noise();
