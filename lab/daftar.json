@@ -1,6 +1,16 @@
 {
  "percobaan": [
   {
+   "slug": "browser-lagu",
+   "judul": "Browser Lagu Lyli",
+   "keterangan": "Cari dan download lagu gratis yang sah dari Jamendo, Free Music Archive, Pixabay Music",
+   "orientasi": "bebas",
+   "versi": "924ae236df",
+   "ukuran": 1673,
+   "kuota": 941,
+   "tanggal": "24 Des 2026"
+  },
+  {
    "slug": "kamar-kita-dekorasi",
    "judul": "Kamar Kita Dekorasi",
    "keterangan": "Ketuk tahan benda buat mengubah: warna, model perabot utuh, isi rak 1/1, Koleksi saya",
