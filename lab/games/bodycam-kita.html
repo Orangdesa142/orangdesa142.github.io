@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bodycam Kita</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:monospace}
+#ui{position:fixed;inset:0;pointer-events:none;color:#fff}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.75) 100%)}
+#noise{position:absolute;inset:0;opacity:.14;mix-blend-mode:overlay}
+#stamp{position:absolute;top:14px;left:16px;font-size:15px;text-shadow:1px 1px 2px #000}
+#rec{position:absolute;top:14px;right:16px;font-size:15px;color:#ff4444}
+#hint{position:absolute;bottom:16px;width:100%;text-align:center;font-size:14px;text-shadow:1px 1px 2px #000}
+#dot{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:rgba(255,255,255,.8);border-radius:50%}
+</style></head><body>
+<div id="ui"><canvas id="noise"></canvas><div id="vig"></div>
+<div id="stamp"></div><div id="rec">● REC</div><div id="dot"></div>
+<div id="hint">Geser layar buat menoleh • Tahan layar buat jalan</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x1a1d22);scene.fog=new THREE.Fog(0x1a1d22,4,26);
+const cam=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,60);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.shadowMap.enabled=true;document.body.appendChild(ren.domElement);
+// tekstur prosedural dinding/lantai
+function tex(base,line,n){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+x.fillStyle=base;x.fillRect(0,0,256,256);
+for(let i=0;i<2600;i++){x.fillStyle='rgba('+(Math.random()<.5?'0,0,0':'255,255,255')+','+(Math.random()*.09)+')';x.fillRect(Math.random()*256,Math.random()*256,2,2);}
+x.strokeStyle=line;x.lineWidth=3;for(let i=0;i<=n;i++){x.beginPath();x.moveTo(i*256/n,0);x.lineTo(i*256/n,256);x.stroke();x.beginPath();x.moveTo(0,i*256/n);x.lineTo(256,i*256/n);x.stroke();}
+const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
+const wallT=tex('#6b6f66','#4a4d45',2);wallT.repeat.set(6,1.4);
+const floorT=tex('#3d3a36','#2a2825',4);floorT.repeat.set(8,8);
+const wallM=new THREE.MeshStandardMaterial({map:wallT,roughness:.95});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({map:floorT,roughness:.9}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const ceil=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x555850,roughness:1}));
+ceil.rotation.x=Math.PI/2;ceil.position.y=3.4;scene.add(ceil);
+function wall(w,h,x,y,z,ry){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,.25),wallM);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;scene.add(m);return m;}
+wall(30,3.4,0,1.7,-12,0);wall(30,3.4,0,1.7,12,0);wall(24,3.4,-10,1.7,0,Math.PI/2);wall(24,3.4,10,1.7,0,Math.PI/2);
+wall(8,3.4,-4,1.7,-4,0);wall(8,3.4,5,1.7,3,Math.PI/2);wall(6,3.4,2,1.7,-8,0);
+// pintu gelap + peti
+const door=new THREE.Mesh(new THREE.BoxGeometry(1.2,2.4,.1),new THREE.MeshStandardMaterial({color:0x2c2620,roughness:.9}));
+door.position.set(3,1.2,-11.8);scene.add(door);
+const crateM=new THREE.MeshStandardMaterial({color:0x6e5a3e,roughness:.9});
+[[-6,-8,1.1],[6.5,-6,1.3],[-7,5,1],[4,7,1.2],[0,-6,.8]].forEach(p=>{
+const c=new THREE.Mesh(new THREE.BoxGeometry(p[2],p[2],p[2]),crateM);
+c.position.set(p[0],p[2]/2,p[1]);c.rotation.y=Math.random();c.castShadow=c.receiveShadow=true;scene.add(c);});
+// lampu redup berkedip
+scene.add(new THREE.AmbientLight(0x8899aa,.35));
+const lamp=new THREE.PointLight(0xffe6b8,1.1,20);lamp.position.set(0,3.1,-4);lamp.castShadow=true;scene.add(lamp);
+const lamp2=new THREE.PointLight(0xbfd4ff,.6,16);lamp2.position.set(-6,3,6);scene.add(lamp2);
+const bulb=new THREE.Mesh(new THREE.SphereGeometry(.09,10,10),new THREE.MeshBasicMaterial({color:0xffe6b8}));
+bulb.position.copy(lamp.position);scene.add(bulb);
+// senjata + tangan di depan kamera
+const gun=new THREE.Group();
+const dark=new THREE.MeshStandardMaterial({color:0x17181a,roughness:.55,metalness:.5});
+const skin=new THREE.MeshStandardMaterial({color:0xb98a68,roughness:.8});
+const body=new THREE.Mesh(new THREE.BoxGeometry(.07,.11,.62),dark);gun.add(body);
+const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.3,10),dark);
+barrel.rotation.x=Math.PI/2;barrel.position.set(0,.035,-.44);gun.add(barrel);
+const scope=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.16,12),dark);
+scope.rotation.x=Math.PI/2;scope.position.set(0,.1,-.08);gun.add(scope);
+const mag=new THREE.Mesh(new THREE.BoxGeometry(.05,.2,.09),dark);mag.position.set(0,-.14,-.05);mag.rotation.x=.25;gun.add(mag);
+const grip=new THREE.Mesh(new THREE.BoxGeometry(.055,.16,.07),dark);grip.position.set(0,-.12,.16);grip.rotation.x=.4;gun.add(grip);
+const hand1=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),skin);hand1.scale.set(1,.8,1.5);hand1.position.set(0,-.1,-.3);gun.add(hand1);
+const hand2=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),skin);hand2.scale.set(1,.8,1.4);hand2.position.set(.01,-.15,.17);gun.add(hand2);
+const arm=new THREE.Mesh(new THREE.CylinderGeometry(.05,.065,.5,10),new THREE.MeshStandardMaterial({color:0x3a4038,roughness:.95}));
+arm.rotation.x=Math.PI/2.4;arm.position.set(.06,-.22,.3);gun.add(arm);
+gun.position.set(.17,-.19,-.55);gun.rotation.y=.03;cam.add(gun);scene.add(cam);
+// gerak
+let yaw=0,pitch=0,px=0,pz=7,walk=false,lx=0,ly=0,t0=performance.now(),step=0;
+addEventListener('touchstart',e=>{walk=true;lx=e.touches[0].clientX;ly=e.touches[0].clientY;},{passive:true});
+addEventListener('touchmove',e=>{const t=e.touches[0];yaw-=(t.clientX-lx)*.004;pitch-=(t.clientY-ly)*.003;
+pitch=Math.max(-.6,Math.min(.6,pitch));lx=t.clientX;ly=t.clientY;},{passive:true});
+addEventListener('touchend',()=>walk=false);
+addEventListener('mousedown',e=>{walk=true;lx=e.clientX;ly=e.clientY;});
+addEventListener('mousemove',e=>{if(!walk)return;yaw-=(e.clientX-lx)*.004;pitch-=(e.clientY-ly)*.003;
+pitch=Math.max(-.6,Math.min(.6,pitch));lx=e.clientX;ly=e.clientY;});
+addEventListener('mouseup',()=>walk=false);
+// noise + timestamp
+const nc=document.getElementById('noise'),nx=nc.getContext('2d');
+function noise(){nc.width=innerWidth/3;nc.height=innerHeight/3;const d=nx.createImageData(nc.width,nc.height);
+for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}
+nx.putImageData(d,0,0);}
+setInterval(noise,90);noise();
+setInterval(()=>{const d=new Date();
+document.getElementById('stamp').textContent='AXON BODY 3  '+d.toLocaleDateString('id-ID')+'  '+d.toLocaleTimeString('id-ID');
+document.getElementById('rec').style.opacity=document.getElementById('rec').style.opacity==='0'?'1':'0';},500);
+function loop(now){requestAnimationFrame(loop);const t=(now-t0)/1000;
+if(walk){step+=.09;px+=-Math.sin(yaw)*.045;pz+=-Math.cos(yaw)*.045;
+px=Math.max(-9,Math.min(9,px));pz=Math.max(-11,Math.min(11,pz));}
+const bob=walk?Math.sin(step*2)*.035:Math.sin(t*1.4)*.006;
+const sway=walk?Math.sin(step)*.02:Math.sin(t*.8)*.004;
+cam.position.set(px,1.62+bob,pz);
+cam.rotation.order='YXZ';cam.rotation.y=yaw+sway*.4;cam.rotation.x=pitch+bob*.5;cam.rotation.z=sway;
+gun.position.y=-.19+(walk?Math.sin(step*2)*.012:Math.sin(t*1.4)*.003);
+gun.rotation.z=sway*.7;
+lamp.intensity=1.05+Math.random()*.14-(Math.random()<.02?.55:0);
+ren.render(scene,cam);}
+requestAnimationFrame(loop);
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);});
+</script></body></html>
