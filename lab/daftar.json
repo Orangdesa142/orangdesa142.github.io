@@ -3,11 +3,11 @@
   {
    "slug": "bodycam-kita",
    "judul": "Bodycam Kita",
-   "keterangan": "Bodycam v18: moncong kanan crosshair, tangan kanan utuh, sudah dicek simulasi layar",
+   "keterangan": "Bodycam v19: moncong sejajar crosshair, tangan kanan utuh, dicek simulasi",
    "orientasi": "landscape",
-   "versi": "a9280a6e27",
-   "ukuran": 642994,
-   "kuota": 175895,
+   "versi": "dbababb334",
+   "ukuran": 643019,
+   "kuota": 175905,
    "tanggal": "24 Des 2026"
   },
   {
