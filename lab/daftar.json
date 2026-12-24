@@ -3,11 +3,11 @@
   {
    "slug": "bodycam-kita",
    "judul": "Bodycam Kita",
-   "keterangan": "Prototipe trik kamera bodycam: pandangan sempit, goyang langkah, noise, timestamp REC",
+   "keterangan": "Prototipe bodycam v2: tekstur bernoda retak, senjata dan tangan bersarung berjari detail",
    "orientasi": "landscape",
-   "versi": "cfce4dc102",
-   "ukuran": 7781,
-   "kuota": 3038,
+   "versi": "61f2ece7ef",
+   "ukuran": 10202,
+   "kuota": 3792,
    "tanggal": "24 Des 2026"
   },
   {
