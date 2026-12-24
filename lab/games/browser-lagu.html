@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Browser Lagu Lyli</title>
+<style>body{margin:0;font-family:sans-serif;background:#17121f;color:#fff;padding:16px}h1{font-size:22px}.card{background:#241a33;border-radius:16px;padding:16px;margin:12px 0}input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:0;font-size:16px}button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:10px;background:#8b5cf6;color:#fff;font-size:16px;font-weight:bold}.alt{background:#3b2a55}p{color:#cfc4e6;line-height:1.5}</style></head>
+<body><h1>🎵 Browser Lagu Lyli</h1>
+<p>Cari lagu yang memang boleh didownload gratis. Ketik judul/penyanyi/gaya, lalu pilih tempat carinya.</p>
+<div class="card"><input id="q" placeholder="Contoh: pop galau band perempuan">
+<button onclick="go('jamendo')">Cari di Jamendo</button>
+<button class="alt" onclick="go('fma')">Cari di Free Music Archive</button>
+<button class="alt" onclick="go('pixabay')">Cari di Pixabay Music</button></div>
+<div class="card"><p><b>Cara download:</b> buka lagunya, tekan tombol Download di halaman itu. File masuk ke folder Download HP kamu, bisa diputar offline pakai pemutar bawaan.</p>
+<p>Lagu dari tiga tempat ini memang disediakan penciptanya buat didownload, jadi aman.</p></div>
+<script>
+function go(s){var q=encodeURIComponent(document.getElementById('q').value.trim()||'pop');
+var u={jamendo:'https://www.jamendo.com/search?q='+q,
+fma:'https://freemusicarchive.org/search?adv=1&quicksearch='+q,
+pixabay:'https://pixabay.com/music/search/'+q+'/'}[s];
+location.href=u;}
+</script></body></html>
