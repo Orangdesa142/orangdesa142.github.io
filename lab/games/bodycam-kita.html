@@ -81,7 +81,7 @@ part(new THREE.BoxGeometry(.06,.09,.16),dark2,0,-.01,.3);               // popor
 part(new THREE.BoxGeometry(.02,.03,.06),dark,.045,.03,.1);              // tuas kokang samping
 // tangan bersarung jari-jari terpisah menggenggam handguard
 function finger(x,y,z,rx,rz,len){const f=new THREE.Group();
-const a=new THREE.Mesh(new THREE.CapsuleGeometry?new THREE.CapsuleGeometry(.013,len,3,8):new THREE.CylinderGeometry(.013,.013,len,8),glove);
+const a=new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,len,8),glove);const tip=new THREE.Mesh(new THREE.SphereGeometry(.013,8,8),glove);tip.position.y=len/2;f.add(tip);
 f.add(a);f.position.set(x,y,z);f.rotation.set(rx,0,rz);gun.add(f);return f;}
 for(let i=0;i<4;i++)finger(-.035,-.045,-.47+i*.045,0,1.15,.055);        // jari kiri melingkari handguard
 finger(.04,-.02,-.42,.5,-.9,.05);                                       // ibu jari kanan
