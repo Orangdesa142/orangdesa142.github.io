@@ -3,11 +3,11 @@
   {
    "slug": "bodycam-kita",
    "judul": "Bodycam Kita",
-   "keterangan": "Prototipe bodycam v4 perbaikan error jari",
+   "keterangan": "Bodycam v5: noise layar penuh, senjata diperkecil diterangi lampu kamera, sarung tangan diterangkan",
    "orientasi": "landscape",
-   "versi": "b763b8b731",
-   "ukuran": 613608,
-   "kuota": 152854,
+   "versi": "b7f4fd8d94",
+   "ukuran": 613761,
+   "kuota": 152894,
    "tanggal": "24 Des 2026"
   },
   {
