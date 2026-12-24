@@ -3,7 +3,7 @@
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:monospace}
 #ui{position:fixed;inset:0;pointer-events:none;color:#fff}
 #vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.75) 100%)}
-#noise{position:absolute;inset:0;width:100%;height:100%;opacity:.045;mix-blend-mode:overlay}
+#noise{position:absolute;inset:0;opacity:.14;mix-blend-mode:overlay}
 #stamp{position:absolute;top:14px;left:16px;font-size:15px;text-shadow:1px 1px 2px #000}
 #rec{position:absolute;top:14px;right:16px;font-size:15px;color:#ff4444}
 #hint{position:absolute;bottom:16px;width:100%;text-align:center;font-size:14px;text-shadow:1px 1px 2px #000}
@@ -27,7 +27,7 @@ const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,inner
 function tex(base,line,n){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
 x.fillStyle=base;x.fillRect(0,0,256,256);
 for(let i=0;i<2600;i++){x.fillStyle='rgba('+(Math.random()<.5?'0,0,0':'255,255,255')+','+(Math.random()*.09)+')';x.fillRect(Math.random()*256,Math.random()*256,2,2);}
-for(let i=0;i<26;i++){x.fillStyle='rgba(30,28,24,'+(Math.random()*.10)+')';x.beginPath();x.ellipse(Math.random()*256,Math.random()*256,5+Math.random()*16,3+Math.random()*9,Math.random()*3,0,7);x.fill();}
+for(let i=0;i<26;i++){x.fillStyle='rgba(30,28,24,'+(Math.random()*.16)+')';x.beginPath();x.ellipse(Math.random()*256,Math.random()*256,12+Math.random()*46,6+Math.random()*26,Math.random()*3,0,7);x.fill();}
 x.strokeStyle='rgba(20,18,16,.5)';x.lineWidth=1;
 for(let i=0;i<7;i++){let a=Math.random()*256,b=Math.random()*256;x.beginPath();x.moveTo(a,b);
 for(let j=0;j<6;j++){a+=(Math.random()-.5)*44;b+=Math.random()*30;x.lineTo(a,b);}x.stroke();}
@@ -108,7 +108,7 @@ pitch=Math.max(-.6,Math.min(.6,pitch));lx=e.clientX;ly=e.clientY;});
 addEventListener('mouseup',()=>walk=false);
 // noise + timestamp
 const nc=document.getElementById('noise'),nx=nc.getContext('2d');
-function noise(){nc.width=innerWidth/2;nc.height=innerHeight/2;const d=nx.createImageData(nc.width,nc.height);
+function noise(){nc.width=innerWidth/3;nc.height=innerHeight/3;const d=nx.createImageData(nc.width,nc.height);
 for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}
 nx.putImageData(d,0,0);}
 setInterval(noise,90);noise();
