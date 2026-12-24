@@ -7,7 +7,7 @@
 #stamp{position:absolute;top:14px;left:16px;font-size:15px;text-shadow:1px 1px 2px #000}
 #rec{position:absolute;top:14px;right:16px;font-size:15px;color:#ff4444}
 #hint{position:absolute;bottom:16px;width:100%;text-align:center;font-size:14px;text-shadow:1px 1px 2px #000}
-#viewmodel{position:absolute;right:4%;bottom:13%;width:58%;transform-origin:100% 100%;max-width:900px;will-change:transform}
+#viewmodel{position:absolute;right:4%;bottom:25%;width:58%;transform-origin:100% 100%;max-width:900px;will-change:transform}
 #dot{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:rgba(255,255,255,.8);border-radius:50%}
 </style></head><body>
 <div id="ui"><canvas id="noise"></canvas><div id="vig"></div>
@@ -129,7 +129,7 @@ for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1
 nx.putImageData(d,0,0);}
 setInterval(noise,90);noise();
 setInterval(()=>{const d=new Date();
-document.getElementById('stamp').textContent='AXON BODY 3 v20  '+d.toLocaleDateString('id-ID')+'  '+d.toLocaleTimeString('id-ID');
+document.getElementById('stamp').textContent='AXON BODY 3 v21  '+d.toLocaleDateString('id-ID')+'  '+d.toLocaleTimeString('id-ID');
 document.getElementById('rec').style.opacity=document.getElementById('rec').style.opacity==='0'?'1':'0';},500);
 function loop(now){requestAnimationFrame(loop);const t=(now-t0)/1000;
 if(walk){step+=.09;px+=-Math.sin(yaw)*.045;pz+=-Math.cos(yaw)*.045;
