@@ -167,6 +167,36 @@ body.js .tab-bar{display:flex;position:fixed;left:50%;transform:translateX(-50%)
  body.js{padding-bottom:86px}
  body.js .tab-bar{left:0;right:0;transform:none;bottom:0;width:100%;border-radius:20px 20px 0 0;border-bottom:0;padding:7px 8px calc(7px + env(safe-area-inset-bottom))}
 }
+
+/* ===== Tata ulang 26 Des: satu gaya, ramah HP ===== */
+body{font-size:16px;line-height:1.6}
+.logo .berlian{display:none}
+.tombol{min-height:52px;display:inline-flex;align-items:center;justify-content:center}
+.tombol.kecil{min-height:44px}
+.harga-chip{display:inline-flex;gap:8px;align-items:center;white-space:nowrap;background:var(--tinta);color:#f3c48a;font-weight:800;border-radius:999px;padding:9px 16px;margin:0 0 18px;font-size:15px}
+.harga-chip small{color:#c4ddd2;font-weight:700}
+.tab-bar button{min-height:56px}
+.tab-bar button .ikon-tab{display:grid;place-items:center;height:24px}
+.tab-bar button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab-demo span,.tab-demo b{font-size:11px}
+.kartu,.demo-kartu,details{box-shadow:0 12px 28px -22px rgba(23,53,46,.45)}
+summary{min-height:48px;display:flex;align-items:center}
+.pilih button{min-height:44px}
+@media(max-width:560px){
+ .bungkus{padding:0 16px}
+ .nav{padding:10px 16px}
+ .logo{font-size:21px}
+ .hero .bungkus{padding:32px 16px 44px;gap:32px}
+ h1{font-size:36px}
+ .hero p.besar{font-size:17.5px}
+ .aksi{flex-direction:column;align-items:stretch}
+ .aksi .tombol{width:100%}
+ .janji{gap:8px 14px;font-size:14px}
+ section{padding:44px 0}
+ .judul{margin-bottom:24px}
+ .kartu{padding:22px}
+ .harga,.catatan{padding:26px 22px}
+}
 </style></head>
 <body>
 <header><div class="bungkus nav">
@@ -180,14 +210,14 @@ body.js .tab-bar{display:flex;position:fixed;left:50%;transform:translateX(-50%)
 <div class="panel" data-panel="beranda">
 <div class="hero"><div class="bungkus">
 <div>
-<span class="label">Demo dulu · Cocok baru bayar</span>
+<span class="label">Demo dulu · Cocok baru bayar</span><br><span class="harga-chip">Rp150 ribu <small>promo 3 usaha pertama</small></span>
 <h1>Usaha kecil Anda, <em>tampil rapi</em> di HP <span class="coret">pembeli.</span></h1>
 <p class="besar">Kami buatkan dulu contoh websitenya pakai <b>nama usaha Anda</b> — menu atau produk, harga, jam buka, lokasi, dan tombol WhatsApp. Gratis dilihat. Kalau tidak cocok, tidak usah bayar apa-apa.</p>
 <div class="aksi">
 <a class="tombol" href="#formulir">Minta demo gratis</a>
 <a class="tombol garis" href="#demo">Coba demonya</a>
 </div>
-<div class="janji"><span>Tanpa DP</span><span>Sekali bayar</span><span>Ringan di HP</span><span>Tidak ada tagihan siluman</span></div>
+<div class="janji"><span>Tanpa DP</span><span>Sekali bayar</span><span>Domain belum termasuk</span><span>Ringan di HP</span><span>Tidak ada tagihan siluman</span></div>
 </div>
 
 <figure class="panggung" style="margin:0">
@@ -332,10 +362,10 @@ body.js .tab-bar{display:flex;position:fixed;left:50%;transform:translateX(-50%)
 <footer><div class="bungkus"><b>Etalase Lyli</b> 💎 produk <a href="../dvilla/">D'Villa Digital</a> — website usaha kecil, demo dulu cocok baru bayar · <a href="mailto:felyxstore519@gmail.com">felyxstore519@gmail.com</a></div></footer>
 
 <nav class="tab-bar" aria-label="Bagian website">
-<button type="button" data-tujuan="beranda"><span class="ikon-tab">🏠</span>Beranda</button>
-<button type="button" data-tujuan="demo"><span class="ikon-tab">📱</span>Demo</button>
-<button type="button" data-tujuan="harga"><span class="ikon-tab">🧾</span>Harga</button>
-<button type="button" data-tujuan="formulir"><span class="ikon-tab">🌸</span>Minta Demo</button>
+<button type="button" data-tujuan="beranda"><span class="ikon-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg></span>Beranda</button>
+<button type="button" data-tujuan="demo"><span class="ikon-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg></span>Demo</button>
+<button type="button" data-tujuan="harga"><span class="ikon-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-2-1.5L13 21l-1-1.5L11 21l-2-1.5L7 21z"/><path d="M10 8h4M10 12h4"/></svg></span>Harga</button>
+<button type="button" data-tujuan="formulir"><span class="ikon-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg></span>Minta Demo</button>
 </nav>
 
 <script>
